@@ -49,6 +49,10 @@
     font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-x: none;
+    overflow-x: hidden;
   }
   button { font: inherit; color: inherit; }
   .hidden { display: none !important; }
@@ -656,18 +660,30 @@
   .mdock { display: none; }
   @media (max-width: 1100px) {
     .mdock.on {
-      display: flex; flex-direction: column; gap: 8px;
-      position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 58;
-      padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
-      background: rgba(33,31,29,.97); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.25);
+      display: flex; flex-direction: column; gap: 6px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 58;
+      padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+      background: var(--side); border-top: 1px solid var(--line);
     }
-    body.dock-on .content { padding-bottom: calc(64px + var(--dock-h, 64px) + 16px); }
+    /* during a game the screen belongs to the board: no tab bar, a back button in the app bar instead */
+    body.dock-on .sidebar { display: none; }
+    body.dock-on .content { padding-bottom: calc(var(--dock-h, 70px) + 12px); }
+    body.dock-on .mt-back { display: flex; }
+    body.dock-on .game.mode-play {
+      min-height: calc(100vh - 52px - var(--dock-h, 70px) - env(safe-area-inset-top, 0px) - 24px);
+      min-height: calc(100dvh - 52px - var(--dock-h, 70px) - env(safe-area-inset-top, 0px) - 24px);
+      justify-content: center;
+    }
+    body.dock-on .mtop .logo { display: none; }
+    body.dock-on .mt-user { display: none; }
     .panel .navbar { display: none; }
     .mdock .navbar { display: flex; padding: 0; border: none; }
     .mdock .navbar button { height: 46px; }
   }
-  .mcoach { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 750; font-size: 14.5px; }
+  .mcoach { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 750; font-size: 14.5px; height: 58px; overflow: hidden; }
+  .mt-back { display: none; width: 36px; height: 36px; margin-left: -6px; border: none; border-radius: 10px; background: none; color: #fff; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .mt-back svg.i { width: 24px; height: 24px; stroke-width: 2.4; }
+  .mt-back:active { background: var(--hover); }
   .mcoach > svg.i { color: #5fe0cf; }
   .mcoach .cb { width: 28px; height: 28px; font-size: 13px; }
   .mcoach .cb svg.i { width: 16px; height: 16px; }
@@ -708,7 +724,10 @@
     #screen-game { padding-left: 0; padding-right: 0; padding-top: 0; }
     :root { --bs-base: min(680px, 100vw); }
     .game { gap: 12px; }
-    .board-area { max-width: 100vw; }
+    .board-area, .with-eval .board-area { width: 100vw !important; max-width: 100vw; }
+    .board-area > .player { width: var(--bs); margin-left: auto; margin-right: auto; }
+    .with-eval .board-area > .player { width: calc(var(--bs) + 28px); }
+    .board-row { width: max-content; margin: 0 auto; }
     .player { padding: 0 12px; height: 48px; margin: 2px 0; }
     .with-eval .player { padding-left: 42px; }
     #board { border-radius: 0; box-shadow: none; }
@@ -817,6 +836,7 @@
   <div class="content">
     <!-- phone app bar -->
     <header class="mtop">
+      <button class="mt-back" id="mtBack" aria-label="На главную"><i data-i="chevL"></i></button>
       <div class="logo"><span class="sil p-bN"></span></div>
       <div class="mt-title" id="mtTitle">Шахматы</div>
       <button class="mt-user" id="mtUser" data-nav="profile" aria-label="Профиль"></button>
@@ -2683,8 +2703,31 @@ function renderDock() {
   else if (!over) acts = act('flip', 'flip', 'Доска') + act('undo', 'undo', 'Отменить', !history.length) + act('resign', 'flag', 'Сдаться', !history.length) + prev + next;
   else acts = act('analyse', 'search', 'Анализ', !lastRecord, 'teal') + act('rematch', 'refresh', 'Реванш', false, 'accent') + act('new', 'plus', 'Новая') + prev + next;
   dock.innerHTML = coach + `<div class="dock-acts">${acts}</div>`;
-  requestAnimationFrame(() => document.body.style.setProperty('--dock-h', dock.offsetHeight + 'px'));
+  document.body.style.setProperty('--dock-h', dock.offsetHeight + 'px');
+  fitBoard();
 }
+
+// phone: size the board so the app bar, move strip, both player bars and the bottom bar all fit on one screen
+let safeTop = null;
+function fitBoard() {
+  const rootStyle = document.documentElement.style;
+  const mobile = matchMedia('(max-width: 1100px)').matches;
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); return; }
+  if (safeTop == null) {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
+    document.body.appendChild(probe);
+    safeTop = probe.offsetHeight;
+    probe.remove();
+  }
+  // getBoundingClientRect also measures position:fixed elements (offsetParent is null for those)
+  const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
+  const used = safeTop + h(document.querySelector('.mtop')) + h($('mstrip')) + 2 * 52 + h($('mdock')) + 6;
+  const evalW = phase === 'review' ? 28 : 0;
+  const size = Math.max(220, Math.floor(Math.min(680, window.innerWidth - evalW, window.innerHeight - used)));
+  rootStyle.setProperty('--bs-base', (size + (phase === 'review' ? 30 : 0)) + 'px');
+}
+window.addEventListener('resize', () => { if (screen === 'game') fitBoard(); });
 $('mdock').addEventListener('click', e => {
   const b = e.target.closest('button[data-go]');
   if (!b || b.disabled) return;
@@ -3194,6 +3237,7 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
+$('mtBack').onclick = () => showScreen(phase === 'review' ? 'profile' : 'home');
 $('homePlay').onclick = () => { if (gameInProgress()) showScreen('game'); else enterSetup('ai'); };
 $('homeFriend').onclick = async () => {
   if (!(await confirmAbandon())) return;
