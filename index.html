@@ -2,7 +2,7 @@
 <html lang="ru" data-board="green">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Шахматы</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +55,8 @@
     overflow-x: hidden;
   }
   button { font: inherit; color: inherit; }
+  /* no double-tap zoom anywhere (the board itself uses touch-action: none for dragging) */
+  html, body, button, label, a, input, .mdock, .mdock *, .mstrip, .mstrip * { touch-action: manipulation; }
   .hidden { display: none !important; }
   svg.i { width: 20px; height: 20px; flex: none; display: block; }
   .muted { color: var(--muted); }
@@ -319,6 +321,14 @@
   .ava-pick .ava { width: 100%; height: 100%; border-radius: 12px; transition: transform .12s; }
   .ava-pick button:hover .ava { transform: translateY(-2px); }
   .ava-pick button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+  .ava-upload .ava {
+    flex-direction: column; gap: 2px; background: var(--card-2) !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12);
+    color: var(--muted); font-size: 11px; font-weight: 750;
+  }
+  .ava-upload .ava svg.i { width: 34%; height: 34%; stroke-width: 2.4; }
+  .ava-upload:hover .ava { color: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
+  .ava-note { padding: 0 18px 16px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .ava-note .link { color: #ffb3a8; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
   .wld { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -1063,6 +1073,8 @@
           <div class="card">
             <div class="card-head"><i data-i="palette"></i>Аватар</div>
             <div class="ava-pick" id="avaPick"></div>
+            <input type="file" id="avaInput" accept="image/*" hidden>
+            <div class="ava-note" id="avaNote"></div>
           </div>
           <div class="card">
             <div class="card-head"><i data-i="chart"></i>Статистика против компьютера</div>
@@ -1838,7 +1850,7 @@ const AVATARS = [
 const DEFAULT_PROFILE = () => ({ name: 'Игрок', avatar: 'a0', rating: 800, wins: 0, losses: 0, draws: 0, games: [], since: Date.now() });
 const DEFAULT_PREFS = { theme: 'green', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, depth: 'normal', coachTone: 'uncensored' };
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
-if (!AVATARS.some(a => a.id === profile.avatar)) profile.avatar = 'a0';
+if (!AVATARS.some(a => a.id === profile.avatar) && !(profile.avatar === 'custom' && profile.customAvatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
 let setupOpts = Object.assign({ mode: 'ai', level: '3', color: 'w', time: '0' }, store.get('chess.setup', {}));
 const saveProfile = () => store.set('chess.profile', profile);
@@ -1867,6 +1879,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function avatarHTML(id, cls = '') {
+  if (id === 'custom' && profile.customAvatar) {
+    return `<div class="ava ${cls}" style="background:#302e2b url('${profile.customAvatar}') center/cover no-repeat" role="img" aria-label="Ваше фото"></div>`;
+  }
   const a = AVATARS.find(x => x.id === id) || AVATARS[0];
   if (a.mono) return `<div class="ava g-${a.g} ${cls}"><span class="mono" style="font-size:${cls.includes('xl') ? 46 : 18}px">${esc((profile.name.trim()[0] || 'И').toUpperCase())}</span></div>`;
   return `<div class="ava g-${a.g} ${cls}"><span class="sil p-b${a.p}"></span></div>`;
@@ -3165,10 +3180,22 @@ function renderProfile() {
     <span class="chip"><span style="color:#5fe0cf">${icon('target')}</span>Средняя точность <b>${avgAcc}</b></span>
     <span class="chip"><span style="color:#79c1f2">${icon('pawn')}</span>Партий <b>${profile.games.length}</b></span>`;
   $('profSpark').innerHTML = sparkline([800, ...rated.map(g => g.ratingAfter)].slice(-30));
-  $('avaPick').innerHTML = AVATARS.map(a => `<button class="${a.id === profile.avatar ? 'on' : ''}" data-ava="${a.id}" aria-label="Аватар">${avatarHTML(a.id)}</button>`).join('');
-  $('avaPick').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const tiles = [`<button class="ava-upload" id="avaUploadBtn" aria-label="Загрузить своё фото"><div class="ava">${icon('plus')}<span>Фото</span></div></button>`];
+  if (profile.customAvatar) tiles.push(`<button class="${profile.avatar === 'custom' ? 'on' : ''}" data-ava="custom" aria-label="Ваше фото">${avatarHTML('custom')}</button>`);
+  tiles.push(...AVATARS.map(a => `<button class="${a.id === profile.avatar ? 'on' : ''}" data-ava="${a.id}" aria-label="Аватар">${avatarHTML(a.id)}</button>`));
+  $('avaPick').innerHTML = tiles.join('');
+  $('avaPick').querySelectorAll('button[data-ava]').forEach(b => b.onclick = () => {
     profile.avatar = b.dataset.ava; saveProfile(); renderSideUser(); renderProfile();
   });
+  $('avaUploadBtn').onclick = () => $('avaInput').click();
+  $('avaNote').innerHTML = profile.customAvatar
+    ? `Своё фото хранится только в этом браузере. <button class="link" id="avaRemove">${icon('trash')}Удалить фото</button>`
+    : 'Нажмите «Фото», чтобы поставить свою картинку. Она останется только в этом браузере.';
+  if ($('avaRemove')) $('avaRemove').onclick = () => {
+    delete profile.customAvatar;
+    if (profile.avatar === 'custom') profile.avatar = 'a0';
+    saveProfile(); renderSideUser(); renderProfile();
+  };
   const total = profile.wins + profile.losses + profile.draws;
   const pc = n => total ? (n / total * 100) : 0;
   $('wld').innerHTML = `
@@ -3185,6 +3212,27 @@ function renderProfile() {
   $('gamesTable').innerHTML = gamesTableHTML(profile.games);
   bindGameRows($('gamesTable'));
 }
+
+// own avatar: centre-crop to a square, shrink to 192px JPEG (~15 KB) and keep it in the profile
+$('avaInput').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = c.height = 192;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 192, 192);
+    URL.revokeObjectURL(url);
+    profile.customAvatar = c.toDataURL('image/jpeg', 0.85);
+    profile.avatar = 'custom';
+    saveProfile(); renderSideUser(); renderProfile();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('avaNote').textContent = 'Не получилось открыть этот файл. Выберите картинку в формате JPG или PNG.'; };
+  img.src = url;
+});
 
 $('nameInput').addEventListener('change', e => {
   profile.name = e.target.value.trim().slice(0, 24) || 'Игрок';
@@ -3395,7 +3443,20 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-11-29.4';
+const APP_VERSION = '2026-11-29.5';
+// iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+// and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd < 350 && !e.target.closest('#board, input, textarea')) {
+    e.preventDefault(); // stops the zoom, but also the synthetic click, so deliver the tap ourselves
+    const btn = e.target.closest('button, label, a, [data-idx]');
+    if (btn && !btn.disabled) btn.click();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
 (async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
