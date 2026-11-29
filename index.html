@@ -57,6 +57,14 @@
   button { font: inherit; color: inherit; }
   /* no double-tap zoom anywhere (the board itself uses touch-action: none for dragging) */
   html, body, button, label, a, input, .mdock, .mdock *, .mstrip, .mstrip * { touch-action: manipulation; }
+  /* app feel: no text selection, no iOS long-press callout; text fields stay editable */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  /* decorative layers never catch a tap: it always lands on the button or square underneath */
+  svg.i, .fig, .cp, .cb, .sil, .mono, .coord, .hint, .sqbadge, .arrows, .ghost, .review-badge, .hero-chip,
+  .mini-board, .mini-board *, .theme-opt .sw, .theme-opt .sw *, .ktile, .ktile *, .evalbar, .evalbar *,
+  .dots, .graph svg, button .ava, button .ava *, .mt-user *, .side-user > *, .cbub::before,
+  .promo-row .piece, .bot-pick .rt, .ms-n, .mrow .num, .tile, .res, .result-ic, .led { pointer-events: none; }
   .hidden { display: none !important; }
   svg.i { width: 20px; height: 20px; flex: none; display: block; }
   .muted { color: var(--muted); }
@@ -330,9 +338,12 @@
   .ava-note { padding: 0 18px 16px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .ava-note .link { color: #ffb3a8; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .two-col > *, .ava-pick > button, .home-grid > *, .stat-cards > *, .hero > * { min-width: 0; }
   @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
   .wld { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-  .wld-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .wld-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .wld-nums .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 420px) { .wld-nums { gap: 6px; } .wld-nums div { padding: 10px; } .wld-nums .lbl { font-size: 11.5px; } }
   .wld-nums div { background: var(--card-2); border-radius: 11px; padding: 12px 14px; }
   .wld-nums .lbl { color: var(--muted); font-size: 12.5px; font-weight: 650; }
   .wld-nums .val { font-size: 24px; font-weight: 850; }
@@ -3443,7 +3454,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-11-29.5';
+const APP_VERSION = '2026-11-29.6';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
