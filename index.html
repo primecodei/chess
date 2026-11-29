@@ -3392,6 +3392,24 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'f' && !e.metaKey && !e.ctrlKey) { flipped = !flipped; render(); }
 });
 
+// ---------- Auto-update ----------
+// Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
+// and, if it carries a different version, reload once onto it.
+const APP_VERSION = '2026-11-29.4';
+(async function checkForUpdate() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const res = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
+    const live = ((await res.text()).match(/const APP_VERSION = '([^']+)'/) || [])[1];
+    if (!live || live === APP_VERSION) return;
+    let tried = null;
+    try { tried = sessionStorage.getItem('chess.updateTried'); sessionStorage.setItem('chess.updateTried', live); } catch (e) { /* storage blocked */ }
+    if (tried === live) return; // already reloaded once for this version: never loop
+    if (gameInProgress()) return; // do not interrupt a game in progress
+    location.replace(location.pathname + '?v=' + encodeURIComponent(live));
+  } catch (e) { /* offline: keep the current copy */ }
+})();
+
 // ---------- Boot ----------
 applyPrefs();
 renderSideUser();
