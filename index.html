@@ -619,9 +619,20 @@
   .cls-table tr + tr td { border-top: 1px solid rgba(255,255,255,.04); }
   .graph { margin: 12px 14px 0; border-radius: 10px; overflow: hidden; cursor: pointer; flex: none; line-height: 0; }
   .graph svg { display: block; width: 100%; }
-  .coach { margin: 12px 14px 0; background: var(--card-2); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; flex: none; }
+  .coach { margin: 12px 14px 0; background: var(--card-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .coach-top { display: flex; align-items: center; gap: 10px; }
   .coach .txt { flex: 1; min-width: 0; }
-  .coach .head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
+  .coach .head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
+  .g-coach { background: linear-gradient(140deg, #ffd36b, #d9480f); }
+  .say { display: flex; gap: 10px; align-items: flex-start; }
+  .say .ava { width: 36px; height: 36px; border-radius: 50%; }
+  .say .ava svg.i { width: 58%; height: 58%; }
+  .bubble { flex: 1; min-width: 0; background: var(--card); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 13.5px; line-height: 1.45; }
+  .bubble .who { display: block; font-weight: 800; font-size: 12px; color: #f2bd62; margin-bottom: 2px; }
+  .bubble b { color: #fff; }
+  .coach-card { display: flex; flex-direction: column; gap: 10px; }
+  .coach-card .tone-seg { align-self: flex-end; }
+  .mcoach .s.quote { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #e6d3a8; }
   .coach .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
   .coach .sub b { color: #fff; }
   .evpill { padding: 3px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; flex: none; }
@@ -896,6 +907,14 @@
         <div class="card">
           <div class="card-head"><i data-i="settings"></i>Игра</div>
           <div id="toggles"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><i data-i="crown"></i>Тренер</div>
+          <div class="set-row" style="flex-wrap:wrap">
+            <div class="ava g-coach" style="border-radius:50%"><i data-i="crown"></i></div>
+            <div class="txt"><div class="t">Magnit Carlisen</div><div class="d">Комментирует ходы при разборе партий. Персонаж вымышленный. В режиме 18+ не стесняется в выражениях.</div></div>
+            <div id="toneSlot"></div>
+          </div>
         </div>
         <div class="card">
           <div class="card-head"><i data-i="fish"></i>Движок</div>
@@ -1620,7 +1639,7 @@ const AVATARS = [
   { id: 'a9', p: 'B', g: 'violet' },  { id: 'a10', p: 'R', g: 'amber' }, { id: 'm', mono: true, g: 'slate' },
 ];
 const DEFAULT_PROFILE = () => ({ name: 'Игрок', avatar: 'a0', rating: 800, wins: 0, losses: 0, draws: 0, games: [], since: Date.now() });
-const DEFAULT_PREFS = { theme: 'green', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, depth: 'normal' };
+const DEFAULT_PREFS = { theme: 'green', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, depth: 'normal', coachTone: 'uncensored' };
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
 if (!AVATARS.some(a => a.id === profile.avatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
@@ -2037,6 +2056,163 @@ function bestMoveSAN(idx) {
   return m ? { san: toSAN(s, m, L), move: m } : null;
 }
 
+// ---------- Coach "Magnit Carlisen" (fictional character) ----------
+const COACH_NAME = 'Magnit Carlisen';
+const COACH_TONES = { polite: 'Вежливый', rude: 'Дерзкий', uncensored: '18+' };
+const PIECE_ACC = { P: 'пешку', N: 'коня', B: 'слона', R: 'ладью', Q: 'ферзя', K: 'короля' };
+// lines about the player's own moves, by tone and move class (plus a few special situations)
+const COACH_LINES = {
+  polite: {
+    brilliant: ['{move}!! Блестящая жертва, и движок её подтверждает. Браво.', 'Вот это уровень: {move} — красивая и точная жертва.'],
+    great: ['{move} — единственный ход, который держал позицию. Отлично найдено.', 'Сильно! Только {move} сохранял преимущество.'],
+    best: ['{move} — лучший ход. Именно так сыграл бы движок.', 'Точно в цель: {move}.', 'Отличный выбор: {move} — лучшее в позиции.'],
+    excellent: ['{move} — очень хороший ход, почти идеально.', 'Хорошо сыграно, {move} держит позицию.'],
+    good: ['{move} — нормальный ход. Чуть точнее было {best}.', 'Неплохо. Хотя {best} был немного сильнее.', '{move} — вполне приемлемо.'],
+    book: ['{move} — теоретический ход. Всё по учебнику.', 'Это дебютная теория, всё верно.'],
+    inaccuracy: ['{move} — небольшая неточность. Лучше было {best}.', 'Не самый точный ход. Обратите внимание на {best}.'],
+    mistake: ['{move} — ошибка, позиция заметно ухудшилась. Сильнее было {best}.', 'Здесь стоило сыграть {best}. После {move} преимущество уходит.'],
+    miss: ['Соперник ошибся, но {move} этим не воспользовался. Выигрывало {best}.', 'Упущенный шанс: после ошибки соперника нужно было {best}.'],
+    blunder: ['{move} — серьёзный зевок. Нужно было {best}.', 'Это зевок: шансы упали на {drop}. Правильно — {best}.'],
+    walkIntoMate: ['После {move} у соперника есть мат в {n}. Спасало {best}.'],
+    missedMate: ['Здесь был мат в {n}: {best}. Внимательнее с шахами!'],
+    mateGiven: ['Мат! Отличное завершение партии.', '{move} — и мат. Поздравляю!'],
+    mateTaken: ['Соперник поставил мат. Давайте разберём, где всё пошло не так.'],
+  },
+  rude: {
+    brilliant: ['{move}!! Я в шоке. Ты точно не подглядывал в движок?', 'Ну ни фига себе! {move} — жертва на века.'],
+    great: ['{move}! Единственный ход — и ты его нашёл. Чудеса бывают.', 'О, мозги включились! Только {move} держал.'],
+    best: ['{move}. Лучший ход. Не привыкай к похвале.', 'Ну хоть тут не облажался: {move} — лучший.', '{move} — точно. Можешь же, когда хочешь!'],
+    excellent: ['{move} — годно. Почти как у взрослых.', 'Неплохо, неплохо. Не зазнавайся.'],
+    good: ['{move} сойдёт. Но {best} был лучше, ты же видел?', 'Нормально. Не шедевр, но и не позор.', 'Терпимо. {best} было точнее, но ладно.'],
+    book: ['{move} — теория. Это даже моя бабушка знает.', 'Книжный ход. Пока ты по учебнику — жить можно.'],
+    inaccuracy: ['{move}? Ну такое. {best} было точнее, глаза разуй.', 'Неточность. Мелочь, но из мелочей и складываются поражения. {best}!'],
+    mistake: ['{move} — ошибка. Ты о чём вообще думал? {best}!', 'Ну блин! Нормально же было, а теперь {move}. Надо было {best}.', 'Мозги включи: {best}, а не {move}.'],
+    miss: ['Соперник тебе всё подарил, а ты прошёл мимо. {best} выигрывало!', 'Алло! Подарок на блюдечке, а ты {move}. Брать надо было: {best}.'],
+    blunder: ['{move}?! Ты серьёзно?! Минус {drop} одним ходом. {best}!', 'Это позор. {piece} просто так отдал. Надо было {best}.', 'Руки бы тебе оторвать за {move}. Смотри: {best}.'],
+    walkIntoMate: ['Поздравляю, после {move} тебе мат в {n}. {best} спасало, гений.'],
+    missedMate: ['Мат в {n} на доске: {best}! А ты что сыграл? {move}. Эх ты.'],
+    mateGiven: ['Мат! Ну хоть добить смог.', '{move} и мат. Ладно, признаю — красиво.'],
+    mateTaken: ['Тебе поставили мат. Сюрприз? Для меня — нет.'],
+  },
+  uncensored: {
+    brilliant: ['Охуеть... {move}!! Я аж кофе пролил. Это бриллиант, блять!', 'ЁБАНЫЙ ТЫ ГЕНИЙ! {move}!! Жертва — просто сказка.', 'Нихуя себе ты выдал: {move}!! Горжусь тобой, засранец.'],
+    great: ['Ебать, {move}! Единственный ход — и ты его нашёл!', 'Вот это, сука, класс. Только {move} держал позицию.'],
+    best: ['{move}. Лучший ход, ёпта. Не расслабляйся.', 'Охренеть, прямо как движок: {move}.', 'Ну наконец-то, блять, нормальный ход: {move}.'],
+    excellent: ['{move} — заебись. Почти идеально.', 'Годно, бля. Так держать.'],
+    good: ['{move} сойдёт. Но {best} был лучше, хуле.', 'Нормально. Не шедевр, но и не полная хуйня.', 'Терпимо. Был {best} поточнее, но хер с ним.'],
+    book: ['{move} — теория, ёпт. Это все знают.', 'Книжный ход. Пока по учебнику — не обосрёшься.'],
+    inaccuracy: ['{move}? Херня какая-то. {best} был точнее.', 'Неточность, блять. Мелочь, но бесит. {best}!'],
+    mistake: ['Ну ёпта, {move} — ошибка. {best} был сильнее, разуй глаза.', 'Херово. {move} сливает всё, что было. Играй {best}!', 'Блять, ну почти же было. {best}, а не {move}!'],
+    miss: ['Соперник подставился, а ты, блять, мимо прошёл. {best} выигрывал!', 'Тебе подарок на блюдечке, а ты нос воротишь. {best}, сука, {best}!'],
+    blunder: ['Ёб твою мать, {move}?! {piece} просто так подарил. Надо было {best}.', 'Пиздец. Вот просто пиздец. {best} был очевиден, а ты сыграл {move}.', 'Это что за хуйня — {move}? Минус {drop} одним ходом. {best}, блять!'],
+    walkIntoMate: ['Пиздец, после {move} тебе мат в {n}. {best} спасало, ёб твою мать.'],
+    missedMate: ['Там мат в {n} висел: {best}! А ты, блять, {move}. Охуеть.'],
+    mateGiven: ['Мат, сука! Вот это я понимаю.', '{move} — и мат. Красавчик, ёпта!'],
+    mateTaken: ['Тебе влепили мат. Ну охуеть теперь.'],
+  },
+};
+// lines about the opponent's moves
+const COACH_OPP = {
+  polite: {
+    good: ['Соперник сыграл точно: {move}.', '{move} — сильный ответ соперника.'],
+    bad: ['{move} — неточность соперника. Можно воспользоваться.'],
+    awful: ['Соперник ошибся: {move}! Ищите, как наказать.', '{move} — зевок соперника. Ваш шанс!'],
+  },
+  rude: {
+    good: ['Соперник не тупит: {move}. Соберись.', '{move} — бот играет лучше тебя. Пока что.'],
+    bad: ['{move}? Соперник тоже не гений. Дави.'],
+    awful: ['Соперник зевнул: {move}! Только не проспи.', 'О, бот облажался с {move}. Накажи его!'],
+  },
+  uncensored: {
+    good: ['Соперник, сука, точен: {move}. Соберись.', '{move} — бот не тупит, в отличие от тебя.'],
+    bad: ['{move}? Соперник тоже херню творит. Дави!'],
+    awful: ['Бот зевнул, ёпта! {move} — накажи его.', 'О, соперник обосрался: {move}. Твой шанс, не проеби!'],
+  },
+};
+const COACH_SUMMARY = {
+  polite: {
+    top: 'Отличная партия: точность {acc}. Так держать!',
+    ok: 'Хорошая игра, точность {acc}. Есть над чем поработать.',
+    meh: 'Точность {acc} — средне, зевков: {bl}. Разберём ошибки.',
+    bad: 'Тяжёлая партия: точность {acc}. Пройдёмся по ошибкам вместе.',
+    duo: 'Белые сыграли с точностью {w}, чёрные — {b}. Давайте посмотрим на ключевые моменты.',
+  },
+  rude: {
+    top: 'Точность {acc}?! Признавайся, кто за тебя играл?',
+    ok: 'Точность {acc}. Нормально, но до чемпиона тебе как до Луны.',
+    meh: '{acc} точности и {bl} зевков. Это не шахматы, это лотерея.',
+    bad: 'Точность {acc}. Я такое видел только у голубей.',
+    duo: 'Белые — {w}, чёрные — {b}. Оба хороши, ничего не скажешь.',
+  },
+  uncensored: {
+    top: 'Охуеть, {acc} точности! Кто ты и что ты сделал с моим учеником?',
+    ok: '{acc} точности. Неплохо, бля, но расслабляться рано.',
+    meh: '{acc} точности и {bl} зевков. Хуйня, а не партия, давай разбираться.',
+    bad: 'Пиздец, {acc} точности. Голуби на доске играют лучше. Смотрим ошибки.',
+    duo: 'Белые — {w}, чёрные — {b}. Два сапога пара, блять. Смотрим.',
+  },
+};
+const coachTone = () => (COACH_TONES[prefs.coachTone] ? prefs.coachTone : 'uncensored');
+const coachAvatar = (cls = '') => `<div class="ava g-coach ${cls}">${icon('crown')}</div>`;
+function hashPick(seed, n) {
+  let h = 2166136261;
+  for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % n;
+}
+function fillLine(t, vars) { return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : '')); }
+
+// the coach's comment on ply k of the reviewed game (stable for the same move)
+function coachLine(k) {
+  const r = reviewRecord, an = r.analysis, mv = anView.moves[k], h = history[k];
+  const tone = coachTone();
+  const col = states[k].turn;
+  const mine = r.mode === '2p' || col === r.human;
+  const b = bestMoveSAN(k);
+  const bestUseful = b && b.san !== h.san;
+  const vars = {
+    move: `<b>${figurine(h.san)}</b>`,
+    best: bestUseful ? `<b>${figurine(b.san)}</b>` : '',
+    piece: PIECE_ACC[h.move.piece[1]],
+    drop: Math.round(mv.loss) + '%',
+  };
+  const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
+  let pool;
+  if (h.san.endsWith('#')) {
+    pool = COACH_LINES[tone][mine ? 'mateGiven' : 'mateTaken'];
+  } else if (mine) {
+    let key = mv.cls;
+    if (['inaccuracy', 'mistake', 'miss', 'blunder'].includes(mv.cls) && mateFor(an.ev[k + 1], opp(col)) && bestUseful) {
+      key = 'walkIntoMate'; vars.n = MATE - Math.abs(an.ev[k + 1]);
+    } else if (!['best', 'brilliant', 'great'].includes(mv.cls) && mateFor(an.ev[k], col) && !mateFor(an.ev[k + 1], col) && bestUseful) {
+      key = 'missedMate'; vars.n = MATE - Math.abs(an.ev[k]);
+    }
+    pool = COACH_LINES[tone][key];
+  } else {
+    const grp = ['inaccuracy'].includes(mv.cls) ? 'bad' : ['mistake', 'miss', 'blunder'].includes(mv.cls) ? 'awful' : 'good';
+    pool = COACH_OPP[tone][grp];
+  }
+  if (!bestUseful) pool = pool.filter(t => !t.includes('{best}')).length ? pool.filter(t => !t.includes('{best}')) : pool;
+  return fillLine(pool[hashPick(r.id + ':' + k + ':' + tone, pool.length)], vars);
+}
+
+function coachSummary() {
+  const r = reviewRecord, tone = coachTone(), S = COACH_SUMMARY[tone];
+  if (r.mode !== 'ai') return fillLine(S.duo, { w: anView.acc.w.toFixed(1), b: anView.acc.b.toFixed(1) });
+  const acc = anView.acc[r.human];
+  const bl = anView.counts[r.human].blunder || 0;
+  const band = acc >= 90 ? 'top' : acc >= 75 ? 'ok' : acc >= 60 ? 'meh' : 'bad';
+  return fillLine(S[band], { acc: acc.toFixed(1), bl });
+}
+function coachToneSwitch() {
+  return `<div class="mini-seg tone-seg">${Object.entries(COACH_TONES).map(([k, v]) => `<button data-tone="${k}" class="${coachTone() === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-tone]');
+  if (!b) return;
+  prefs.coachTone = b.dataset.tone; savePrefs();
+  if (screen === 'settings') renderSettings(); else render();
+});
+
 // ----- navigation through moves -----
 function goTo(idx) {
   idx = Math.max(0, Math.min(states.length - 1, idx));
@@ -2311,12 +2487,7 @@ function renderDock() {
         coach = `<div class="mcoach">${icon('fish')}<div class="t">Начальная позиция<div class="s">Листайте ходы стрелками ниже</div></div>${pill}</div>`;
       } else {
         const mv = anView.moves[vi - 1];
-        const b = bestMoveSAN(vi - 1);
-        let sub = '';
-        if (mv.cls === 'book') sub = esc(openingName(vi) || 'Дебютная теория');
-        else if (!['best', 'brilliant', 'great'].includes(mv.cls) && b) sub = `Лучше было <b>${figurine(b.san)}</b>`;
-        else sub = CLS[mv.cls].name;
-        coach = `<div class="mcoach">${clsBadge(mv.cls)}<div class="t">${figurine(history[vi - 1].san)} — ${CLS[mv.cls].short}<div class="s">${sub}</div></div>${pill}</div>`;
+        coach = `<div class="mcoach">${clsBadge(mv.cls)}<div class="t">${figurine(history[vi - 1].san)} — ${CLS[mv.cls].short}<div class="s quote">${coachLine(vi - 1)}</div></div>${pill}</div>`;
       }
     }
   }
@@ -2450,6 +2621,10 @@ function renderReviewPanel() {
         <td class="n" style="color:${b ? CLS[c].color : 'var(--faint)'}">${b}</td></tr>`;
     }
     rep.innerHTML = `
+      <div class="an-card coach-card">
+        <div class="say">${coachAvatar()}<div class="bubble"><span class="who">${COACH_NAME} · тренер</span>${coachSummary()}</div></div>
+        ${coachToneSwitch()}
+      </div>
       <div class="an-card">
         <div class="acc-row">
           <div class="acc-box" style="background:none;padding:0">${playerAva('w')}<div class="nm">${esc(playerName('w'))}</div><div class="acc-num w">${acc.w.toFixed(1)}</div></div>
@@ -2469,26 +2644,21 @@ function renderReviewPanel() {
   // ----- moves tab -----
   const coach = $('coach');
   const vi = viewIndex();
+  const say = text => `<div class="say">${coachAvatar()}<div class="bubble"><span class="who">${COACH_NAME}</span>${text}</div></div>`;
   if (!anView) {
-    coach.innerHTML = `<div class="ava g-fish">${icon('fish')}</div><div class="txt"><div class="head">Анализ ещё идёт</div><div class="sub">Оценки ходов появятся, когда Stockfish закончит.</div></div>`;
+    coach.innerHTML = say('Жду, пока Stockfish досчитает. Потом поговорим о твоих ходах.');
     $('graphMoves').innerHTML = '';
   } else {
     const an = reviewRecord.analysis;
     const ev = an.ev[vi];
     const pill = `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>`;
     if (vi === 0) {
-      coach.innerHTML = `<div class="ava g-fish">${icon('fish')}</div><div class="txt"><div class="head">Начальная позиция ${pill}</div><div class="sub">Листайте ходы стрелками → или клавишами, чтобы увидеть оценку каждого хода.</div></div>`;
+      coach.innerHTML = `<div class="coach-top"><div class="head">Начальная позиция</div>${pill}</div>` +
+        say({ polite: 'Листайте ходы стрелками — я прокомментирую каждый.', rude: 'Листай ходы стрелками. Посмотрим, что ты тут натворил.', uncensored: 'Листай ходы стрелками. Посмотрим, какую хуйню ты тут натворил.' }[coachTone()]);
     } else {
       const mv = anView.moves[vi - 1], c = CLS[mv.cls];
       const san = history[vi - 1].san;
-      let sub = '';
-      const b = bestMoveSAN(vi - 1);
-      if (mv.cls === 'book') sub = esc(openingName(vi) || 'Ход из дебютной теории');
-      else if (mv.cls === 'brilliant') sub = 'Сильная жертва — движок подтверждает, что она корректна.';
-      else if (mv.cls === 'great') sub = 'Единственный ход, который сохраняет преимущество.';
-      else if (['best'].includes(mv.cls)) sub = 'Именно этот ход выбрал бы Stockfish.';
-      else if (b) sub = `${mv.cls === 'miss' ? 'Можно было воспользоваться ошибкой соперника: ' : 'Лучшим был ход '}<b>${figurine(b.san)}</b>`;
-      coach.innerHTML = `${clsBadge(mv.cls, 'lg')}<div class="txt"><div class="head"><span>${figurine(san)} — ${c.short}</span>${pill}</div><div class="sub">${sub}</div></div>`;
+      coach.innerHTML = `<div class="coach-top">${clsBadge(mv.cls, 'lg')}<div class="head">${figurine(san)} — ${c.short}</div>${pill}</div>` + say(coachLine(vi - 1));
     }
     const g = $('graphMoves');
     g.innerHTML = evalGraphSVG(g.clientWidth || 380, 56);
@@ -2729,6 +2899,7 @@ function renderSettings() {
   }[SF.state];
   $('sfRetry').classList.toggle('hidden', SF.state !== 'failed');
   $('depthSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === prefs.depth));
+  $('toneSlot').innerHTML = coachToneSwitch();
 }
 $('depthSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
