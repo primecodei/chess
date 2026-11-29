@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Шахматы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
   :root {
     color-scheme: dark;
@@ -43,7 +46,8 @@
       var(--bg);
     background-attachment: fixed;
     color: var(--text);
-    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
   button { font: inherit; color: inherit; }
@@ -198,8 +202,9 @@
     background: radial-gradient(circle, rgba(129,182,76,.13), transparent 65%); pointer-events: none;
   }
   .hero-board { position: relative; }
+  .hero-board { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .hero-chip {
-    position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
     background: rgba(28,27,25,.92); border: 1px solid var(--line); backdrop-filter: blur(6px);
     padding: 7px 13px; border-radius: 999px; font-weight: 700; font-size: 12.5px; white-space: nowrap;
     display: flex; align-items: center; gap: 7px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
@@ -512,22 +517,27 @@
   .ktile.w { background: #f0efec; }
   .ktile.b { background: #4a4845; }
   .ktile.r { background: linear-gradient(135deg, #f0efec 50%, #4a4845 50%); color: var(--accent-dark); text-shadow: 0 0 6px #fff; }
-  .bot-detail { display: flex; gap: 12px; align-items: center; background: var(--card-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-  .bot-detail .ava { width: 50px; height: 50px; border-radius: 12px; }
-  .bot-detail .nm { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .bot-detail .nm .r { color: var(--muted); font-weight: 600; }
-  .bot-detail .sub { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
-  .bot-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
-  @media (max-width: 1100px) { .bot-grid { grid-template-columns: repeat(9, 1fr); } }
-  .bot-pick {
-    border: none; background: none; padding: 0; cursor: pointer; border-radius: 10px; aspect-ratio: 1;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  /* bot picker: chosen bot up top, every bot grouped by strength below */
+  .bot-hero { display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--card-2); border-radius: 14px; }
+  .bot-hero .ava { width: 72px; height: 72px; border-radius: 18px; }
+  .bot-hero .ava svg.i { width: 50%; height: 50%; }
+  .bot-hero .info { flex: 1; min-width: 0; }
+  .bot-hero .nm { font-size: 18px; font-weight: 850; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; letter-spacing: -.2px; }
+  .bot-hero .nm .r { color: var(--muted); font-weight: 650; font-size: 15px; }
+  .bot-hero .greet {
+    margin-top: 7px; background: var(--card); border-radius: 4px 12px 12px 12px; padding: 8px 11px;
+    font-size: 13px; line-height: 1.4; color: #e8e6e1;
   }
-  .bot-pick .ava { width: 100%; height: 100%; border-radius: 9px; transition: transform .12s; }
-  .bot-pick .ava svg.i { width: 54%; height: 54%; }
+  .tiers { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 12px; }
+  .tier-lbl { font-size: 11px; color: var(--faint); font-weight: 750; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .tier-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .bot-pick { width: 58px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; padding: 0; }
+  .bot-pick .ava { width: 54px; height: 54px; border-radius: 14px; transition: transform .12s, box-shadow .12s; }
+  .bot-pick .ava svg.i { width: 50%; height: 50%; }
+  .bot-pick .rt { font-size: 11.5px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
   .bot-pick:hover .ava { transform: translateY(-2px); }
-  .bot-pick.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
-  .bot-scale { display: flex; justify-content: space-between; color: var(--faint); font-size: 11px; font-weight: 700; margin-top: 6px; }
+  .bot-pick.on .ava { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+  .bot-pick.on .rt { color: #fff; }
   .seg { display: flex; gap: 6px; }
   .seg button {
     flex: 1; border: none; border-radius: 10px; cursor: pointer;
@@ -665,6 +675,101 @@
   .mcoach .s { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mcoach .s b { color: #fff; }
   .mcoach .evpill { margin-left: 0; }
+  .dock-acts { display: flex; gap: 4px; }
+  .dock-acts button {
+    flex: 1; min-width: 0; height: 52px; border: none; border-radius: 12px; cursor: pointer; background: none;
+    color: #d6d5d2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 700;
+  }
+  .dock-acts button svg.i { width: 22px; height: 22px; color: #c9c7c3; }
+  .dock-acts button:active:not(:disabled) { background: var(--hover); }
+  .dock-acts button:disabled { opacity: .35; }
+  .dock-acts button.nav { background: var(--card-2); }
+  .dock-acts button.nav svg.i { width: 24px; height: 24px; stroke-width: 2.4; }
+  .dock-acts button.accent, .dock-acts button.accent svg.i { color: var(--accent); }
+  .dock-acts button.teal, .dock-acts button.teal svg.i { color: #5fe0cf; }
+
+  /* ---------- Phone app layout ---------- */
+  .mtop, .mstrip { display: none; }
+  @media (max-width: 1100px) {
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 61; background: var(--side); }
+    .mtop {
+      display: flex; align-items: center; gap: 10px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 55;
+      height: 52px; padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+      background: rgba(33,31,29,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    }
+    .mtop .logo { width: 30px; height: 30px; border-radius: 8px; }
+    .mt-title { flex: 1; min-width: 0; font-weight: 850; font-size: 17px; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-user { display: flex; align-items: center; gap: 7px; background: var(--card-2); border: none; border-radius: 999px; padding: 3px 10px 3px 3px; cursor: pointer; font-weight: 750; font-size: 13px; color: #fff; }
+    .mt-user .ava { width: 26px; height: 26px; border-radius: 50%; }
+    .mt-user .mono { font-size: 12px !important; }
+
+    /* game screen: board edge to edge, like a chess app */
+    #screen-game { padding-left: 0; padding-right: 0; padding-top: 0; }
+    :root { --bs-base: min(680px, 100vw); }
+    .game { gap: 12px; }
+    .board-area { max-width: 100vw; }
+    .player { padding: 0 12px; height: 48px; margin: 2px 0; }
+    .with-eval .player { padding-left: 42px; }
+    #board { border-radius: 0; box-shadow: none; }
+    .board-row { gap: 6px; }
+    .with-eval .board-area { width: min(100vw, calc(var(--bs) + 28px)); }
+    .evalbar { width: 22px; border-radius: 0 4px 4px 0; }
+    .panel { align-self: stretch; width: auto !important; margin: 0 12px; height: auto; overflow: visible; }
+    .mstrip.on {
+      display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none;
+      height: 38px; padding: 0 12px; background: var(--side); border-bottom: 1px solid var(--line);
+      scroll-behavior: smooth;
+    }
+    .mstrip::-webkit-scrollbar { display: none; }
+    .mstrip .ms-n { color: var(--faint); font-weight: 700; font-size: 13px; padding: 0 2px 0 8px; flex: none; }
+    .mstrip .ms {
+      flex: none; border: none; background: none; color: #dcdad6; font-weight: 750; font-size: 14px;
+      padding: 4px 7px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mstrip .ms.cur { background: #4b4847; color: #fff; }
+    .mstrip .ms .cb { width: 15px; height: 15px; font-size: 8.5px; }
+    .mstrip .ms .cb svg.i { width: 10px; height: 10px; }
+    .mstrip .ms-empty { color: var(--muted); font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .mstrip .ms-empty svg.i { width: 15px; height: 15px; color: var(--accent); }
+
+    /* new game on a phone: settings only, the board appears after "Начать игру" */
+    .game.mode-setup .board-area { display: none; }
+    .game.mode-setup .panel { margin-top: 12px; }
+    #panelSetup > .panel-head { display: none; }
+    .game.mode-setup .setup { overflow: visible; }
+    .game.mode-setup .setup-foot {
+      position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+      background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
+    }
+    /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
+    .game.mode-play .panel { display: none; }
+    #controlsPlay, #controlsOver { display: none !important; }
+    .review-badge { top: 8px; font-size: 11.5px; }
+  }
+
+  /* ---------- Small-screen polish ---------- */
+  @media (max-width: 640px) {
+    .set-row { flex-wrap: wrap; }
+    .set-row .mini-seg { width: 100%; }
+    .set-row .mini-seg button { flex: 1; }
+    .set-row > .secondary { margin-left: 52px; }
+    .profile-body { padding: 0 16px 18px; gap: 14px; }
+    .profile-body .ava.xl { width: 84px; height: 84px; }
+    .name-input { font-size: 22px; }
+    #profSpark { width: 100%; }
+    #profSpark svg { width: 100%; height: auto; }
+    .chips .chip { font-size: 12px; padding: 6px 10px; }
+    .hero-board { max-width: 340px; width: 100%; margin: 0 auto; }
+    .stat { padding: 12px; gap: 10px; }
+    .stat .tile { width: 36px; height: 36px; }
+    .stat .val { font-size: 20px; }
+    .bot-hero .ava { width: 60px; height: 60px; }
+    .coach-card .tone-seg { align-self: stretch; }
+    .coach-card .tone-seg button { flex: 1; }
+    .ava-pick { grid-template-columns: repeat(4, 1fr); }
+    .card-head { padding: 13px 14px; }
+  }
 
   /* ---------- Modal ---------- */
   .modal {
@@ -710,6 +815,12 @@
   </nav>
 
   <div class="content">
+    <!-- phone app bar -->
+    <header class="mtop">
+      <div class="logo"><span class="sil p-bN"></span></div>
+      <div class="mt-title" id="mtTitle">Шахматы</div>
+      <button class="mt-user" id="mtUser" data-nav="profile" aria-label="Профиль"></button>
+    </header>
     <!-- HOME -->
     <section class="screen" id="screen-home">
       <div class="page">
@@ -752,6 +863,7 @@
     <section class="screen hidden" id="screen-game">
       <div class="game" id="gameLayout">
         <main class="board-area">
+          <div class="mstrip" id="mstrip"></div>
           <div class="player" id="playerTop"></div>
           <div class="board-row">
             <div class="evalbar" id="evalbar"><div class="fill" id="evalFill"></div><div class="lbl" id="evalLbl"></div></div>
@@ -782,8 +894,7 @@
               <div class="row ai-only">
                 <label>Бот</label>
                 <div id="botDetail"></div>
-                <div class="bot-grid" data-group="level" id="botGrid"></div>
-                <div class="bot-scale"><span>Слабее</span><span>Сильнее</span></div>
+                <div class="tiers" data-group="level" id="botGrid"></div>
               </div>
               <div class="row ai-only">
                 <label>Играть за</label>
@@ -1393,6 +1504,13 @@ function winPct(v) {
   if (v <= -MATE + 1000) return 0;
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * v)) - 1);
 }
+// White-POV score -> mover-POV centipawns, mates mapped to ±(3000 - 10·distance), others clamped
+function povCp(v, col) {
+  const x = col === 'w' ? v : -v;
+  if (x >= MATE - 1000) return 3000 - (MATE - x) * 10;
+  if (x <= -MATE + 1000) return -3000 + (MATE + x) * 10;
+  return Math.max(-2500, Math.min(2500, x));
+}
 const moveAccuracy = loss => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
 
 // a piece (N/B/R/Q) moved to a square where the opponent can win it
@@ -1417,7 +1535,9 @@ function classifyGame(states, moves, an) {
   for (let k = 0; k < moves.length; k++) {
     const s = states[k], m = moves[k], col = s.turn;
     const pov = v => (col === 'w' ? winPct(v) : 100 - winPct(v));
-    const before = pov(an.ev[k]), after = pov(an.ev[k + 1]);
+    // played-move score from the same search as the best move (v2 analyses); older ones fall back to the next position
+    const playedEv = an.pv && an.pv[k] != null ? an.pv[k] : an.ev[k + 1];
+    const before = pov(an.ev[k]), after = pov(playedEv);
     const loss = Math.max(0, before - after);
     const played = uci(m);
     const isBest = played === an.best[k];
@@ -1425,19 +1545,28 @@ function classifyGame(states, moves, an) {
     inBook = inBook && !!bookSet && bookSet.has(played);
     const prev = out[k - 1];
     const prevErr = prev && ['mistake', 'blunder', 'miss'].includes(prev.cls);
+    // second yardstick: material/eval loss in centipawns. Win% alone barely moves once a
+    // position is decided, which made every move in a lost game look "best".
+    const cpBefore = povCp(an.ev[k], col), cpAfter = povCp(playedEv, col);
+    const cpLoss = Math.max(0, cpBefore - cpAfter);
+    const winCat = loss < 2 ? 0 : loss < 5 ? 1 : loss < 10 ? 2 : loss < 20 ? 3 : 4;
+    let cpCat = cpLoss < 30 ? 0 : cpLoss < 70 ? 1 : cpLoss < 140 ? 2 : cpLoss < 280 ? 3 : 4;
+    if (cpAfter >= 500) cpCat = Math.min(cpCat, 2); // still crushing: dropping material is at most an inaccuracy
+    const cat = Math.max(winCat, cpCat);
     let cls;
     if (inBook) cls = 'book';
-    else if (loss <= 2 && after >= 50 && before <= 97 && isSacrifice(s, m)) cls = 'brilliant';
+    else if (cat === 0 && loss <= 2 && after >= 50 && before <= 97 && isSacrifice(s, m)) cls = 'brilliant';
     else if (isBest && an.sec[k] != null && before - pov(an.sec[k]) >= 10 && before <= 97 &&
              !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to)) cls = 'great';
-    else if (isBest || loss < 0.3) cls = 'best';
-    else if (loss < 2) cls = 'excellent';
-    else if (loss < 5) cls = 'good';
+    else if (isBest || (cat === 0 && cpLoss <= 8 && loss < 0.3)) cls = 'best';
+    else if (cat === 0) cls = 'excellent';
+    else if (cat === 1) cls = 'good';
     else {
-      cls = loss < 10 ? 'inaccuracy' : loss < 20 ? 'mistake' : 'blunder';
+      cls = cat === 2 ? 'inaccuracy' : cat === 3 ? 'mistake' : 'blunder';
       if (cls !== 'inaccuracy' && prevErr && after >= 40) cls = 'miss';
     }
-    out.push({ cls, loss, before, after, acc: cls === 'book' ? 100 : moveAccuracy(loss), col });
+    const effLoss = Math.max(loss, cpLoss / 12);
+    out.push({ cls, loss, cpLoss, before, after, acc: cls === 'book' ? 100 : moveAccuracy(effLoss), col });
   }
   const acc = { w: 0, b: 0 }, counts = { w: {}, b: {} }, n = { w: 0, b: 0 };
   for (const r of out) {
@@ -1613,7 +1742,7 @@ const SF = {
     this.post(`setoption name MultiPV value ${o.multipv || 1}`);
     this.post(`setoption name Skill Level value ${o.skill != null ? o.skill : 20}`);
     this.post('position fen ' + j.fen);
-    this.post('go' + (o.depth ? ' depth ' + o.depth : '') + (o.movetime ? ' movetime ' + o.movetime : ''));
+    this.post('go' + (o.depth ? ' depth ' + o.depth : '') + (o.movetime ? ' movetime ' + o.movetime : '') + (o.searchmoves ? ' searchmoves ' + o.searchmoves : ''));
   },
   cancelAll() {
     for (const j of this.jobs) j.reject(new Error('cancelled'));
@@ -1648,16 +1777,17 @@ const saveProfile = () => store.set('chess.profile', profile);
 const savePrefs = () => store.set('chess.prefs', prefs);
 
 const BOTS = {
-  1: { name: 'Новичок',    rating: 400,  engine: 'own', depth: 1, noise: 260, book: false, desc: 'Только учится: часто оставляет фигуры под боем.' },
-  2: { name: 'Любитель',   rating: 700,  engine: 'own', depth: 1, noise: 90,  book: true,  desc: 'Знает пару дебютов, но легко зевает тактику.' },
-  3: { name: 'Середнячок', rating: 1000, engine: 'own', depth: 2, noise: 25,  book: true,  desc: 'Видит простые удары на ход вперёд.' },
-  4: { name: 'Опытный',    rating: 1300, engine: 'own', depth: 3, noise: 0,   book: true,  desc: 'Считает на три полухода и не дарит фигуры.' },
-  5: { name: 'Клубный',    rating: 1600, engine: 'sf', skill: 3,  depth: 5,  movetime: 300,  book: true, desc: 'Stockfish на слабом уровне. Уже наказывает за ошибки.' },
-  6: { name: 'Разрядник',  rating: 1900, engine: 'sf', skill: 8,  depth: 8,  movetime: 500,  book: true, desc: 'Уверенно играет миттельшпиль и эндшпиль.' },
-  7: { name: 'Кандидат',   rating: 2200, engine: 'sf', skill: 13, depth: 10, movetime: 800,  book: true, desc: 'Сильный практик: глубокий расчёт и мало ошибок.' },
-  8: { name: 'Мастер',     rating: 2500, engine: 'sf', skill: 17, depth: 13, movetime: 1200, book: true, desc: 'Почти без слабостей. Нужна лучшая игра.' },
-  9: { name: 'Stockfish',  rating: 3200, engine: 'sf', skill: 20, depth: 22, movetime: 2000, book: true, desc: 'Полная сила движка. Удачи.' },
+  1: { name: 'Новичок',    rating: 400,  engine: 'own', depth: 1, noise: 260, book: false, desc: 'Только учится: часто оставляет фигуры под боем.', greet: 'Привет! Я только выучил, как ходит конь. Сыграем?' },
+  2: { name: 'Любитель',   rating: 700,  engine: 'own', depth: 1, noise: 90,  book: true,  desc: 'Знает пару дебютов, но легко зевает тактику.', greet: 'Играю по выходным. Дебюты знаю, а дальше — как пойдёт.' },
+  3: { name: 'Середнячок', rating: 1000, engine: 'own', depth: 2, noise: 25,  book: true,  desc: 'Видит простые удары на ход вперёд.', greet: 'Вилки и связки вижу. Подставишь фигуру — заберу.' },
+  4: { name: 'Опытный',    rating: 1300, engine: 'own', depth: 3, noise: 0,   book: true,  desc: 'Считает на три полухода и не дарит фигуры.', greet: 'Фигуры просто так не отдаю. Придётся постараться.' },
+  5: { name: 'Клубный',    rating: 1600, engine: 'sf', skill: 3,  depth: 5,  movetime: 300,  book: true, desc: 'Stockfish на слабом уровне. Уже наказывает за ошибки.', greet: 'Каждый четверг в шахматном клубе. Ошибки не прощаю.' },
+  6: { name: 'Разрядник',  rating: 1900, engine: 'sf', skill: 8,  depth: 8,  movetime: 500,  book: true, desc: 'Уверенно играет миттельшпиль и эндшпиль.', greet: 'Первый разряд. Эндшпиль — моя любимая часть партии.' },
+  7: { name: 'Кандидат',   rating: 2200, engine: 'sf', skill: 13, depth: 10, movetime: 800,  book: true, desc: 'Сильный практик: глубокий расчёт и мало ошибок.', greet: 'Считаю варианты глубоко. Надеюсь, ты тоже.' },
+  8: { name: 'Мастер',     rating: 2500, engine: 'sf', skill: 17, depth: 13, movetime: 1200, book: true, desc: 'Почти без слабостей. Нужна лучшая игра.', greet: 'Ничья против меня — уже хороший результат.' },
+  9: { name: 'Stockfish',  rating: 3200, engine: 'sf', skill: 20, depth: 22, movetime: 2000, book: true, desc: 'Полная сила движка. Удачи.', greet: 'Я не устаю, не ошибаюсь и не сдаюсь. Удачи.' },
 };
+const BOT_TIERS = [['Начинающие', ['1', '2']], ['Средние', ['3', '4']], ['Сильные', ['5', '6']], ['Мастера', ['7', '8']], ['Движок', ['9']]];
 const botOf = lv => BOTS[lv] || BOTS[3];
 const ANALYSIS_DEPTH = { fast: { depth: 12, movetime: 350 }, normal: { depth: 16, movetime: 800 }, deep: { depth: 20, movetime: 1800 } };
 const THEMES = { green: 'Зелёная', brown: 'Деревянная', blue: 'Синяя', gray: 'Серая' };
@@ -1987,7 +2117,7 @@ function openReview(rec) {
   anView = null;
   anState = { status: 'idle', done: 0, total: states.length };
   $('modal').classList.add('hidden');
-  if (rec.analysis && rec.analysis.ev && rec.analysis.ev.length === states.length) {
+  if (rec.analysis && rec.analysis.v >= 2 && rec.analysis.ev && rec.analysis.ev.length === states.length) {
     anView = classifyGame(states, history.map(h => h.move), rec.analysis);
     anState.status = 'done';
   }
@@ -2001,7 +2131,7 @@ async function runAnalysis(rec) {
   anState = { status: 'running', done: 0, total: n };
   SF.init();
   render();
-  const ev = [], best = [], sec = [];
+  const ev = [], best = [], sec = [], pv = [];
   const lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
   try {
     for (let i = 0; i < n; i++) {
@@ -2012,12 +2142,25 @@ async function runAnalysis(rec) {
         ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0;
         best[i] = null; sec[i] = null;
       } else {
-        const r = await SF.run(toFEN(s), { depth: lim.depth, movetime: lim.movetime, multipv: 2 });
+        const fen = toFEN(s);
+        const r = await SF.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 2 });
         if (tok !== anToken) return;
         ev[i] = r.lines[0] ? lineScore(r.lines[0], s.turn) : 0;
         sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
         best[i] = r.best;
         if (i === n - 1 && rec.winner == null && over && over.reason !== 'пат') ev[i] = 0;
+        // score of the move actually played, measured from this same position so that it is
+        // directly comparable with the best move (separate searches drift by up to a pawn)
+        if (i < n - 1) {
+          const played = uci(history[i].move);
+          if (played === r.best) pv[i] = ev[i];
+          else if (r.lines[1] && r.lines[1].pv[0] === played) pv[i] = sec[i];
+          else {
+            const rp = await SF.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 1, searchmoves: played });
+            if (tok !== anToken) return;
+            pv[i] = rp.lines[0] ? lineScore(rp.lines[0], s.turn) : ev[i + 1];
+          }
+        }
       }
       anState.done = i + 1;
       if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); }
@@ -2029,7 +2172,7 @@ async function runAnalysis(rec) {
     return;
   }
   if (tok !== anToken) return;
-  rec.analysis = { v: 1, ev, best, sec };
+  rec.analysis = { v: 2, ev, best, sec, pv };
   anView = classifyGame(states, history.map(h => h.move), rec.analysis);
   rec.analysis.acc = { w: +anView.acc.w.toFixed(1), b: +anView.acc.b.toFixed(1) };
   saveProfile();
@@ -2249,7 +2392,12 @@ function fmtTime(ms) {
 
 // ---------- Rendering ----------
 function render(animMove) {
-  $('gameLayout').classList.toggle('with-eval', phase === 'review');
+  const gl = $('gameLayout');
+  gl.classList.toggle('with-eval', phase === 'review');
+  gl.classList.toggle('mode-setup', phase === 'setup');
+  gl.classList.toggle('mode-play', phase === 'play');
+  gl.classList.toggle('mode-review', phase === 'review');
+  setTopTitle();
   renderBoard(animMove);
   renderPlayers();
   renderPanel();
@@ -2469,11 +2617,48 @@ function renderPanel() {
 }
 
 // phone layout: arrows and a one-line move verdict stay pinned at the bottom of the screen
+function setTopTitle() {
+  const t = screen === 'game'
+    ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
+      : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
+    : { home: 'Шахматы', profile: 'Профиль', settings: 'Настройки' }[screen];
+  $('mtTitle').textContent = t;
+}
+
+// phone: horizontal move list above the board
+function renderStrip() {
+  const el = $('mstrip');
+  const show = screen === 'game' && phase !== 'setup' && !!states;
+  el.classList.toggle('on', show);
+  if (!show) return;
+  const cur = viewIndex() - 1;
+  if (!history.length) {
+    el.innerHTML = `<span class="ms-empty">${icon('move')}Ходов пока нет — ваш ход</span>`;
+    return;
+  }
+  let html = '';
+  const on = openingName(viewIndex());
+  if (on && cur < 0) html += `<span class="ms-empty">${icon('book')}${esc(on)}</span>`;
+  history.forEach((h, i) => {
+    if (i % 2 === 0) html += `<span class="ms-n">${i / 2 + 1}.</span>`;
+    let badge = '';
+    if (phase === 'review' && anView) {
+      const c = anView.moves[i].cls;
+      if (!['best', 'excellent', 'good'].includes(c)) badge = clsBadge(c);
+    }
+    html += `<button class="ms${i === cur ? ' cur' : ''}" data-idx="${i + 1}">${figurine(h.san)}${badge}</button>`;
+  });
+  el.innerHTML = html;
+  const c = el.querySelector('.ms.cur');
+  el.scrollLeft = c ? c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2 : 0;
+}
+
 function renderDock() {
   const dock = $('mdock');
   const on = screen === 'game' && phase !== 'setup' && !!states;
   dock.classList.toggle('on', on);
   document.body.classList.toggle('dock-on', on);
+  renderStrip();
   if (!on) return;
   const vi = viewIndex(), last = states.length - 1;
   let coach = '';
@@ -2491,17 +2676,26 @@ function renderDock() {
       }
     }
   }
-  const btn = (go, ic, label, dis) => `<button data-go="${go}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}</button>`;
-  dock.innerHTML = coach + `<div class="navbar">
-    ${btn('first', 'first', 'К началу', vi === 0)}${btn('prev', 'chevL', 'Назад', vi === 0)}
-    ${btn('next', 'chevR', 'Вперёд', vi === last)}${btn('last', 'last', 'К последнему ходу', vi === last)}</div>`;
+  const act = (go, ic, label, dis, cls = '') => `<button data-go="${go}" class="${cls}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
+  const prev = act('prev', 'chevL', 'Назад', vi === 0, 'nav'), next = act('next', 'chevR', 'Вперёд', vi === last, 'nav');
+  let acts;
+  if (phase === 'review') acts = act('flip', 'flip', 'Доска') + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
+  else if (!over) acts = act('flip', 'flip', 'Доска') + act('undo', 'undo', 'Отменить', !history.length) + act('resign', 'flag', 'Сдаться', !history.length) + prev + next;
+  else acts = act('analyse', 'search', 'Анализ', !lastRecord, 'teal') + act('rematch', 'refresh', 'Реванш', false, 'accent') + act('new', 'plus', 'Новая') + prev + next;
+  dock.innerHTML = coach + `<div class="dock-acts">${acts}</div>`;
   requestAnimationFrame(() => document.body.style.setProperty('--dock-h', dock.offsetHeight + 'px'));
 }
 $('mdock').addEventListener('click', e => {
   const b = e.target.closest('button[data-go]');
   if (!b || b.disabled) return;
   const go = b.dataset.go;
-  navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
+  if (go === 'flip') { flipped = !flipped; render(); }
+  else if (go === 'undo') undo();
+  else if (go === 'resign') resign();
+  else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
+  else if (go === 'rematch') startGame(rematchCfg(game));
+  else if (go === 'new') enterSetup();
+  else navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
 });
 
 function renderPlayPanel() {
@@ -2672,10 +2866,12 @@ function renderReviewPanel() {
 function renderSetup() {
   const lv = setupOpts.level;
   const bot = botOf(lv);
-  $('botDetail').innerHTML = `<div class="bot-detail">${botAvatar(lv)}<div style="min-width:0">
+  $('botDetail').innerHTML = `<div class="bot-hero">${botAvatar(lv)}<div class="info">
       <div class="nm">${bot.name} <span class="r">${bot.rating}</span>${bot.engine === 'sf' ? sfTag() : ''}</div>
-      <div class="sub">${bot.desc}</div></div></div>`;
-  $('botGrid').innerHTML = Object.keys(BOTS).map(k => `<button class="bot-pick" data-value="${k}" title="${BOTS[k].name} · ${BOTS[k].rating}">${botAvatar(k)}</button>`).join('');
+      <div class="greet">${bot.greet}</div></div></div>`;
+  $('botGrid').innerHTML = BOT_TIERS.map(([label, ids]) => `<div><div class="tier-lbl">${label}</div><div class="tier-row">${
+    ids.map(k => `<button class="bot-pick" data-value="${k}" title="${BOTS[k].name}" aria-label="${BOTS[k].name}, ${BOTS[k].rating}">${botAvatar(k)}<span class="rt">${BOTS[k].rating}</span></button>`).join('')
+  }</div></div>`).join('');
   document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
     const v = setupOpts[group.dataset.group];
     group.querySelectorAll('button[data-value]').forEach(b => b.classList.toggle('on', b.dataset.value === v));
@@ -2706,6 +2902,7 @@ function showScreen(name) {
   if (name === 'game') render();
   if (name === 'profile') renderProfile();
   if (name === 'settings') renderSettings();
+  setTopTitle();
   renderDock();
   window.scrollTo(0, 0);
 }
@@ -2714,6 +2911,7 @@ function gameInProgress() { return phase === 'play' && !over && history.length >
 
 function renderSideUser() {
   $('sideUser').innerHTML = `${avatarHTML(profile.avatar)}<div class="meta"><div class="nm">${esc(profile.name)}</div><div class="rt">${icon('trend')}${profile.rating}</div></div>`;
+  $('mtUser').innerHTML = `${avatarHTML(profile.avatar)}${profile.rating}`;
 }
 
 function onSFStatus() {
@@ -3033,7 +3231,7 @@ $('navPrev').onclick = () => navTo(viewIndex() - 1);
 $('navNext').onclick = () => navTo(viewIndex() + 1);
 $('navLast').onclick = () => navTo(states.length - 1);
 document.addEventListener('click', e => {
-  const mv = e.target.closest('.mv[data-idx]');
+  const mv = e.target.closest('.mv[data-idx], .ms[data-idx]');
   if (mv) goTo(+mv.dataset.idx);
 });
 
