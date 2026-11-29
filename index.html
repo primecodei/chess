@@ -638,6 +638,33 @@
   .coach .txt { flex: 1; min-width: 0; }
   .coach .head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
   .g-coach { background: linear-gradient(140deg, #ffd36b, #d9480f); }
+  .coach-pic { box-shadow: 0 0 0 1.5px rgba(95,224,207,.7), 0 0 10px rgba(31,192,176,.35); }
+  /* coach above the board (desktop review) */
+  .coachbar { display: none; }
+  @media (min-width: 1101px) {
+    .game.with-eval { --bs: calc(var(--bs-base) - 112px); }
+    .with-eval .panel { height: calc(var(--bs) + 202px); }
+    .coachbar.on { display: flex; align-items: center; gap: 16px; height: 82px; padding-left: 30px; }
+    .game.with-eval .coach .say { display: none; }
+    .game.with-eval .coach:not(:has(.coach-top)) { display: none; }
+  }
+  .coachbar .coach-pic { width: 68px; height: 68px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #1fc0b0, 0 0 24px rgba(31,192,176,.5); }
+  .coachbar .cbub {
+    position: relative; flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 9px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  }
+  .coachbar .cbub::before {
+    content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; background: var(--card);
+    border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: translateY(-50%) rotate(45deg);
+  }
+  .coachbar .ctop { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; min-width: 0; }
+  .coachbar .ctop > span:not(.who) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coachbar .ctop .who { margin-left: auto; color: #5fe0cf; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .coachbar .ctxt {
+    margin-top: 2px; font-size: 14px; line-height: 1.4; color: #e8e6e1;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .coachbar .ctxt b { color: #fff; }
   .say { display: flex; gap: 10px; align-items: flex-start; }
   .say .ava { width: 36px; height: 36px; border-radius: 50%; }
   .say .ava svg.i { width: 58%; height: 58%; }
@@ -884,6 +911,7 @@
       <div class="game" id="gameLayout">
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
+          <div class="coachbar" id="coachbar"></div>
           <div class="player" id="playerTop"></div>
           <div class="board-row">
             <div class="evalbar" id="evalbar"><div class="fill" id="evalFill"></div><div class="lbl" id="evalLbl"></div></div>
@@ -1042,7 +1070,7 @@
         <div class="card">
           <div class="card-head"><i data-i="crown"></i>Тренер</div>
           <div class="set-row" style="flex-wrap:wrap">
-            <div class="ava g-coach" style="border-radius:50%"><i data-i="crown"></i></div>
+            <div class="ava coach-pic" style="border-radius:50%;width:48px;height:48px"></div>
             <div class="txt"><div class="t">Magnit Carlisen</div><div class="d">Комментирует ходы при разборе партий. Персонаж вымышленный. В режиме 18+ не стесняется в выражениях.</div></div>
             <div id="toneSlot"></div>
           </div>
@@ -2183,7 +2211,7 @@ async function runAnalysis(rec) {
         }
       }
       anState.done = i + 1;
-      if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); }
+      if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); renderCoachBar(); }
     }
   } catch (e) {
     if (tok !== anToken) return;
@@ -2316,7 +2344,61 @@ const COACH_SUMMARY = {
   },
 };
 const coachTone = () => (COACH_TONES[prefs.coachTone] ? prefs.coachTone : 'uncensored');
-const coachAvatar = (cls = '') => `<div class="ava g-coach ${cls}">${icon('crown')}</div>`;
+// coach portrait: an original illustration (curly hair, glowing eyes, laser beams)
+const COACH_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="#133446"/><stop offset="1" stop-color="#04080c"/></radialGradient>
+<radialGradient id="gl" cx="50%" cy="85%" r="55%"><stop offset="0" stop-color="#3ff0e6" stop-opacity=".55"/><stop offset="1" stop-color="#3ff0e6" stop-opacity="0"/></radialGradient>
+<linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2ffff"/><stop offset=".3" stop-color="#5ff3ea" stop-opacity=".9"/><stop offset="1" stop-color="#1fc0b0" stop-opacity="0"/></linearGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab89a"/><stop offset="1" stop-color="#c78a6a"/></linearGradient>
+</defs>
+<rect width="100" height="100" fill="url(#bg)"/>
+<circle cx="50" cy="90" r="44" fill="url(#gl)"/>
+<path d="M14 100c3-15 16-21 36-21s33 6 36 21z" fill="#b57a5c"/>
+<path d="M41 69h18v13c-4 3-14 3-18 0z" fill="#c2866a"/>
+<ellipse cx="29.5" cy="50" rx="4" ry="6.5" fill="#d79e7f"/>
+<ellipse cx="70.5" cy="50" rx="4" ry="6.5" fill="#d79e7f"/>
+<path d="M30 44c0-13 9-20 20-20s20 7 20 20v8c0 13-9 22-20 22s-20-9-20-22z" fill="url(#sk)"/>
+<g fill="#86563a"><circle cx="31" cy="35" r="7"/><circle cx="37" cy="27" r="8"/><circle cx="46" cy="22" r="8.5"/><circle cx="56" cy="22" r="8.5"/><circle cx="64" cy="27" r="8"/><circle cx="69.5" cy="35" r="6.5"/><circle cx="41" cy="32" r="6"/><circle cx="52" cy="30" r="6"/><circle cx="60" cy="32" r="6"/><circle cx="28.5" cy="42" r="4.5"/><circle cx="71.5" cy="42" r="4.5"/></g>
+<g fill="#b27a51"><circle cx="44" cy="19" r="3"/><circle cx="55" cy="18.5" r="3"/><circle cx="63.5" cy="24" r="2.5"/><circle cx="35" cy="25" r="2.5"/><circle cx="49" cy="27" r="2"/></g>
+<path d="M37 44.5l9 2.5M63 44.5l-9 2.5" stroke="#6b4229" stroke-width="2.4" stroke-linecap="round"/>
+<polygon points="39.5,51 44.5,51 31,100 10,100" fill="url(#bm)"/>
+<polygon points="55.5,51 60.5,51 90,100 69,100" fill="url(#bm)"/>
+<circle cx="42" cy="51" r="7.5" fill="#5ff3ea" opacity=".35"/><circle cx="58" cy="51" r="7.5" fill="#5ff3ea" opacity=".35"/>
+<ellipse cx="42" cy="51" rx="5.5" ry="3" fill="#d6ffff"/><ellipse cx="58" cy="51" rx="5.5" ry="3" fill="#d6ffff"/>
+<path d="M50 53v8l-3 1.5" stroke="#ad6f52" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M44 67.5c4-1.6 8-1.6 12 0" stroke="#8a5140" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+</svg>`;
+(function injectCoachCSS() {
+  const st = document.createElement('style');
+  st.textContent = `.coach-pic{background:#04080c url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(COACH_SVG)}") center/cover no-repeat}`;
+  document.head.appendChild(st);
+})();
+const coachAvatar = (cls = '') => `<div class="ava coach-pic ${cls}" role="img" aria-label="${COACH_NAME}"></div>`;
+const COACH_START = {
+  polite: 'Листайте ходы стрелками — я прокомментирую каждый.',
+  rude: 'Листай ходы стрелками. Посмотрим, что ты тут натворил.',
+  uncensored: 'Листай ходы стрелками. Посмотрим, какую хуйню ты тут натворил.',
+};
+
+// desktop: the coach sits above the board and talks about the current move, like a commentator
+function renderCoachBar() {
+  const el = $('coachbar');
+  const on = phase === 'review' && !!states;
+  el.classList.toggle('on', on);
+  if (!on) return;
+  const vi = viewIndex();
+  let top, txt;
+  if (anState.status === 'failed') { top = 'Нет движка'; txt = 'Stockfish не загрузился, без него мне нечего сказать. Проверь интернет.'; }
+  else if (!anView) { top = 'Смотрю партию…'; txt = `Жду, пока Stockfish досчитает: ${anState.done} из ${anState.total}.`; }
+  else if (vi === 0) { top = 'Начальная позиция'; txt = COACH_START[coachTone()]; }
+  else {
+    const mv = anView.moves[vi - 1];
+    top = `${clsBadge(mv.cls)}<span>${figurine(history[vi - 1].san)} — ${CLS[mv.cls].short}</span>`;
+    txt = coachLine(vi - 1);
+  }
+  el.innerHTML = `${coachAvatar()}<div class="cbub"><div class="ctop">${top}<span class="who">${COACH_NAME}</span></div><div class="ctxt">${txt}</div></div>`;
+}
 function hashPick(seed, n) {
   let h = 2166136261;
   for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -2422,6 +2504,7 @@ function render(animMove) {
   renderPlayers();
   renderPanel();
   renderEval();
+  renderCoachBar();
 }
 
 function renderBoard(animMove) {
@@ -2891,7 +2974,7 @@ function renderReviewPanel() {
     const pill = `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>`;
     if (vi === 0) {
       coach.innerHTML = `<div class="coach-top"><div class="head">Начальная позиция</div>${pill}</div>` +
-        say({ polite: 'Листайте ходы стрелками — я прокомментирую каждый.', rude: 'Листай ходы стрелками. Посмотрим, что ты тут натворил.', uncensored: 'Листай ходы стрелками. Посмотрим, какую хуйню ты тут натворил.' }[coachTone()]);
+        say(COACH_START[coachTone()]);
     } else {
       const mv = anView.moves[vi - 1], c = CLS[mv.cls];
       const san = history[vi - 1].san;
