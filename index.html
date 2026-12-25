@@ -1968,11 +1968,11 @@ function neoPiece(k, mode) {
 }
 (function injectPieceCSS() {
   const url = (body, vb) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${body}</svg>`)}")`;
-  const NB = '2 0 96 96';
+  const NB = '2 0 96 96', BOARD = '-2 -4 104 104'; // a wider box on the board leaves air around the piece
   let css = '';
   for (const k in PIECE_SVG) {
     const classic = url(PIECE_SVG[k], '0 0 45 45');
-    css += `.p-${k}{background-image:${url(neoPiece(k, 'board'), NB)}}\n`;
+    css += `.p-${k}{background-image:${url(neoPiece(k, 'board'), BOARD)}}\n`;
     css += `:is(.fig,.cp).p-${k}{background-image:${url(neoPiece(k, 'small'), NB)}}\n`;
     css += `.p-${k}.classic,html[data-pieces="classic"] .p-${k}:not(.gloss){background-image:${classic}}\n`;
     css += `.sil.p-${k}.p-${k}.p-${k}{background-image:${url(neoPiece(k, 'badge'), NB)}}\n`;
@@ -4080,7 +4080,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-26.1';
+const APP_VERSION = '2026-12-26.2';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
