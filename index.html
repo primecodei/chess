@@ -1392,6 +1392,44 @@
   }
   .modal-body { padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
   .modal-body .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* ---------- Online play ---------- */
+  .setup.online { justify-content: flex-start; }
+  .net-card { display: flex; align-items: center; gap: 14px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
+  .net-card .ava { width: 46px; height: 46px; flex: none; }
+  .net-card > svg.i { width: 46px; height: 46px; flex: none; }
+  .net-card .tx b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .net-card .tx span { font-size: 13px; }
+  .net-card + .net-card, .net-card + .row-note { margin-top: 10px; }
+  .net-card .secondary { flex: none; padding: 9px 14px 12px; font-size: 14px; }
+  .net-card.info .tx b { white-space: normal; }
+  @media (max-width: 350px) { .setup.online + .setup-foot .big { font-size: 17px; padding-left: 10px; padding-right: 10px; } }
+  .net-in { width: 100%; box-sizing: border-box; border: none; border-radius: 10px; background: var(--card-2); color: var(--text); font: 650 16px/1.2 "Onest", system-ui, sans-serif; padding: 13px 14px; }
+  .net-in:focus-visible { outline: 2px solid var(--sel); }
+  .net-in::placeholder { color: var(--muted); }
+  .net-wait { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 26px 12px; }
+  .net-wait b { font: 700 20px/1.3 var(--display); }
+  .net-wait span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .net-wait .net-time { font: 700 24px/1.3 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
+  .net-spin { width: 52px; height: 52px; margin-bottom: 8px; border-radius: 50%; border: 5px solid var(--card-2); border-top-color: var(--accent); animation: netSpin 1s linear infinite; }
+  @keyframes netSpin { to { transform: rotate(360deg); } }
+  .setup-foot .secondary { width: 100%; }
+  .net-msg { color: #ffb3a8; font-size: 14px; line-height: 1.4; margin-bottom: 10px; }
+  .net-msg:empty { display: none; }
+  .seg button.off { opacity: .38; cursor: default; }
+  .ava.net-ava { background: #3f6f8f; color: #fff; }
+  .open-card .net-acts { display: flex; gap: 8px; flex: none; }
+  .open-card .net-acts button { padding: 9px 13px 12px; font-size: 14px; }
+  .open-card .net-acts svg.i { width: 22px; height: 22px; }
+  .open-card.net-ask-on { flex-wrap: wrap; } .open-card.net-ask-on .net-acts { width: 100%; } .open-card.net-ask-on .net-acts button { flex: 1; }
+  .net-ask { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+  .net-ask > span { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .net-ask button { flex: none; padding: 11px 13px 14px; font-size: 14px; }
+  .net-call { position: fixed; z-index: 59; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(440px, calc(100vw - 20px)); box-sizing: border-box; background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 14px 44px rgba(0,0,0,.55); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+  .net-call .ava { width: 46px; height: 46px; }
+  .net-call .tx b { font-size: 16px; overflow-wrap: anywhere; } .net-call .tx span { font-size: 13px; }
+  .net-call .row2 { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .net-call .row2 button { padding: 11px 12px 14px; font-size: 15px; }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   :is(button, .side-user, tr):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
@@ -1437,6 +1475,8 @@
           <div class="home-side">
             <div class="card me-card"><div class="me" id="homeMe" data-nav="profile"></div><div id="homeForm"></div></div>
             <button class="act goal" id="homeGoal" data-nav="profile"></button>
+            <button class="act" id="homeNet">
+              <i data-i="globe"></i><span class="tx"><b>Играть онлайн</b><span>С людьми, через Lichess</span></span><i data-i="chevR"></i></button>
             <button class="act" id="homeCamp" data-nav="campaign"></button>
             <button class="act" data-nav="puzzles">
               <i data-i="target"></i><span class="tx"><b>Решать задачи</b><span>Вилки, маты, эндшпиль и спринт</span></span><i data-i="chevR"></i></button>
@@ -1483,9 +1523,10 @@
           <section id="panelSetup">
             <div class="setup">
               <div class="row">
-                <div class="opt-grid two" data-group="mode">
+                <div class="opt-grid three" data-group="mode">
                   <button class="opt" data-value="ai"><i data-i="cpu"></i>Компьютер</button>
-                  <button class="opt" data-value="2p"><i data-i="users"></i>Друг рядом</button>
+                  <button class="opt" data-value="net"><i data-i="globe"></i>Онлайн</button>
+                  <button class="opt" data-value="2p"><i data-i="users"></i>Вдвоём</button>
                 </div>
               </div>
               <div class="row ai-only">
@@ -1496,7 +1537,47 @@
                   <button class="opt" data-value="b"><span class="ktile b"><span class="pc p-bK"></span></span>Чёрных</button>
                 </div>
               </div>
-              <div class="row">
+              <div class="row hidden" id="netWho"></div>
+              <div class="row net-on hidden">
+                <label>Соперник</label>
+                <div class="opt-grid two" data-group="nwho">
+                  <button class="opt" data-value="any"><i data-i="search"></i>Случайный</button>
+                  <button class="opt" data-value="friend"><i data-i="users"></i>Друг по нику</button>
+                </div>
+              </div>
+              <div class="row net-friend hidden">
+                <label for="netNick">Ник друга на Lichess</label>
+                <input class="net-in" id="netNick" type="text" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+              </div>
+              <div class="row net-friend hidden">
+                <label>Играть за</label>
+                <div class="opt-grid three" data-group="ncolor">
+                  <button class="opt" data-value="w"><span class="ktile w"><span class="pc p-wK"></span></span>Белых</button>
+                  <button class="opt" data-value="r"><span class="ktile r">?</span>Случайно</button>
+                  <button class="opt" data-value="b"><span class="ktile b"><span class="pc p-bK"></span></span>Чёрных</button>
+                </div>
+              </div>
+              <div class="row net-on hidden">
+                <label>Контроль времени</label>
+                <div class="seg seg-grid" data-group="ntime">
+                  <button data-value="3"><i data-i="zap"></i>3 мин</button>
+                  <button data-value="3+2" title="3 минуты и 2 секунды за каждый ход"><i data-i="zap"></i>3+2</button>
+                  <button data-value="5"><i data-i="zap"></i>5 мин</button>
+                  <button data-value="10"><i data-i="clock"></i>10 мин</button>
+                  <button data-value="15+10" title="15 минут и 10 секунд за каждый ход"><i data-i="clock"></i>15+10</button>
+                  <button data-value="30"><i data-i="clock"></i>30 мин</button>
+                </div>
+                <div class="row-note" id="netTimeNote"></div>
+              </div>
+              <div class="row net-on hidden">
+                <label>Тип партии</label>
+                <div class="opt-grid two" data-group="nrated">
+                  <button class="opt" data-value="0"><i data-i="half"></i>Без рейтинга</button>
+                  <button class="opt" data-value="1"><i data-i="trophy"></i>На рейтинг</button>
+                </div>
+                <div class="row-note" id="netRatedNote"></div>
+              </div>
+              <div class="row not-net">
                 <label>Контроль времени</label>
                 <div class="seg seg-grid" data-group="time">
                   <button data-value="0"><i data-i="infinity"></i>Без часов</button>
@@ -1517,7 +1598,7 @@
               </div>
               <div class="stake ai-only" id="setupStake"></div>
             </div>
-            <div class="setup-foot"><button class="primary big" id="startBtn"><i data-i="play"></i>Начать игру</button></div>
+            <div class="setup-foot"><div class="net-msg" id="netMsg" role="alert"></div><button class="primary big" id="startBtn"><i data-i="play"></i>Начать игру</button></div>
           </section>
 
           <section id="panelPlay" class="hidden">
@@ -1734,6 +1815,7 @@
   </div>
 </div>
 
+<div class="net-call hidden" id="netCall" role="alertdialog" aria-label="Вызов на партию"></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="cpSheet" class="modal cp-sheet hidden"></div>
 <div id="modal" class="modal hidden">
@@ -2356,6 +2438,7 @@ function classifyGame(states, moves, an) {
 // ART: small illustrated objects (32×32), each in three tones with light from the top left.
 // GLYPH: solid one-colour signs for controls (24×24), painted with currentColor.
 const ART = {
+  globe: '<circle cx="16" cy="16" r="14" fill="#5ab0ee"/><path d="M16 2a14 14 0 0 1 0 28c5-3.500 7.500-8.300 7.500-14S21 5.500 16 2z" fill="#3483c4"/><path d="M5 11.500c3-1 4.500.5 7 0s2-4 5-4.500 3-2.500 1.500-4.800A14 14 0 0 0 4 9zM14 17c3-1.200 7.500-.5 8.500 2s-2.500 3.500-3.500 6-2 3.500-3.800 3-.7-4-2.200-6S11.500 18 14 17zM26.500 9.500c-2 .8-3.500 2.500-2.500 4s3.500.8 5.800 1.500a14 14 0 0 0-3.300-5.500z" fill="#6fc07a"/>',
   road: '<path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#a4582f" stroke-width="7" stroke-linecap="round"/><path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" stroke-dasharray="2.500 4.500"/><path d="M20.500 3v13" stroke="#fff1d6" stroke-width="2.600" stroke-linecap="round"/><path d="M21 3.200c3-1.700 5.500 1.300 9.500 0v7c-4 1.300-6.500-1.700-9.500 0z" fill="#ef5b4b"/>',
   home: '<path d="M6 15h20v12a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 6 27z" fill="#fff1d6"/><path d="M20 15h6v12a2.500 2.500 0 0 1-2.500 2.500H20z" fill="#e3c998"/><path d="M12.500 29.500v-6.800a3.500 3.500 0 0 1 7 0v6.800z" fill="#a4582f"/><path d="M14.600 3.200a2.200 2.200 0 0 1 2.800 0l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H3.700c-2 0-2.900-2.400-1.400-3.700z" fill="#ff8d5e"/><path d="M16 2.700c.5 0 1 .2 1.400.5l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H22z" fill="#e0603a"/>',
   pawn: '<path d="M16 17.500 31 24 16 30.500 1 24z" fill="#4d8f68"/><path d="M16 17.500 23.500 20.750 16 24 8.500 20.750zM8.500 27.250 16 24l7.500 3.250L16 30.500z" fill="#f4ecd2"/><path d="M11.800 24.500c-1.600 0-2.300-1.700-1.300-2.900 1.700-2 2.700-4 2.900-7.100h5.200c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900z" fill="#ffd361"/><path d="M16.800 14.500h1.800c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900h-2.600c.6-3.300.2-6.700-.8-10z" fill="#dc9a28"/><rect x="11.300" y="12.300" width="9.400" height="3.200" rx="1.600" fill="#f0b63c"/><circle cx="16" cy="7.700" r="5.700" fill="#ffd361"/><path d="M18.300 2.500a5.700 5.700 0 0 1-2 10.900 8.500 8.500 0 0 0 2-10.900z" fill="#dc9a28"/><circle cx="13.800" cy="5.700" r="1.500" fill="#fff0bd"/>',
@@ -2838,7 +2921,7 @@ const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: tru
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
 if (!AVATARS.some(a => a.id === profile.avatar) && !(profile.avatar === 'custom' && profile.customAvatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
-let setupOpts = Object.assign({ mode: 'ai', level: '3', color: 'w', time: '0', rated: '1' }, store.get('chess.setup', {}));
+let setupOpts = Object.assign({ mode: 'ai', level: '3', color: 'w', time: '0', rated: '1', nwho: 'any', ncolor: 'r', ntime: '10', nrated: '0', nick: '' }, store.get('chess.setup', {}));
 const saveProfile = () => store.set('chess.profile', profile);
 const savePrefs = () => store.set('chess.prefs', prefs);
 
@@ -3224,6 +3307,8 @@ let reviewTab = 'report';
 // '3+2' (minutes + seconds per move) -> { tc, inc }
 const parseTC = v => { const [m, i] = String(v || 0).split('+'); return { tc: +m || 0, inc: +i || 0 }; };
 const tcLabel = g => (!g.tc ? 'без часов' : g.inc ? `${g.tc}+${g.inc}` : `${g.tc} мин`);
+const sided = r => r.mode !== '2p'; // one side of the board is the player's own
+const clockFrom = () => (game.mode === 'net' ? 2 : 1); // online the clocks start after both have moved
 const current = () => states[states.length - 1];
 const viewIndex = () => (viewIdx == null ? states.length - 1 : viewIdx);
 const isLive = () => viewIdx == null;
@@ -3232,7 +3317,7 @@ const canInteract = () => (phase === 'play' && !over && !thinking && !pendingPro
 const disp = sq => (flipped ? 63 - sq : sq);
 
 // ----- premoves: moves queued while the bot is thinking -----
-const canPremove = () => phase === 'play' && !over && game.mode === 'ai' && prefs.premoves && isLive() && !pendingPromo && !isHumanTurn();
+const canPremove = () => phase === 'play' && !over && sided(game) && prefs.premoves && isLive() && !pendingPromo && !isHumanTurn();
 // the board as it will look after the queued premoves
 function premoveBoard() {
   const b = current().board.slice();
@@ -3326,7 +3411,7 @@ function resetBoardState() {
 // ----- the game in progress survives a reload -----
 function saveLive() {
   if (!gameInProgress()) { if (phase === 'play') clearLive(); return; }
-  store.set('chess.live', { v: 1, game, moves: history.map(h => uci(h.move)), times });
+  store.set('chess.live', { v: 1, game, moves: history.map(h => uci(h.move)), times, at: Date.now() });
 }
 function clearLive() {
   resumePending = false;
@@ -3334,7 +3419,8 @@ function clearLive() {
 }
 function restoreLive() {
   const g = store.get('chess.live', null);
-  if (!g || g.v !== 1 || !g.game || !Array.isArray(g.moves) || !g.moves.length) return;
+  if (!g || g.v !== 1 || !g.game || !Array.isArray(g.moves) || (!g.moves.length && g.game.mode !== 'net')) return;
+  if (g.game.mode === 'net' && !net.auth) { clearLive(); return; }
   game = g.game;
   resetBoardState();
   for (const u of g.moves) {
@@ -3345,9 +3431,15 @@ function restoreLive() {
     legal = legalMoves(current());
   }
   phase = 'play';
-  flipped = game.mode === 'ai' && game.human === 'b';
+  flipped = sided(game) && game.human === 'b';
   times = { w: +g.times.w || 0, b: +g.times.b || 0 };
   resumePending = true;
+  if (game.mode === 'net') { // it went on without us
+    resumePending = false;
+    lastTick = performance.now();
+    if (g.moves.length >= clockFrom()) times[current().turn] -= Math.max(0, Date.now() - (g.at || Date.now()));
+    netWatch(game.id);
+  }
   if (game.mode === 'ai' && botOf(game.level).engine === 'sf') SF.init();
 }
 window.addEventListener('pagehide', saveLive);
@@ -3357,12 +3449,15 @@ function stopBackground() {
   aiToken++; anToken++;
   trying = null;
   clearLive(); // every caller replaces the current game
+  netLeave();
   if (anState.status === 'running') anState = { status: 'idle', done: 0, total: 0 };
   SF.cancelAll();
 }
 
 function previewGame() {
-  return { mode: setupOpts.mode, human: setupOpts.color === 'b' ? 'b' : 'w', level: setupOpts.level, ...parseTC(setupOpts.time), color: setupOpts.color };
+  const on = setupOpts.mode === 'net';
+  return { mode: setupOpts.mode, human: !on && setupOpts.color === 'b' ? 'b' : 'w', level: setupOpts.level, ...parseTC(on ? setupOpts.ntime : setupOpts.time), color: setupOpts.color,
+    ...(on ? { names: { w: net.auth && net.auth.name || profile.name, b: 'Соперник' }, elo: {} } : {}) };
 }
 
 function enterSetup(mode) {
@@ -3426,9 +3521,10 @@ $('promo').addEventListener('click', () => { hidePromo(); selected = null; rende
 function commit(m, dragged) {
   if (trying) { answerTry(m, dragged); return; } // looking for a better move in the review
   const s = current();
-  if (game.tc && history.length) { // the clock starts after the very first move
+  const online = game.mode === 'net'; // Lichess counts the time and calls the end
+  if (game.tc && history.length >= clockFrom()) { // the clock starts after the very first move
     times[s.turn] -= performance.now() - lastTick;
-    if (times[s.turn] <= 0) { flagFall(s.turn); return; }
+    if (times[s.turn] <= 0 && !online) { flagFall(s.turn); return; }
     times[s.turn] += game.inc * 1000;
   }
   const san = toSAN(s, m, legal);
@@ -3441,13 +3537,12 @@ function commit(m, dragged) {
   viewIdx = null;
   lastTick = performance.now();
   clearMarks();
-  checkGameOver();
-  campCheck();
+  if (!online) { checkGameOver(); campCheck(); }
   if (!over) saveLive();
   render(dragged ? null : m);
   moveFx(h, !dragged);
   rivalOnMove(h);
-  maybeAI();
+  if (online) netSend(uci(m)); else maybeAI();
 }
 
 function flagFall(t) {
@@ -3495,7 +3590,7 @@ function endGame(winner, reason) {
   $('modal').classList.remove('camp');
   let title, kind;
   if (!winner) { title = 'Ничья'; kind = 'draw'; }
-  else if (game.mode === 'ai') {
+  else if (sided(game)) {
     const won = winner === game.human;
     title = won ? 'Вы победили!' : 'Вы проиграли';
     kind = won ? 'win' : 'loss';
@@ -3515,7 +3610,7 @@ function endGame(winner, reason) {
   if (rec && rec.delta != null) {
     const d = rec.delta;
     $('modalRating').innerHTML = `${icon('trend')}Рейтинг ${rec.ratingAfter} <span class="delta ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '+' : ''}${d}</span>`;
-  } else $('modalRating').innerHTML = '';
+  } else $('modalRating').innerHTML = rec && rec.mode === 'net' ? netRating(rec) : '';
   const sc = vsBot ? scoreWith(game.level) : null;
   $('modalScore').innerHTML = sc ? `Счёт с ним <b>${sc.win} : ${sc.loss}</b>` : '';
   $('modalAnalyse').classList.toggle('hidden', !rec);
@@ -4577,7 +4672,7 @@ document.addEventListener('click', e => {
   else if (s && !s.disabled) { if (s.dataset.live) showScreen('game'); else openSheet(s.dataset.stage); }
   else if (e.target.id === 'cpSheet') closeSheet();
 });
-const playAgain = () => (game.camp ? campStart(game.camp, game.help) : startGame(rematchCfg(game)));
+const playAgain = () => (game.mode === 'net' ? netRematch(game) : game.camp ? campStart(game.camp, game.help) : startGame(rematchCfg(game)));
 
 let toastTimer = 0;
 // the unearned medal the player is closest to
@@ -4636,6 +4731,8 @@ function recordGame(winner, reason) {
     id: Date.now(), date: Date.now(), mode: game.mode, human: game.human, level: game.level, tc: game.tc, inc: game.inc || 0, color: game.color, rated: !!game.rated,
     winner, reason, moves: history.map(h => uci(h.move)), opening: openingName(states.length - 1),
   };
+  if (game.mode === 'net') Object.assign(rec, { net: game.id, names: game.names, elo: game.elo, rival: game.rival, result: !winner ? 'draw' : winner === game.human ? 'win' : 'loss',
+    diff: game.rated && net.diffs[game.id] != null ? net.diffs[game.id] : null });
   if (game.mode === 'ai') {
     const result = !winner ? 'draw' : winner === game.human ? 'win' : 'loss';
     rec.result = result;
@@ -4707,7 +4804,7 @@ function maybeAI() {
 }
 
 function undo() {
-  if (phase !== 'play' || over || !history.length || game.rated) return;
+  if (phase !== 'play' || over || !history.length || game.rated || game.mode === 'net') return;
   if (pendingPromo) hidePromo();
   game.undone = true;
   premoves = []; clearMarks();
@@ -4741,6 +4838,7 @@ function ask(title, text, yesLabel = 'Да', ic = 'alert') {
 }
 async function confirmAbandon() {
   if (!gameInProgress()) return true;
+  if (game.mode === 'net') return netQuit(true);
   const counts = () => game.rated && history.length > 1; // before both sides have moved the game is simply aborted
   const ok = await ask('Прервать партию?', counts() ? 'Партия на рейтинг: выход засчитается как поражение.' : 'Текущая партия не сохранится.', 'Прервать', 'flag');
   if (ok && gameInProgress() && counts()) {
@@ -4754,6 +4852,7 @@ async function confirmAbandon() {
 }
 
 async function resign() {
+  if (game && game.mode === 'net') { netQuit(); return; }
   if (phase !== 'play' || over || !history.length) return;
   const loser = game.mode === 'ai' ? game.human : current().turn;
   const ok = await ask(game.mode === 'ai' ? 'Сдаться?' : `Сдаются ${loser === 'w' ? 'белые' : 'чёрные'}?`, 'Партия будет засчитана как поражение.', 'Сдаться', 'flag');
@@ -4780,7 +4879,7 @@ function openReview(rec) {
     legal = legalMoves(current());
   }
   over = { winner: rec.winner, reason: rec.reason };
-  flipped = rec.mode === 'ai' && rec.human === 'b';
+  flipped = sided(rec) && rec.human === 'b';
   viewIdx = null;
   reviewTab = 'report';
   trying = null; momentIdx = 0; momentMode = 'look';
@@ -4802,8 +4901,8 @@ function recordPGN(rec) {
   const d = new Date(rec.date), two = n => String(n).padStart(2, '0');
   const t = rec.tags || {};
   const tags = [
-    ['Event', t.Event || (rec.mode === 'ai' ? (rec.rated === false ? 'Тренировочная партия' : 'Партия с ботом') : 'Игра вдвоём')],
-    ['Site', t.Site || '?'],
+    ['Event', t.Event || (rec.mode === 'ai' ? (rec.rated === false ? 'Тренировочная партия' : 'Партия с ботом') : rec.mode === 'net' ? (rec.rated ? 'Рейтинговая партия' : 'Партия без рейтинга') : 'Игра вдвоём')],
+    ['Site', t.Site || (rec.net ? `${LICHESS}/${rec.net}` : '?')],
     ['Date', t.Date || (rec.imported ? '????.??.??' : `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`)],
     ['Round', t.Round || '-'],
     ['White', playerName('w', rec)], ['Black', playerName('b', rec)], ['Result', res],
@@ -4814,6 +4913,7 @@ function recordPGN(rec) {
     if (elo.w != null) tags.push(['WhiteElo', elo.w]);
     if (elo.b != null) tags.push(['BlackElo', elo.b]);
   }
+  if (rec.mode === 'net') { if (rec.elo.w) tags.push(['WhiteElo', rec.elo.w]); if (rec.elo.b) tags.push(['BlackElo', rec.elo.b]); }
   for (const k of ['WhiteElo', 'BlackElo', 'TimeControl', 'Termination']) if (t[k]) tags.push([k, t[k]]);
   if (!rec.imported) {
     tags.push(['TimeControl', rec.tc ? rec.tc * 60 + (rec.inc ? '+' + rec.inc : '') : '-']);
@@ -4854,13 +4954,17 @@ const MORE = {
   first: ['first', 'К началу партии', () => navTo(0)],
   last: ['last', 'К последнему ходу', () => navTo(states.length - 1)],
   resign: ['flag', 'Сдаться', () => resign()],
-  rematch: ['refresh', 'Реванш', () => startGame(rematchCfg(reviewRecord))],
+  rematch: ['refresh', 'Реванш', () => (reviewRecord.mode === 'net' ? netRematch(reviewRecord) : startGame(rematchCfg(reviewRecord)))],
+  draw: ['half', 'Предложить ничью', () => netOffer()],
+  back: ['undo', 'Попросить вернуть ход', () => netDo('takeback/yes', 'Сейчас ход вернуть нельзя')],
+  abort: ['x', 'Отменить партию', () => netQuit()],
   fresh: ['plus', 'Новая игра', () => enterSetup()],
   copy: ['list', 'Копировать PGN', copyPGN],
   save: ['download', 'Скачать PGN', savePGN],
 };
 function moreItems() {
   if (phase === 'review') return ['flip', ...(reviewRecord.imported ? [] : ['rematch']), 'fresh', 'copy', 'save'];
+  if (netLive()) return ['flip', ...(history.length ? ['first', 'last'] : []), ...(history.length < 2 ? ['abort'] : ['draw', ...(game.rated ? [] : ['back']), 'resign'])];
   return history.length ? ['flip', 'first', 'last', ...(!over ? ['resign'] : matchMedia('(max-width: 1100px)').matches ? ['fresh'] : [])] : ['flip'];
 }
 let moreFrom = null;
@@ -4873,7 +4977,7 @@ function closeMore(focus) {
 }
 function openMore(btn) {
   const el = $('moreMenu'), r = btn.getBoundingClientRect();
-  const head = phase === 'play' ? tcLabel(game) + (game.mode === 'ai' ? (game.rated ? ', на рейтинг' : ', тренировка') : '') : '';
+  const head = phase === 'play' ? tcLabel(game) + (game.mode === 'ai' ? (game.rated ? ', на рейтинг' : ', тренировка') : game.mode === 'net' ? (game.rated ? ', на рейтинг' : ', без рейтинга') : '') : '';
   el.innerHTML = (head ? `<div class="more-h">${head[0].toUpperCase() + head.slice(1)}</div>` : '') + moreItems().map(k => `<button role="menuitem" data-more="${k}">${icon(MORE[k][0])}${MORE[k][1]}</button>`).join('') +
     (phase === 'review' ? `<div class="more-h">Тон тренера</div>${coachToneSwitch()}` : '');
   el.classList.remove('hidden');
@@ -5196,7 +5300,7 @@ let momentIdx = 0, momentMode = 'look'; // look: the move and its punishment, an
 let trying = null;  // { k, origin, busy, done, wrong, hint, shown, text } while the player looks for a better move
 let trainIdx = 0;
 const ERR = ['blunder', 'mistake', 'miss'];
-const ownMoves = () => anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => reviewRecord.mode !== 'ai' || m.col === reviewRecord.human);
+const ownMoves = () => anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => !sided(reviewRecord) || m.col === reviewRecord.human);
 const byCost = (a, b) => ERR.indexOf(a.cls) - ERR.indexOf(b.cls) || b.loss - a.loss;
 const fixable = m => { const b = bestMoveSAN(m.ply - 1); return !!b && b.san !== history[m.ply - 1].san; };
 // the best move and the costliest mistakes; in a game against a bot only the player's own
@@ -5308,7 +5412,7 @@ function stepView() {
   if (reviewTab === 'moves') {
     const vi = viewIndex();
     if (!vi) return { title: 'Начальная позиция', text: COACH_START[coachTone()], acts: [] };
-    const k = vi - 1, m = anView.moves[k], b = bestMoveSAN(k), own = reviewRecord.mode !== 'ai' || m.col === reviewRecord.human;
+    const k = vi - 1, m = anView.moves[k], b = bestMoveSAN(k), own = !sided(reviewRecord) || m.col === reviewRecord.human;
     const text = own && ERR.includes(m.cls) && b ? `${hookLine(k)} ${whyBad(k).text} Сильнее было <b class="san">${figurine(b.san, m.col)}</b>.` : coachLine(k);
     return { cls: m.cls, title: CLS[m.cls].name, text, acts: [] };
   }
@@ -5433,7 +5537,7 @@ function coachLine(k) {
 
 function coachSummary() {
   const r = reviewRecord, tone = coachTone(), S = COACH_SUMMARY[tone];
-  if (r.mode !== 'ai') return fillLine(S.duo, { w: anView.acc.w.toFixed(1), b: anView.acc.b.toFixed(1) });
+  if (!sided(r)) return fillLine(S.duo, { w: anView.acc.w.toFixed(1), b: anView.acc.b.toFixed(1) });
   const acc = anView.acc[r.human];
   const bl = anView.counts[r.human].blunder || 0;
   const band = acc >= 90 ? 'top' : acc >= 75 ? 'ok' : acc >= 60 ? 'meh' : 'bad';
@@ -5465,12 +5569,12 @@ function goTo(idx) {
 
 // ----- clock -----
 setInterval(() => {
-  if (phase !== 'play' || !game.tc || over || !history.length || resumePending) return;
+  if (phase !== 'play' || !game.tc || over || history.length < clockFrom() || resumePending) return;
   const now = performance.now();
   const t = current().turn;
   times[t] -= now - lastTick;
   lastTick = now;
-  if (times[t] <= 0) flagFall(t);
+  if (times[t] <= 0 && game.mode !== 'net') flagFall(t);
   else if (screen === 'game') renderPlayers();
 }, 100);
 
@@ -5644,6 +5748,10 @@ function playerInfo(col) {
     const bot = botOf(game.level);
     return { name: bot.name, rating: bot.rating, ava: botAvatar(game.level), sf: bot.engine === 'sf' };
   }
+  if (game.mode === 'net') {
+    const g = phase === 'review' ? reviewRecord : game;
+    return { name: esc(g.names[col]), rating: g.elo[col], ava: col === g.human ? avatarHTML(profile.avatar) : netAva(g.names[col]) };
+  }
   const names = phase === 'review' && reviewRecord && reviewRecord.names;
   return { name: names ? esc(names[col]) : col === 'w' ? 'Белые' : 'Чёрные', rating: null, ava: pieceAvatar(col) };
 }
@@ -5666,15 +5774,15 @@ function playerHTML(col) {
   }
   const diff = Math.round((materialOf(s.board, col) - materialOf(s.board, en)) / 100);
   if (diff > 0) cap += `<span class="diff">+${diff}</span>`;
-  const active = phase === 'play' && !over && history.length > 0 && current().turn === col;
+  const active = phase === 'play' && !over && history.length >= clockFrom() && current().turn === col;
   const cls = ['clock'];
   if (active) cls.push('active');
   if (times[col] < 20000) cls.push('low');
   const showClock = phase === 'play' && game.tc;
   const thinkingHere = thinking && current().turn === col;
-  const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active); // a running clock says it already
+  const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active) && !(netLive() && history.length < 2); // a running clock says it already
   return `${info.ava}
-    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
+    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${sided(game) ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
     ${showClock ? `<div class="${cls.join(' ')}">${active ? icon('clock') : ''}${fmtTime(times[col])}</div>` : ''}`;
 }
 
@@ -5732,7 +5840,7 @@ function renderPanel() {
   $('navFirst').disabled = $('navPrev').disabled = vi === 0;
   $('navNext').disabled = $('navLast').disabled = vi === last;
   $('controlsOver').classList.toggle('hidden', !(phase === 'play' && over));
-  $('undoBtn').classList.toggle('hidden', phase !== 'play' || !!game.rated || !!over);
+  $('undoBtn').classList.toggle('hidden', phase !== 'play' || !!game.rated || game.mode === 'net' || !!over);
   $('undoBtn').disabled = !history.length;
   $('analyseBtn').disabled = !lastRecord;
   renderDock();
@@ -5741,7 +5849,7 @@ function renderPanel() {
 function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
-      : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
+      : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : game.mode === 'net' ? 'Игра онлайн' : 'Игра вдвоём')
     : { home: 'Шахматы', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
@@ -5758,6 +5866,7 @@ function renderStrip() {
   if (!show) return;
   const cur = viewIndex() - 1;
   if (!history.length) {
+    if (netLive()) { const s = netSay(); el.innerHTML = `<span class="ms-empty">${s ? s.t : netKind(game)}</span>`; return; }
     el.innerHTML = `<span class="ms-empty">${game.mode === 'ai' ? 'Партия' : 'Игра вдвоём'}, ${tcLabel(game).toLowerCase()}</span>`;
     return;
   }
@@ -5798,8 +5907,9 @@ function renderDock() {
   let acts;
   if (phase === 'review') acts = more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
   else if (over) acts = more + act('rematch', 'refresh', 'Реванш') + act('analyse', 'search', 'Анализ', !lastRecord, 'main') + prev + next;
-  else acts = more + act('flip', 'flip', 'Повернуть') + (game.rated ? '' : act('undo', 'undo', 'Отменить', !history.length)) + prev + next;
-  dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts${review ? '' : ' play'}">${acts}</div>`;
+  else acts = more + act('flip', 'flip', 'Повернуть') + (game.rated || game.mode === 'net' ? '' : act('undo', 'undo', 'Отменить', !history.length)) + prev + next;
+  const ask = netSay(), stop = ask && (ask.acts || ask.loud); // a question from the rival takes the place of the buttons
+  dock.innerHTML = stop ? `<div class="net-ask"><span>${ask.t}</span>${netActs(ask.acts || [])}</div>` : story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts${review ? '' : ' play'}">${acts}</div>`;
   stripEl.scrollTo({ left: seen, behavior: 'instant' }); // moving it loses the scroll: glide on from where it was
   renderStrip();
   if (story) { // the menu button closes the last row
@@ -5903,7 +6013,10 @@ function renderPlayPanel() {
   renderRival();
   const on = openingName(viewIndex()), s = current();
   $('openCard').classList.toggle('goal', !!game.camp);
+  if (!netLive()) delete $('openCard').dataset.html;
+  $('openCard').classList.toggle('net-ask-on', !!(netSay() || {}).acts);
   if (game.camp) $('openCard').innerHTML = campGoalHTML();
+  else if (netLive()) setHTML($('openCard'), netCard()); // no opening names here: Lichess allows no help during a game
   else if (over) {
     const score = !over.winner ? '½–½' : over.winner === 'w' ? '1–0' : '0–1';
     const who = !over.winner ? 'Ничья' : over.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
@@ -5912,12 +6025,12 @@ function renderPlayPanel() {
     $('openCard').innerHTML = `${icon('book')}<div class="tx"><b>${on ? esc(on) : 'Начальная позиция'}</b><span>${on ? openingNote(on) : 'Займите центр и выведите фигуры'}</span></div>`;
   }
   // whose move it is: shown on the player bars, spoken here
-  const say = over ? '' : (game.mode === 'ai' ? (s.turn === game.human ? 'Ваш ход' : `${botOf(game.level).name} думает`) : `Ход ${s.turn === 'w' ? 'белых' : 'чёрных'}`) + (inCheck(s) ? ', шах' : '');
+  const say = over ? '' : (game.mode === 'ai' ? (s.turn === game.human ? 'Ваш ход' : `${botOf(game.level).name} думает`) : game.mode === 'net' ? (s.turn === game.human ? 'Ваш ход' : `Ходит ${game.names[s.turn]}`) : `Ход ${s.turn === 'w' ? 'белых' : 'чёрных'}`) + (inCheck(s) ? ', шах' : '');
   if ($('status').textContent !== say) $('status').textContent = say;
 
   const mv = $('moves');
   if (!history.length) {
-    mv.innerHTML = `<div class="empty-moves">${icon('move')}<span>Сделайте первый ход: перетащите фигуру или нажмите на неё, а затем на клетку.</span></div>`;
+    mv.innerHTML = `<div class="empty-moves">${icon('move')}<span>${netLive() && game.human === 'b' ? 'Соперник ходит первым.' : 'Сделайте первый ход: перетащите фигуру или нажмите на неё, а затем на клетку.'}</span></div>`;
   } else {
     mv.innerHTML = movesListHTML(false);
     scrollMoves(mv);
@@ -5932,6 +6045,7 @@ function playerName(col, r = reviewRecord) {
 function playerAva(col) {
   const r = reviewRecord;
   if (r.mode === 'ai') return col === r.human ? avatarHTML(profile.avatar) : botAvatar(r.level);
+  if (r.mode === 'net') return col === r.human ? avatarHTML(profile.avatar) : netAva(r.names[col]);
   return pieceAvatar(col);
 }
 
@@ -5987,9 +6101,9 @@ function renderReport() {
   const acc = anView.acc, cnt = anView.counts, ai = r.mode === 'ai', on = r.opening || openingName(states.length - 1);
   // the result, told in the rival's own room
   const mood = !r.winner ? 'flat' : r.winner === r.human ? 'sad' : 'happy';
-  const title = r.names ? `${esc(r.names.w)} — ${esc(r.names.b)}` : !r.winner ? 'Ничья' : ai ? (r.winner === r.human ? 'Победа' : 'Поражение') : r.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
+  const title = r.names && !sided(r) ? `${esc(r.names.w)} — ${esc(r.names.b)}` : !r.winner ? 'Ничья' : sided(r) ? (r.winner === r.human ? 'Победа' : 'Поражение') : r.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
   const score = r.unfinished ? '' : (!r.winner ? '½–½' : r.winner === 'w' ? '1–0' : '0–1') + (r.reason ? ', ' + esc(r.reason) : '');
-  const head = `<div class="rs-tx${r.names ? ' long' : ''}"><h2>${title}</h2>${score ? `<b>${score}</b>` : ''}<span>${fmtDate(r.date, 'long')}</span>${on ? `<span>${esc(on)}</span>` : ''}</div>`;
+  const head = `<div class="rs-tx${r.names && !sided(r) ? ' long' : ''}"><h2>${title}</h2>${score ? `<b>${score}</b>` : ''}<span>${fmtDate(r.date, 'long')}</span>${on ? `<span>${esc(on)}</span>` : ''}</div>`;
   const scene = ai ? `${PLACE(r.level)}<div class="hero live ${mood}">${MASCOT(r.level, mood)}</div>`
     : `${PLACE(2)}<div class="hero two live">${MASCOT(2, r.winner === 'b' ? 'sad' : '')}</div><div class="hero live">${MASCOT(4, r.winner === 'w' ? 'sad' : '')}</div>`;
   const ring = col => {
@@ -6005,7 +6119,7 @@ function renderReport() {
     <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
     <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
     ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
-      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, ai && r.human === 'b')}</span>${clsBadge(k.cls)}</span>
+      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, sided(r) && r.human === 'b')}</span>${clsBadge(k.cls)}</span>
         <b>${moveNo(k.ply)}</b><span>${CLS[k.cls].name}</span></button>`).join('')}</div>` : ''}
     <div class="an-title">Качество ходов</div>
     <div class="cls-bars">${used.map(c => { const w = side(c, 'w'), b = side(c, 'b'); return `<div>${w[0]}${w[1]}<span>${clsBadge(c)}${CLS[c].name}</span>${b[1]}${b[0]}</div>`; }).join('')}</div>`;
@@ -6047,13 +6161,13 @@ const nextRival = () => {
 };
 
 function renderSetup() {
-  const lv = setupOpts.level, bot = botOf(lv), ai = setupOpts.mode === 'ai', el = $('arenaScene'), key = ai ? lv : '0';
+  const lv = setupOpts.level, bot = botOf(lv), ai = setupOpts.mode === 'ai', on = setupOpts.mode === 'net', el = $('arenaScene'), key = ai ? lv : on ? 'net' : '0';
   if (el.dataset.key !== key) {
     el.dataset.key = key;
-    el.className = `scene tone-${key}${ai ? '' : ' duo'}`;
+    el.className = `scene tone-${ai ? lv : 0}${ai ? '' : ' duo'}`;
     el.innerHTML = ai
       ? sceneHTML(lv, '', `<div class="vs"><small>Соперник ${lv} из 9</small><h2>${bot.name}</h2><div class="rt">${icon('trophy')}${bot.rating}</div><p>${bot.desc}</p></div><div class="talk back fresh">${bot.greet}</div>`, 'meet')
-      : `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div><div class="vs"><small>Без компьютера</small><h2>Игра вдвоём</h2><p>Ходите по очереди за одной доской.</p></div>`;
+      : `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div><div class="vs">${on ? '<small>Живые соперники</small><h2>Игра онлайн</h2><p>Случайный игрок или друг, через бесплатный Lichess.</p>' : '<small>Без компьютера</small><h2>Игра вдвоём</h2><p>Ходите по очереди за одной доской.</p>'}</div>`;
   }
   $('botGrid').classList.toggle('hidden', !ai);
   $('botGrid').innerHTML = ladderHTML(lv);
@@ -6068,6 +6182,7 @@ function renderSetup() {
   });
   $('ratedNote').textContent = setupOpts.rated === '0' ? 'Ходы можно отменять, рейтинг не меняется.' : 'Без отмены ходов. Выход из партии считается поражением.';
   document.querySelectorAll('.ai-only').forEach(r => r.classList.toggle('hidden', setupOpts.mode !== 'ai'));
+  renderNetSetup();
 }
 
 // ---------- Mini board ----------
@@ -6106,10 +6221,11 @@ function showScreen(name) {
   renderVenue();
   setTopTitle();
   renderDock();
+  netTune();
   window.scrollTo(0, 0);
 }
 
-function gameInProgress() { return phase === 'play' && !over && history.length > 0; }
+function gameInProgress() { return phase === 'play' && !over && (history.length > 0 || game.mode === 'net'); }
 
 function renderSideUser() {
   $('sideUser').innerHTML = `${avatarHTML(profile.avatar)}<div class="meta"><div class="nm">${esc(profile.name)}</div><div class="rt">${icon('trend')}${profile.rating}</div></div>`;
@@ -6137,7 +6253,7 @@ function renderHome() {
   const all = !live && !!(profile.awards || {})['bot' + lv];
   const hero = $('homeHero');
   hero.className = `scene tone-${ai ? lv : 0}${ai ? '' : ' duo'}`;
-  const who = `<div class="vs"><small>${live ? `Партия идёт, ход ${Math.ceil((history.length + 1) / 2)}` : all ? 'Все соперники побеждены' : 'Ваш следующий соперник'}</small><h2>${ai ? bot.name : 'Игра вдвоём'}</h2>${ai ? `<div class="rt">${icon('trophy')}${bot.rating}</div>` : ''}
+  const who = `<div class="vs"><small>${live ? `Партия идёт, ход ${Math.ceil((history.length + 1) / 2)}` : all ? 'Все соперники побеждены' : 'Ваш следующий соперник'}</small><h2>${ai ? bot.name : game.mode === 'net' ? esc(game.names[opp(game.human)]) : 'Игра вдвоём'}</h2>${ai ? `<div class="rt">${icon('trophy')}${bot.rating}</div>` : ''}
     <div class="go"><button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть'}</button><button class="secondary" id="homePick">Все соперники</button></div></div>`;
   hero.innerHTML = ai ? sceneHTML(lv, '', `${who}<div class="talk">${live ? 'Твой ход? Я подожду.' : bot.greet}</div>`, 'meet')
     : `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div>${who}`;
@@ -6179,7 +6295,7 @@ function fmtDate(ts, month) {
 }
 
 function resultInfo(g) {
-  if (g.mode === 'ai') {
+  if (sided(g)) {
     const r = g.result;
     return { cls: r, ic: r === 'win' ? 'check' : r === 'loss' ? 'x' : 'half', text: r === 'win' ? 'Победа' : r === 'loss' ? 'Поражение' : 'Ничья' };
   }
@@ -6193,12 +6309,13 @@ function gamesTableHTML(games, compact) {
   let rows = '';
   for (const g of games) {
     const ri = resultInfo(g);
-    const oppAva = g.mode === 'ai' ? botAvatar(g.level) : friendsAvatar();
-    const oppName = g.mode === 'ai' ? `${botOf(g.level).name} · ${botOf(g.level).rating}` : g.names ? `${esc(g.names.w)} — ${esc(g.names.b)}` : 'Игра вдвоём';
-    const side = g.mode === 'ai' ? (g.human === 'w' ? 'белыми' : 'чёрными') + (g.rated === false ? ' · тренировка' : '') : '';
+    const oppAva = g.mode === 'ai' ? botAvatar(g.level) : g.mode === 'net' ? netAva(g.names[opp(g.human)]) : friendsAvatar();
+    const oppName = g.mode === 'ai' ? `${botOf(g.level).name} · ${botOf(g.level).rating}` : g.mode === 'net' ? esc(g.names[opp(g.human)]) + (g.elo[opp(g.human)] ? ` · ${g.elo[opp(g.human)]}` : '') : g.names ? `${esc(g.names.w)} — ${esc(g.names.b)}` : 'Игра вдвоём';
+    const side = sided(g) ? (g.human === 'w' ? 'белыми' : 'чёрными') + (g.mode === 'net' ? ' · онлайн' : g.rated === false ? ' · тренировка' : '') : '';
+    const moved = g.mode === 'net' ? g.diff : g.delta;
     const date = fmtDate(g.date, 'short');
-    const delta = g.delta != null ? `<span class="delta ${g.delta >= 0 ? 'pos' : 'neg'}">${g.delta >= 0 ? '+' : ''}${g.delta}</span>` : '<span class="muted">—</span>';
-    const myAcc = g.analysis && g.analysis.acc ? (g.mode === 'ai' ? g.analysis.acc[g.human] : null) : null;
+    const delta = moved != null ? `<span class="delta ${moved >= 0 ? 'pos' : 'neg'}"${g.mode === 'net' ? ' title="Рейтинг Lichess"' : ''}>${moved >= 0 ? '+' : ''}${moved}</span>` : '<span class="muted">—</span>';
+    const myAcc = g.analysis && g.analysis.acc ? (sided(g) ? g.analysis.acc[g.human] : null) : null;
     const accCell = myAcc != null ? `<span class="acc-pill" title="Ваша точность">${myAcc.toFixed(1)}</span>` : (g.analysis && g.analysis.acc ? `<span class="acc-pill">${g.analysis.acc.w.toFixed(0)}/${g.analysis.acc.b.toFixed(0)}</span>` : '<span class="muted" style="font-size:12px">нет анализа</span>');
     rows += `<tr data-game="${g.id}">
       <td><span class="res ${ri.cls}">${icon(ri.ic)}</span></td>
@@ -6246,7 +6363,7 @@ function renderProfile() {
   $('profSince').textContent = 'В игре с ' + new Date(profile.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   const rated = profile.games.filter(g => g.ratingAfter != null).reverse();
   const peak = Math.max(800, profile.rating, ...rated.map(g => g.ratingAfter));
-  const accs = profile.games.filter(g => g.mode === 'ai' && g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
+  const accs = profile.games.filter(g => sided(g) && g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
   const avgAcc = accs.length ? (accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1) : '—';
   $('profChips').innerHTML = `
     <span class="chip"><span style="color:var(--muted)">${icon('trend')}</span>Рейтинг <b>${profile.rating}</b></span>
@@ -6568,9 +6685,12 @@ $('homeFriend').onclick = async () => {
 document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
   group.addEventListener('click', e => {
     const btn = e.target.closest('button[data-value]');
-    if (!btn) return;
+    if (!btn || btn.classList.contains('off')) return;
     setupOpts[group.dataset.group] = btn.dataset.value;
+    if (group.dataset.group === 'nwho' && btn.dataset.value === 'any' && netSpeed(parseTC(setupOpts.ntime).tc, parseTC(setupOpts.ntime).inc) === 'blitz') setupOpts.ntime = '10';
     store.set('chess.setup', setupOpts);
+    net.msg = '';
+    netTune();
     game = previewGame();
     flipped = game.mode === 'ai' && setupOpts.color === 'b';
     times = { w: game.tc * 60000, b: game.tc * 60000 };
@@ -6579,7 +6699,7 @@ document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
 });
 
 const rematchCfg = src => ({ mode: src.mode, color: src.color || src.human, level: src.level, tc: `${src.tc || 0}+${src.inc || 0}`, rated: src.rated !== false });
-$('startBtn').onclick = () => startGame({ mode: setupOpts.mode, color: setupOpts.color, level: setupOpts.level, tc: setupOpts.time, rated: setupOpts.rated });
+$('startBtn').onclick = () => setupOpts.mode === 'net' ? netStart() : startGame({ mode: setupOpts.mode, color: setupOpts.color, level: setupOpts.level, tc: setupOpts.time, rated: setupOpts.rated });
 $('rematchBtn').onclick = $('modalRematch').onclick = playAgain;
 $('newBtn').onclick = $('modalNew').onclick = () => (game && game.camp ? showScreen('campaign') : enterSetup());
 $('analyseBtn').onclick = $('modalAnalyse').onclick = () => { if (lastRecord) openReview(lastRecord); };
@@ -6622,10 +6742,521 @@ document.addEventListener('keydown', e => {
   else if ((e.key === 'f' || e.code === 'KeyF') && !e.metaKey && !e.ctrlKey) { flipped = !flipped; render(); }
 });
 
+// ---------- Online play through Lichess ----------
+// Lichess keeps the moves, the clocks and the result; this page shows them and sends the player's own moves.
+// The sign-in key stays in this browser and is only ever sent to Lichess.
+const LICHESS = 'https://lichess.org';
+const NET_APP = 'chess-board-web';
+const net = {
+  auth: store.get('chess.lichess', null), // { token, id, name, perfs, at }
+  step: 'idle',                           // idle | seek | call | open
+  run: null, cfg: null, since: 0, msg: '', callId: '',
+  events: null, game: null,               // the two open streams
+  known: new Set(), live: null, calls: [], diffs: {},
+  sent: null, draw: null, back: null, gone: 0, expire: 0, down: 0, hold: 0, signing: false,
+};
+const netName = p => (p.aiLevel ? `Stockfish ${p.aiLevel}` : `${p.title ? p.title + ' ' : ''}${p.name || p.username || p.id || 'Аноним'}`);
+const netAva = name => `<div class="ava net-ava"><span class="mono" style="font-size:18px">${esc((String(name).split(' ').pop()[0] || '?').toUpperCase())}</span></div>`;
+const netSpeed = (tc, inc) => { const s = tc * 60 + inc * 40; return s < 180 ? 'bullet' : s < 480 ? 'blitz' : s < 1500 ? 'rapid' : 'classical'; };
+const netLive = () => phase === 'play' && !over && !!game && game.mode === 'net';
+const netKind = g => `${tcLabel(g)}, ${g.rated ? 'на рейтинг' : 'без рейтинга'}`;
+const netSetup = () => screen === 'game' && phase === 'setup' && setupOpts.mode === 'net';
+const netShow = () => { if (netSetup()) renderSetup(); renderNetCall(); };
+
+// ----- requests -----
+async function netApi(path, body, opt = {}) {
+  if (!net.auth) throw Object.assign(new Error(''), { status: 401 });
+  if (Date.now() < net.hold) throw Object.assign(new Error(''), { status: 429 });
+  const token = net.auth.token, ctl = opt.signal ? null : new AbortController(), t = ctl && setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(LICHESS + path, { method: opt.method || (body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + token },
+      body: body ? new URLSearchParams(body) : undefined, signal: opt.signal || ctl.signal, cache: 'no-store' });
+    if (r.ok) return opt.json ? await r.json() : r;
+    let msg = '';
+    try { msg = (await r.json()).error; } catch (e) { /* no text */ }
+    if (r.status === 429) net.hold = Date.now() + 60000; // Lichess asks for a full minute of silence
+    if (r.status === 401 && net.auth && net.auth.token === token) netForget('Вход в Lichess больше не действует. Войдите ещё раз.');
+    throw Object.assign(new Error(typeof msg === 'string' ? msg : ''), { status: r.status });
+  } finally { clearTimeout(t); }
+}
+const netRefused = e => e.status >= 400 && e.status < 500 && e.status !== 429; // asking again will not help
+async function netLines(res, onLine, seen) {
+  const rd = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) return;
+    if (seen) seen();
+    buf += dec.decode(value, { stream: true });
+    for (let i; (i = buf.indexOf('\n')) >= 0;) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (line) onLine(JSON.parse(line));
+    }
+  }
+}
+// a stream that opens itself again after a break; Lichess sends an empty line every few seconds, so silence means a dead line
+function netStream(path, onLine, onState) {
+  const s = { on: true, up: false, seen: performance.now(), ctl: null, wake: null };
+  s.stop = () => { s.on = false; clearInterval(dog); if (s.ctl) s.ctl.abort(); if (s.wake) s.wake(); };
+  s.kick = () => { if (s.wake) s.wake(); else if (s.ctl) s.ctl.abort(); };
+  const dog = setInterval(() => { if (!s.wake && performance.now() - s.seen > 35000) s.kick(); }, 5000);
+  (async () => {
+    let wait = .5;
+    while (s.on) {
+      const t0 = performance.now();
+      let err = null;
+      s.seen = t0; s.ctl = new AbortController();
+      try {
+        const res = await netApi(path, null, { signal: s.ctl.signal });
+        if (!s.on) return;
+        s.up = true;
+        onState('up');
+        await netLines(res, o => { if (s.on) onLine(o); }, () => { s.seen = performance.now(); });
+      } catch (e) { err = e; }
+      if (!s.on) return;
+      s.up = false;
+      if (err && netRefused(err)) { s.stop(); onState('dead', err); return; }
+      onState('down');
+      if (performance.now() - t0 > 20000) wait = .5;
+      await new Promise(r => { s.wake = r; setTimeout(r, err && err.status === 429 ? 60000 : wait * 1000); });
+      s.wake = null;
+      wait = Math.min(wait * 2, 20);
+    }
+  })();
+  return s;
+}
+// a phone that slept has lost its lines without noticing
+const netAwake = () => { for (const s of [net.game, net.events]) if (s && (s.wake || performance.now() - s.seen > 12000)) s.kick(); };
+window.addEventListener('online', netAwake);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netAwake(); });
+
+// ----- signing in: the password is typed on Lichess, this page gets a key (OAuth, PKCE) -----
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const netHome = () => location.origin + location.pathname;
+async function netLogin() {
+  if (!/^https?:$/.test(location.protocol) || !window.crypto || !crypto.subtle) { netFail('Вход работает только на сайте, а не из файла на диске.'); return; }
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48))), state = b64url(crypto.getRandomValues(new Uint8Array(18)));
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  store.set('chess.oauth', { verifier, state, at: Date.now() });
+  location.assign(`${LICHESS}/oauth?${new URLSearchParams({ response_type: 'code', client_id: NET_APP, redirect_uri: netHome(), scope: 'board:play', state,
+    code_challenge_method: 'S256', code_challenge: b64url(hash) })}`);
+}
+async function netReturn() {
+  const q = new URLSearchParams(location.search);
+  if (!q.get('state') || !(q.get('code') || q.get('error'))) return;
+  window.history.replaceState(null, '', location.pathname);
+  const o = store.get('chess.oauth', null);
+  try { localStorage.removeItem('chess.oauth'); } catch (e) { /* storage unavailable */ }
+  if (!o || o.state !== q.get('state') || Date.now() - o.at > 9e5) { note('Вход не удался. Попробуйте ещё раз.'); return; }
+  if (!gameInProgress()) enterSetup('net');
+  if (q.get('error')) { netFail('Вы не разрешили вход. Без него онлайн не работает.'); return; }
+  net.signing = true;
+  netShow();
+  try {
+    const r = await fetch(LICHESS + '/api/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code: q.get('code'), code_verifier: o.verifier, redirect_uri: netHome(), client_id: NET_APP }) });
+    const d = await r.json();
+    if (!r.ok || !d.access_token) throw new Error('token');
+    net.auth = { token: d.access_token };
+    await netAccount();
+    net.msg = '';
+  } catch (e) { net.auth = net.auth && net.auth.id ? net.auth : null; net.msg = 'Не удалось связаться с Lichess. Попробуйте войти ещё раз.'; }
+  net.signing = false;
+  netShow(); netTune();
+}
+async function netAccount() {
+  const a = await netApi('/api/account', null, { json: true }), perfs = {};
+  if (!net.auth) return;
+  for (const k of ['blitz', 'rapid', 'classical']) if (a.perfs && a.perfs[k]) perfs[k] = { r: a.perfs[k].rating, new: !!a.perfs[k].prov || !a.perfs[k].games };
+  net.auth = { ...net.auth, id: a.id, name: a.username, perfs, at: Date.now() };
+  store.set('chess.lichess', net.auth);
+}
+function netForget(msg) {
+  net.auth = null; net.live = null; net.calls = []; net.msg = msg || '';
+  try { localStorage.removeItem('chess.lichess'); } catch (e) { /* storage unavailable */ }
+  netStopRun(); netTune(); netShow();
+}
+async function netLogout() {
+  if (!(await ask('Выйти из Lichess?', 'Чтобы сыграть онлайн, нужно будет войти снова.', 'Выйти', 'user'))) return;
+  netCancel();
+  netApi('/api/token', null, { method: 'DELETE' }).catch(() => {}); // the key dies on Lichess too
+  netForget();
+}
+
+// ----- the line with news: game starts, challenges -----
+// open only while it is needed: Lichess allows one per player, so it must not be held by every open tab
+function netTune() {
+  if (net.step !== 'idle' && !netSetup()) netCancel(); // left the page: stop searching
+  const want = !!net.auth && !!net.auth.id && !!game && (netSetup() || net.step !== 'idle' || (phase === 'play' && game.mode === 'net'));
+  if (want && !net.events) net.events = netStream('/api/stream/event', netEvent, () => {});
+  if (want && net.events.wake) net.events.kick();
+  if (!want && net.events) { net.events.stop(); net.events = null; net.calls = []; net.live = null; }
+  if (netSetup() && net.auth && net.auth.id && Date.now() - net.auth.at > 3e5) { net.auth.at = Date.now(); netAccount().then(netShow, () => {}); }
+  renderNetCall();
+}
+function netEvent(e) {
+  const g = e.game;
+  if (e.type === 'gameStart') {
+    if (g.speed === 'correspondence' || (g.variant && g.variant.key !== 'standard') || (g.compat && g.compat.board === false)) return;
+    const mine = (net.step === 'seek' && !net.known.has(g.gameId)) || (net.step === 'call' && net.callId === g.gameId);
+    net.known.add(g.gameId);
+    if (mine) netOpen(g.gameId);
+    else if (net.step !== 'open' && !(game && game.mode === 'net' && game.id === g.gameId)) { net.live = { id: g.gameId, name: netName(g.opponent || {}) }; netShow(); }
+  } else if (e.type === 'gameFinish') {
+    if (net.live && net.live.id === g.gameId) { net.live = null; netShow(); }
+    if (g.ratingDiff != null) { net.diffs[g.gameId] = g.ratingDiff; netDiff(g.gameId); }
+  } else if (e.type === 'challenge') {
+    const c = e.challenge;
+    if (!c.challenger || c.challenger.id === net.auth.id || net.calls.some(x => x.id === c.id)) return;
+    net.calls.push(c);
+    renderNetCall();
+  } else if (e.type === 'challengeCanceled' || e.type === 'challengeDeclined') {
+    net.calls = net.calls.filter(c => c.id !== e.challenge.id);
+    if (net.step === 'call' && net.callId === e.challenge.id) netFail(netNo(e.challenge));
+    renderNetCall();
+  }
+}
+const NET_NO = { later: 'Сейчас не может, попробуйте позже.', tooFast: 'Просит контроль подлиннее.', tooSlow: 'Просит контроль покороче.', timeControl: 'Просит другой контроль времени.', rated: 'Хочет играть на рейтинг.', casual: 'Хочет играть без рейтинга.' };
+const netNo = c => `${net.cfg ? net.cfg.user : 'Соперник'}: вызов не принят. ${NET_NO[c && c.declineReasonKey] || ''}`.trim();
+
+// ----- finding a game -----
+const netCfg = () => ({ ...parseTC(setupOpts.ntime), rated: setupOpts.nrated === '1', color: 'r' });
+function netStopRun() { const r = net.run; net.run = null; net.step = 'idle'; net.callId = ''; if (r) r.abort(); }
+function netCancel() {
+  if (net.step === 'call' && net.callId) netApi(`/api/challenge/${net.callId}/cancel`, {}).catch(() => {});
+  netStopRun();
+}
+function netFail(text) { netStopRun(); net.msg = text; netShow(); }
+function netRun(step, cfg) {
+  netCancel();
+  const run = net.run = new AbortController();
+  net.step = step; net.cfg = cfg; net.since = Date.now(); net.msg = '';
+  netTune(); netShow();
+  return run;
+}
+const netReady = async () => { // the news line first, or the start could be missed
+  for (let i = 0; i < 80 && net.events && !net.events.up; i++) { if (net.events.wake) net.events.kick(); await sleep(100); }
+  await sleep(300);
+};
+async function netSeek(cfg = netCfg()) {
+  const run = netRun('seek', cfg);
+  await netReady();
+  while (net.run === run && net.step === 'seek') { // a request that ran out is simply sent again
+    try {
+      const r = await netApi('/api/board/seek', { rated: cfg.rated, time: cfg.tc, increment: cfg.inc, variant: 'standard' }, { signal: run.signal });
+      await netLines(r, () => {});
+      await sleep(2500);
+    } catch (e) {
+      if (net.run !== run) return;
+      if (netRefused(e)) { netFail(e.status === 401 ? net.msg : `Lichess отклонил поиск${e.message ? `: ${e.message}` : '.'}`); return; }
+      await sleep(e.status === 429 ? 60000 : 3000);
+    }
+  }
+}
+async function netCall(cfg) {
+  const run = netRun('call', cfg), mine = () => net.run === run && net.step === 'call';
+  await netReady();
+  if (!mine()) return;
+  let done = '', last = null;
+  try {
+    const r = await netApi(`/api/challenge/${encodeURIComponent(cfg.user)}`, { 'clock.limit': Math.round(cfg.tc * 60), 'clock.increment': cfg.inc, rated: cfg.rated,
+      color: { w: 'white', b: 'black' }[cfg.color] || 'random', variant: 'standard', keepAliveStream: true }, { signal: run.signal });
+    await netLines(r, o => {
+      const c = o.challenge || o;
+      if (c.id) { last = c; if (mine()) net.callId = c.id; }
+      if (o.done) done = o.done;
+    });
+  } catch (e) {
+    if (!mine()) return;
+    netFail(e.status === 404 ? `На Lichess нет игрока «${cfg.user}».` : e.status === 401 ? net.msg : e.status === 429 ? 'Lichess просит подождать минуту.'
+      : netRefused(e) ? `Lichess не принял вызов${e.message ? `: ${e.message}` : '.'}` : 'Нет связи с Lichess. Попробуйте ещё раз.');
+    return;
+  }
+  if (!mine()) return;
+  if (done === 'accepted' && net.callId) { netOpen(net.callId); return; }
+  if (!done) await sleep(1500); // the news line may still bring the start
+  if (mine()) netFail(done === 'declined' ? netNo(last) : `${cfg.user} не отвечает на вызов.`);
+}
+function netStart() {
+  if (!net.auth) { netLogin(); return; }
+  if (net.step !== 'idle') { netCancel(); netShow(); return; }
+  if (setupOpts.nwho !== 'friend') { if (['blitz', 'bullet'].includes(netSpeed(netCfg().tc, netCfg().inc))) setupOpts.ntime = '10'; netSeek(); return; }
+  const user = $('netNick').value.trim().replace(/^.*\//, '').replace(/^@/, '');
+  if (!/^[\w-]{2,30}$/.test(user)) { netFail('Введите ник друга на Lichess: латинские буквы, цифры, дефис.'); $('netNick').focus(); return; }
+  if (user.toLowerCase() === net.auth.id) { netFail('Это ваш собственный ник.'); return; }
+  setupOpts.nick = user;
+  store.set('chess.setup', setupOpts);
+  netCall({ ...netCfg(), color: setupOpts.ncolor, user });
+}
+function netRematch(src) { // the same rival and clock, the other colour
+  if (!net.auth) { enterSetup('net'); return; }
+  const cfg = { tc: src.tc, inc: src.inc || 0, rated: !!src.rated, color: opp(src.human), user: src.rival };
+  enterSetup('net');
+  netCall(cfg);
+}
+async function netAnswer(yes) {
+  const c = net.calls[0];
+  if (!c) return;
+  net.calls.shift();
+  renderNetCall();
+  if (!yes) { netApi(`/api/challenge/${c.id}/decline`, {}).catch(() => {}); return; }
+  if (!(await confirmAbandon())) return;
+  enterSetup('net');
+  net.step = 'open'; net.known.add(c.id); net.msg = '';
+  netShow();
+  try { await netApi(`/api/challenge/${c.id}/accept`, {}); netOpen(c.id); }
+  catch (e) { netFail('Вызов уже отменён.'); }
+}
+
+// ----- the game itself -----
+function netOpen(id) {
+  netStopRun();
+  net.step = 'open'; net.live = null;
+  netWatch(id);
+  netShow();
+}
+function netWatch(id) {
+  if (net.game) net.game.stop();
+  Object.assign(net, { sent: null, draw: null, back: null, gone: 0, expire: 0, down: 0 });
+  net.game = netStream(`/api/board/game/stream/${id}`, o => netGame(id, o), (st, err) => {
+    if (st === 'up') { net.down = 0; netBar(); }
+    else if (st === 'down') { if (!net.down) net.down = performance.now(); }
+    else if (net.step === 'open') netFail('Не удалось открыть партию.');
+    else if (netLive() && game.id === id && err.status === 404) netVoid('Партии больше нет на Lichess.');
+  });
+}
+function netLeave() {
+  if (net.game) { net.game.stop(); net.game = null; }
+  net.sent = null;
+  netCancel();
+}
+function netGame(id, o) {
+  if (o.type === 'gameFull') {
+    if (!(phase === 'play' && game && game.mode === 'net' && game.id === id)) netBegin(o);
+    else if (over) { net.game.stop(); return; }
+    netSync(o.state);
+  } else if (!(game && game.mode === 'net' && game.id === id) || over || phase !== 'play') return;
+  else if (o.type === 'gameState') netSync(o);
+  else if (o.type === 'opponentGone') { net.gone = o.gone ? performance.now() + (o.claimWinInSeconds || 0) * 1000 : 0; netBar(); }
+}
+function netBegin(o) {
+  const line = net.game, w = o.white || {}, b = o.black || {}, human = b.id && b.id === net.auth.id ? 'b' : 'w', c = o.clock || {};
+  net.game = null; net.step = 'idle'; // this very line must stay open
+  stopBackground();
+  net.game = line;
+  game = { mode: 'net', id: o.id, human, color: human, level: '3', tc: (c.initial || 0) / 60000, inc: (c.increment || 0) / 1000, rated: !!o.rated,
+    names: { w: netName(w), b: netName(b) }, elo: { w: w.rating || null, b: b.rating || null }, rival: (human === 'w' ? b : w).name || '', base: null };
+  phase = 'play';
+  reviewRecord = null; anView = null; lastRecord = null;
+  resetBoardState();
+  flipped = human === 'b';
+  times = { w: game.tc * 60000, b: game.tc * 60000 };
+  lastTick = performance.now();
+  $('modal').classList.add('hidden');
+  sound('start');
+  showScreen('game');
+}
+// Lichess may write castling as the king taking its own rook
+function netMove(s, list, u) {
+  const m = list.find(x => uci(x) === u);
+  if (m) return m;
+  const sq = t => (8 - +t[1]) * 8 + t.charCodeAt(0) - 97, from = sq(u), to = sq(u.slice(2, 4)), p = s.board[from];
+  if (!p || p[1] !== 'K' || s.board[to] !== p[0] + 'R') return null;
+  return list.find(x => x.from === from && x.to === from + (to > from ? 2 : -2)) || null;
+}
+function netSync(st) {
+  const list = st.moves ? st.moves.split(' ') : [], n0 = history.length;
+  let k = 0;
+  while (k < list.length && k < n0 && (uci(history[k].move) === list[k] || netMove(states[k], legalMoves(states[k]), list[k])?.to === history[k].move.to)) k++;
+  if (net.sent && k >= net.sent.n) net.sent = null; // our move has arrived
+  const wait = !!net.sent && k === list.length && n0 === k + 1;
+  const back = !wait && k < n0;
+  if (back) {
+    states.length = k + 1; history.length = k;
+    legal = legalMoves(current());
+    premoves = []; selected = null; viewIdx = null;
+    if (pendingPromo) hidePromo();
+  }
+  let added = 0;
+  for (; !wait && history.length < list.length; added++) {
+    const s = current(), m = netMove(s, legal, list[history.length]);
+    if (!m) { note('Не удалось прочитать ход соперника'); break; }
+    history.push({ move: m, san: toSAN(s, m, legal) });
+    states.push(applyMove(s, m));
+    legal = legalMoves(current());
+  }
+  if (added) { selected = null; viewIdx = null; clearMarks(); if (pendingPromo) hidePromo(); }
+  // the same numbers again mean "as of the last move": our own countdown is closer to the truth then
+  const c = { n: list.length, w: +st.wtime, b: +st.btime }, o = game.base;
+  if (!wait && (back || !o || o.n !== c.n || o.w !== c.w || o.b !== c.b)) { times = { w: c.w, b: c.b }; lastTick = performance.now(); game.base = c; }
+  net.draw = st.wdraw ? 'w' : st.bdraw ? 'b' : null;
+  net.back = st.wtakeback ? 'w' : st.btakeback ? 'b' : null;
+  net.expire = st.expiration && list.length < 2 ? performance.now() + st.expiration.millisToMove - st.expiration.idleMillis : 0;
+  if (added) net.gone = 0;
+  const h = history[history.length - 1], ended = !['created', 'started'].includes(st.status);
+  if (ended) netEnd(st);
+  if (phase !== 'play') return; // the game was called off
+  if (!ended) saveLive();
+  if (added || back || ended) {
+    render(added === 1 && h ? h.move : null);
+    if (added && h) moveFx(h, added === 1);
+    if (ended && over.winner && !(added && h.san.includes('#'))) kingFall(120);
+    if (added && !ended) schedulePremove();
+  } else netBar();
+}
+async function netSend(u) {
+  const id = game.id, me = net.sent = { u, n: history.length };
+  let wait = .7;
+  while (net.sent === me && !over && game.id === id) { // no answer: ask again until the line shows the move
+    try { await netApi(`/api/board/game/${id}/move/${u}`, {}); return; }
+    catch (e) {
+      if (netRefused(e)) { if (net.sent === me) { net.sent = null; if (net.game) net.game.kick(); } return; } // the board goes back to what Lichess has
+      await sleep(wait * 1000);
+      wait = Math.min(wait * 2, 6);
+    }
+  }
+}
+function netEnd(st) {
+  const w = st.winner ? st.winner[0] : null, lost = w === 'w' ? 'чёрные' : 'белые';
+  if (net.game) net.game.stop();
+  if (pendingPromo) hidePromo();
+  if (st.status === 'aborted' || (!w && (st.status === 'noStart' || history.length < 2))) { netVoid(st.status === 'aborted' && history.length < 2 ? 'Партия отменена: первый ход не сделан.' : 'Партия отменена.'); return; }
+  const s = current(), key = positionKey(s);
+  const drawn = insufficientMaterial(s.board) ? 'недостаточно материала' : s.half >= 100 ? 'правило 50 ходов' : states.filter(x => positionKey(x) === key).length >= 3 ? 'троекратное повторение' : 'по согласию';
+  endGame(w, { mate: 'мат', resign: `${lost} сдались`, stalemate: 'пат', timeout: w ? `${lost} покинули партию` : 'соперник покинул партию', draw: drawn,
+    outoftime: w ? 'время вышло' : 'время вышло, мат невозможен', noStart: `${lost} не начали партию`, cheat: 'нарушение правил Lichess' }[st.status] || 'партия завершена');
+  if (game.rated && net.auth) net.auth.at = 0; // the new rating is read next time
+}
+// a game that never began: nothing to keep
+function netVoid(text) {
+  const here = screen === 'game';
+  over = { winner: null, reason: 'партия отменена' };
+  lastRecord = null;
+  if (here) enterSetup('net');
+  else { netLeave(); clearLive(); phase = 'setup'; game = previewGame(); resetBoardState(); if (screen === 'home') renderHome(); netTune(); }
+  net.msg = text;
+  if (here) netShow(); else note(text);
+}
+function netDiff(id) { // the rating change comes by the news line, before or after the end
+  const rec = profile.games.find(g => g.net === id), d = net.diffs[id];
+  if (!rec || d == null || rec.diff != null || !rec.rated) return;
+  rec.diff = d;
+  saveProfile();
+  if (rec === lastRecord) $('modalRating').innerHTML = netRating(rec);
+}
+const netRating = rec => (rec.diff == null ? '' : `${icon('trend')}Lichess ${rec.elo[rec.human] + rec.diff} <span class="delta ${rec.diff >= 0 ? 'pos' : 'neg'}">${rec.diff >= 0 ? '+' : ''}${rec.diff}</span>`);
+
+async function netDo(what, fail) {
+  const id = game.id;
+  try { await netApi(`/api/board/game/${id}/${what}`, {}); return true; }
+  catch (e) { if (!over && game.id === id) note(netRefused(e) ? fail || 'Lichess не принял это действие' : 'Нет связи с Lichess'); return false; }
+}
+// resign or call off; true when the board may be left
+async function netQuit(leaving) {
+  if (!netLive()) return true;
+  const id = game.id, early = () => history.length < 2, was = early();
+  const ok = await ask(was ? 'Отменить партию?' : 'Сдаться?', was ? 'Партия ещё не началась, рейтинг не изменится.' : 'Соперник получит победу.', was ? 'Прервать' : 'Сдаться', 'flag');
+  if (!ok) return false;
+  if (!netLive() || game.id !== id) return true;
+  if (!(await netDo(early() ? 'abort' : 'resign'))) {
+    if (!netLive() || game.id !== id) return true;
+    return leaving ? ask('Выйти без ответа Lichess?', 'Партия продолжится там без вас и может закончиться поражением по времени.', 'Выйти', 'flag') : false;
+  }
+  if (leaving && netLive() && game.id === id) { // the answer of the line is not waited for
+    const w = early() ? null : opp(game.human), reason = `${game.human === 'w' ? 'белые' : 'чёрные'} сдались`;
+    over = { winner: w, reason };
+    lastRecord = w ? recordGame(w, reason) : null;
+    clearLive();
+  }
+  return true;
+}
+
+// ----- what is said during the game -----
+const leftSec = t => Math.max(0, Math.ceil((t - performance.now()) / 1000));
+function netSay() {
+  if (!netLive()) return null;
+  const me = game.human, him = opp(me), first = history.length < 2 && net.expire;
+  if (net.down && performance.now() - net.down > 2000) return { t: 'Нет связи с Lichess. Подключаюсь снова…', loud: true };
+  if (net.draw === him) return { t: 'Соперник предлагает ничью', acts: [['no', 'Нет'], ['yes', 'Ничья']] };
+  if (net.back === him) return { t: 'Соперник просит вернуть ход', acts: [['noback', 'Нет'], ['yesback', 'Вернуть']] };
+  if (net.gone) return leftSec(net.gone) ? { t: `Соперник вышел. Победа через ${leftSec(net.gone)} с` } : { t: 'Соперник не вернулся', acts: [['claim', 'Забрать победу']] };
+  if (first) return { t: current().turn === me ? `Сделайте первый ход: ${leftSec(net.expire)} с` : `Ждём первый ход соперника: ${leftSec(net.expire)} с` };
+  if (net.draw === me) return { t: 'Вы предложили ничью' };
+  if (net.back === me) return { t: 'Вы просите вернуть ход' };
+  return null;
+}
+const netActs = list => list.map(([k, t], i) => `<button class="${i === list.length - 1 ? 'primary' : 'secondary'}" data-net="${k}">${t}</button>`).join('');
+function netCard() {
+  const s = netSay(), acts = s && s.acts;
+  const own = history.length < 2 ? `<button class="secondary" data-net="quit">Отменить</button>`
+    : `<button class="secondary" data-net="draw" title="Предложить ничью" aria-label="Предложить ничью">${icon('half')}</button><button class="secondary" data-net="quit" title="Сдаться" aria-label="Сдаться">${icon('flag')}</button>`;
+  return `${icon('globe')}<div class="tx"><b>${s ? s.t : 'Партия на Lichess'}</b><span>${netKind(game)}</span></div><div class="net-acts">${acts ? netActs(acts) : s && s.loud ? '' : own}</div>`;
+}
+function netBar() { if (netLive() && screen === 'game') { renderPlayPanel(); renderDock(); } }
+setInterval(() => { // countdowns
+  if (net.step === 'seek' || net.step === 'call') { const el = $('netTime'); if (el) el.textContent = netClock(); }
+  if (netLive() && screen === 'game' && (net.gone || net.expire || net.down) && !moreFrom) netBar();
+}, 1000);
+
+// ----- screens -----
+const netClock = () => { const s = Math.floor((Date.now() - net.since) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function setHTML(el, html) { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
+function renderNetSetup() {
+  const on = setupOpts.mode === 'net', busy = net.signing || net.step !== 'idle', me = net.auth && net.auth.id ? net.auth : null, form = on && !!me && !busy, friend = setupOpts.nwho === 'friend';
+  document.querySelectorAll('.not-net').forEach(r => r.classList.toggle('hidden', on));
+  document.querySelectorAll('.net-on').forEach(r => r.classList.toggle('hidden', !form));
+  document.querySelectorAll('.net-friend').forEach(r => r.classList.toggle('hidden', !form || !friend));
+  $('netWho').classList.toggle('hidden', !on);
+  $('netWho').parentElement.classList.toggle('online', on);
+  $('netMsg').textContent = on ? net.msg : '';
+  let go = [icon('play') + 'Начать игру', 'primary big'];
+  if (on) {
+    const c = net.cfg, perf = me && me.perfs && me.perfs[netSpeed(netCfg().tc, netCfg().inc)];
+    setHTML($('netWho'), net.signing || net.step === 'open' ? `<div class="net-wait"><i class="net-spin"></i><b>${net.signing ? 'Входим…' : 'Соперник найден'}</b><span>${net.signing ? 'Получаю ответ от Lichess' : 'Открываю партию'}</span></div>`
+      : busy ? `<div class="net-wait"><i class="net-spin"></i><b>${net.step === 'seek' ? 'Ищем соперника' : `Ждём ответа: ${esc(c.user)}`}</b><span>${netKind(c)}</span><span class="net-time" id="netTime">${netClock()}</span><span>${net.step === 'seek' ? 'Не закрывайте страницу: поиск остановится.' : 'Друг увидит вызов на Lichess или здесь.'}</span></div>`
+      : !me ? `<div class="net-card info">${icon('globe')}<div class="tx"><b>Нужен аккаунт Lichess</b><span>Это бесплатный шахматный сайт, через него идут партии.</span></div></div>
+        <div class="row-note">Пароль вводится на сайте Lichess, эта страница его не видит. Нет аккаунта? <a href="${LICHESS}/signup" target="_blank" rel="noopener" style="color:var(--text)">Создать</a></div>`
+      : `<div class="net-card">${netAva(me.name)}<div class="tx"><b>${esc(me.name)}</b><span>${perf && !perf.new ? `Рейтинг Lichess: ${perf.r}` : 'Рейтинг появится после партий'}</span></div><button class="secondary" data-net="logout">Выйти</button></div>
+        ${net.live ? `<div class="net-card">${netAva(net.live.name)}<div class="tx"><b>${esc(net.live.name)}</b><span>Партия ещё идёт</span></div><button class="secondary" data-net="resume">Открыть</button></div>` : ''}`);
+    const slow = !friend;
+    document.querySelectorAll('[data-group="ntime"] button').forEach(b => { const t = parseTC(b.dataset.value), off = slow && netSpeed(t.tc, t.inc) === 'blitz'; b.classList.toggle('off', off); b.setAttribute('aria-disabled', off); });
+    $('netTimeNote').textContent = slow ? 'Со случайным соперником Lichess разрешает партии от 10 минут.' : '';
+    $('netRatedNote').textContent = setupOpts.nrated === '1' ? 'Меняется ваш рейтинг на Lichess. Рейтинг против ботов не затронут.' : 'Рейтинг не меняется.';
+    if (document.activeElement !== $('netNick')) $('netNick').value = setupOpts.nick || '';
+    go = net.signing ? null : net.step !== 'idle' ? [icon('x') + 'Отменить', 'secondary big'] : !me ? [icon('user') + 'Войти через Lichess', 'primary big'] : friend ? [icon('users') + 'Вызвать', 'primary big'] : [icon('search') + 'Найти соперника', 'primary big'];
+    if (net.step === 'open') go = null;
+  }
+  const b = $('startBtn');
+  b.classList.toggle('hidden', !go);
+  if (go) { b.className = go[1]; setHTML(b, go[0]); }
+}
+function renderNetCall() {
+  const el = $('netCall'), c = net.calls[0], on = !!c && !gameInProgress() && net.step !== 'open';
+  el.classList.toggle('hidden', !on);
+  if (!on) return;
+  const t = c.timeControl || {}, ok = t.type === 'clock' && (!c.variant || c.variant.key === 'standard') && !c.initialFen && netSpeed(t.limit / 60, t.increment || 0) !== 'bullet', mine = c.color === 'random' || !c.color ? '' : c.finalColor === 'white' ? ', вы чёрными' : ', вы белыми';
+  setHTML(el, `${netAva(netName(c.challenger))}<div class="tx"><b>${esc(netName(c.challenger))}${c.challenger.rating ? ` (${+c.challenger.rating})` : ''} вызывает вас</b><span>${ok ? netKind({ tc: t.limit / 60, inc: t.increment || 0, rated: c.rated }) + mine : 'Такую партию можно сыграть только на сайте Lichess'}</span></div>
+    <div class="row2"><button class="secondary" data-net="refuse">Отклонить</button><button class="primary" data-net="accept" ${ok ? '' : 'disabled'}>Принять</button></div>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-net]');
+  if (!b || b.disabled) return;
+  const run = { logout: netLogout, resume: () => net.live && netOpen(net.live.id), refuse: () => netAnswer(false), accept: () => netAnswer(true),
+    yes: () => netDo('draw/yes'), no: () => netDo('draw/no'), yesback: () => netDo('takeback/yes'), noback: () => netDo('takeback/no'),
+    claim: () => netDo('claim-victory', 'Соперник уже вернулся'), quit: () => netQuit(), draw: netOffer }[b.dataset.net];
+  if (run) run();
+});
+async function netOffer() {
+  if (net.draw || !(await ask('Предложить ничью?', 'Соперник сможет согласиться или играть дальше.', 'Предложить', 'half')) || !netLive()) return;
+  netDo('draw/yes', 'Сейчас ничью предложить нельзя');
+}
+$('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); netStart(); } });
+$('homeNet').onclick = async () => { if (netLive()) showScreen('game'); else if (await confirmAbandon()) enterSetup('net'); };
+
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.15';
+const APP_VERSION = '2026-12-28.16';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
@@ -6648,6 +7279,7 @@ document.addEventListener('touchend', e => {
     let tried = null;
     try { tried = sessionStorage.getItem('chess.updateTried'); sessionStorage.setItem('chess.updateTried', live); } catch (e) { /* storage blocked */ }
     if (tried === live) return; // already reloaded once for this version: never loop
+    if (net.signing || net.step !== 'idle' || /[?&]state=/.test(location.search)) return; // signing in or searching
     if (gameInProgress() && !resumePending) return; // do not interrupt a game in progress (a saved one survives the reload)
     location.replace(location.pathname + '?v=' + encodeURIComponent(live));
   } catch (e) { /* offline: keep the current copy */ }
@@ -6659,7 +7291,8 @@ renderSideUser();
 onSFStatus();
 backfillAwards();
 restoreLive();
-showScreen('home');
+showScreen(gameInProgress() && game.mode === 'net' ? 'game' : 'home');
+netReturn();
 // warm Stockfish up in the background so analysis and strong bots start instantly
 setTimeout(() => SF.init(), 1200);
 </script>
