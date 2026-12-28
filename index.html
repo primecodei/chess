@@ -705,7 +705,7 @@
   .talk .dots i { background: #7c8783; }
   .talk.fresh { animation: talk .28s cubic-bezier(.2,.9,.3,1.35); transform-origin: 0 50%; }
   @keyframes talk { from { transform: scale(.82); opacity: 0; } }
-  .rsay { display: none; }
+  .rsay, .rroom { display: none; }
   .scene > .hero { z-index: 2; } .scene > .talk { z-index: 3; }
   .rival-card::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff0bd; opacity: 0; transition: opacity .9s, background .9s; pointer-events: none; }
   .scene.down::after { background: #130d26; opacity: .5; } .scene.up::after { opacity: .24; }
@@ -1104,6 +1104,20 @@
     .tight .rsay .talk { padding: 4px 8px; font-size: 11.5px; line-height: 1.18; } .tight .rsay.clocked { padding-right: 102px; }
     .game.mode-play .tight .player .clock { min-width: 94px; padding: 7px 10px; }
     .saying .player.bot .pinfo { visibility: hidden; }
+    /* the rival's room behind his row, by choice in the settings: same height, same places, he just steps out of the frame */
+    .roomy .rroom { display: block; position: absolute; left: 0; right: 0; top: 0; height: var(--zone, 52px); }
+    .roomy .rroom.low { top: auto; bottom: 0; }
+    .roomy .rroom .place { opacity: .5; height: calc(100% + 48px); } /* taller than the row: shows the furniture, not the floor */
+    .roomy .player { position: relative; }
+    .roomy .player.bot { color: #1d1830; }
+    .roomy .player.bot .ava { position: static; background: none; overflow: visible; box-shadow: none; }
+    .roomy .player.bot .ava .mascot { --m: min(var(--zone, 52px), calc(var(--pava, 40px) * 1.32)); position: absolute; bottom: 0; left: calc(12px + var(--pava, 40px) / 2 - var(--m) / 2); width: var(--m); height: var(--m); }
+    .roomy .player.bot :is(.r, .diff) { color: inherit; opacity: .8; } .roomy .player.bot .sf-tag { display: none; }
+    .roomy .player.bot .clock { background: rgba(255,255,255,.55); border-color: transparent; color: inherit; }
+    .roomy .rroom.tone-9 ~ .player.bot { color: #fff; }
+    .roomy .rroom.tone-9 ~ .player.bot .clock { background: rgba(10,14,22,.5); }
+    .roomy .player.bot .clock.active { background: #fff !important; color: #1d1830; }
+    .roomy .player.bot .clock.low.active { background: #ef5a48 !important; color: #fff; }
     .dock-acts.play button.nav { background: none; }
     body.dock-on:not(.reviewing) .venue { display: none; }
     .dock-acts button.main { background: var(--accent); color: var(--on-accent); } .dock-acts button.main svg.i { color: inherit; }
@@ -1264,6 +1278,7 @@
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
           <div class="coachbar scene coach-scene" id="coachbar"></div>
+          <div class="rroom" id="rivalRoom" aria-hidden="true"></div>
           <div class="rsay" id="rivalSay" aria-live="polite"></div>
           <div class="arena" id="arena"><div id="arenaScene"></div><div class="ladder" id="botGrid"></div></div>
           <div class="player" id="playerTop"></div>
@@ -2423,7 +2438,7 @@ const AVATARS = [
   { id: 'a9', p: 'B', g: 'violet' },  { id: 'a10', p: 'R', g: 'amber' }, { id: 'm', mono: true, g: 'slate' },
 ];
 const DEFAULT_PROFILE = () => ({ name: 'Игрок', avatar: 'a0', rating: 800, wins: 0, losses: 0, draws: 0, games: [], since: Date.now() });
-const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, premoves: true, talk: true, depth: 'normal', coachTone: 'uncensored', coachPhoto: false };
+const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, premoves: true, talk: true, depth: 'normal', coachTone: 'uncensored', coachPhoto: false, rivalRoom: false };
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
 if (!AVATARS.some(a => a.id === profile.avatar) && !(profile.avatar === 'custom' && profile.customAvatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
@@ -2688,6 +2703,10 @@ function renderRival() {
     }
   }
   renderSay(ai);
+  const room = $('rivalRoom'), roomy = ai && prefs.rivalRoom; // phone only, see the styles
+  room.parentElement.classList.toggle('roomy', roomy);
+  room.className = `rroom scene${$('playerBottom').classList.contains('bot') ? ' low' : ''} tone-${ai ? game.level : 0}`;
+  if (room.dataset.key !== (roomy ? game.level : '')) { room.dataset.key = roomy ? game.level : ''; room.innerHTML = roomy ? PLACE(game.level) : ''; }
   const small = document.querySelector('.player.bot .ava');
   if (small) small.innerHTML = MASCOT(game.level, rivalMood());
 }
@@ -5088,6 +5107,7 @@ const TOGGLES = [
   ['animate', 'Анимация и эффекты', 'Плавные ходы, эффекты взятия, шаха и мата', 'move', 't-violet'],
   ['autoQueen', 'Автоферзь', 'Пешка сразу превращается в ферзя без выбора', 'crown', 't-rose'],
   ['talk', 'Реплики соперника', 'Бот комментирует партию, пока вы играете', 'users', 't-sky'],
+  ['rivalRoom', 'Комната соперника', 'Только на телефоне: за ботом видна его комната', 'home', 't-sky'],
   ['premoves', 'Предходы', 'Можно ходить, пока думает бот: ход сделается сразу после его ответа', 'zap', 't-teal'],
 ];
 
@@ -5374,7 +5394,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.6';
+const APP_VERSION = '2026-12-28.7';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
