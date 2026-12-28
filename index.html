@@ -1123,6 +1123,117 @@
     .dock-acts button.main { background: var(--accent); color: var(--on-accent); } .dock-acts button.main svg.i { color: inherit; }
   }
 
+  /* ---------- Puzzles ---------- */
+  .pz-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr); gap: 20px; }
+  .pz-hero.coach-scene { height: auto; min-height: 400px; border-radius: 12px; }
+  .pz-hero .vs { right: auto; top: 50%; transform: translateY(-50%); max-width: 52%; }
+  .pz-hero .vs h2 { font-size: 54px; line-height: 1.05; }
+  .pz-hero .vs h2.ask { font-size: 36px; } #pzStats .form-nums b { color: var(--text); }
+  .pz-hero .hero { left: auto; right: -2%; height: 78%; }
+  .pz-hero .hero.coach-pic { right: 40px; left: auto; bottom: 60px; height: 170px; }
+  .pz-hero .talk { left: auto; right: 24px; top: 22px; translate: none; width: auto; max-width: 270px; font-size: 15.5px; font-weight: 600; }
+  .pz-hero .talk::before { left: auto; right: 64px; top: auto; bottom: -7px; border-radius: 0 0 3px 0; }
+  .pz-hero .mini-seg { background: rgba(24,28,27,.82); margin-top: 16px; width: max-content; }
+  .pz-hero .mini-seg button { color: #d5dbd8; padding: 8px 12px; font-size: 13.5px; }
+  .pz-lv { display: grid; gap: 8px; margin-top: 18px; width: 250px; }
+  .pz-lv .secondary { background: rgba(24,28,27,.86); } .pz-lv .secondary:hover { background: #181c1b; }
+  .pz-cards { display: flex; flex-direction: column; gap: 12px; }
+  .pz-cards .act { flex: 1; } .pz-cards .act > svg.i.art { width: 44px; height: 44px; }
+  .pz-cards .act:disabled { cursor: default; background: var(--card); } .pz-cards .act:disabled > * { opacity: .62; }
+  .pz-cards .act > .th-art { width: 48px; }
+  .rush-card { flex-wrap: wrap; cursor: default; row-gap: 12px; } .rush-card:hover { background: var(--card); }
+  .rush-go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+  .rush-go .secondary { flex-direction: column; gap: 2px; padding: 9px 4px 12px; font-size: 14px; } .rush-go small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .th-art { display: grid; grid-template-columns: repeat(3, 1fr); width: 54px; aspect-ratio: 1; flex: none; border-radius: 6px; overflow: hidden; pointer-events: none; }
+  .th-art i { position: relative; } .th-art .light { background: var(--light); } .th-art .dark { background: var(--dark); }
+  .th-art b { position: absolute; inset: 0; background-size: 100%; background-repeat: no-repeat; }
+  .th-card { padding-bottom: 20px; } .th-card .aw-sub { padding: 18px 20px 8px; } .th-card .aw-sub:first-child { padding-top: 0; }
+  .th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; padding: 0 20px; }
+  .th { display: flex; align-items: center; gap: 13px; padding: 10px; border: none; border-radius: 10px; background: var(--card-2); cursor: pointer; text-align: left; transition: background .12s; }
+  .th:hover { background: var(--hover); } .th > * { pointer-events: none; }
+  .th .tx b { font-size: 15.5px; line-height: 1.2; } .th .tx span { font-size: 13px; }
+  #pzStats { padding: 4px 20px 20px; }
+  .pz-charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; } .pz-charts small { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .pz-charts svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .pz-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 126px; text-align: center; font-size: 12px; color: var(--muted); }
+  .pz-days span { display: block; font-weight: 700; color: var(--text); height: 18px; } .pz-days i { display: block; border-radius: 5px; background: var(--card-2); } .pz-days i.on { background: #4fae7b; } .pz-days em { font-style: normal; display: block; margin-top: 5px; white-space: nowrap; font-size: 11.5px; }
+  .pz-credit { color: var(--faint); font-size: 12.5px; margin: 0; text-align: center; }
+
+  /* solving: the board on the left, the coach and the buttons on the right */
+  .solve { --bs: min(1000px, calc(100vh - 40px), calc(100vw - var(--side-w) - var(--panel-w) - 62px));
+    display: grid; justify-content: center; grid-template: "b h" auto "b c" auto "b i" 1fr "b a" auto / var(--bs) var(--panel-w); column-gap: 20px; }
+  .sv-board { grid-area: b; position: relative; width: var(--bs); height: var(--bs); }
+  #svBoard { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: 5px; overflow: hidden; isolation: isolate; touch-action: none; }
+  #svBoard.locked .piece { cursor: default; }
+  #svBoard .sq.tip { box-shadow: inset 0 0 0 calc(var(--bs) / 8 * .08) var(--accent); }
+  .sv-head { grid-area: h; display: flex; align-items: center; gap: 6px; padding: 12px 16px 12px 10px; background: var(--card); border-radius: 12px 12px 0 0; }
+  .sv-head b { flex: 1; min-width: 0; font: 700 18px/1.3 var(--display); }
+  .sv-head .mt-back { display: flex; margin: 0; }
+  .pz-pill { display: inline-flex; align-items: center; gap: 7px; font: 700 20px/1 var(--display); } .pz-pill svg.i { width: 22px; height: 22px; }
+  .sv-coach, .sv-rush { grid-area: c; } .sv-coach.coach-scene { height: 190px; }
+  .ctop .dl { margin-left: auto; padding: 1px 8px; border-radius: 7px; background: #dfe5e2; font: 700 15px/1.5 var(--display); animation: badgeIn .3s cubic-bezier(.2,.9,.3,1.4); } .ctop .dl.up { background: #cdeed3; color: #1d6b32; } .ctop .dl.down { background: #ffd9d1; color: #a5301c; }
+  .sv-coach .ctop { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; } .sv-coach .ctxt { margin-top: 3px; color: #3d4744; }
+  .sv-info { grid-area: i; background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+  .sv-line { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sv-line .ms { border: none; background: var(--card-2); color: var(--text); font-weight: 750; font-size: 15px; padding: 6px 10px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .sv-line .ms.cur { background: var(--hover); box-shadow: inset 0 0 0 2px var(--sel); }
+  .sv-facts { display: flex; flex-wrap: wrap; gap: 8px; } .sv-facts .chip { border: none; } button.chip { cursor: pointer; } button.chip:hover { background: var(--hover); } button.chip svg.i { width: 14px; height: 14px; color: var(--muted); }
+  .sv-log { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sv-log button { min-width: 30px; height: 28px; padding: 0 6px; border: none; border-radius: 7px; font: 700 13px/1 var(--display); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .sv-log button:disabled { cursor: default; } .sv-log .ok { background: #35694a; color: #c9f5d5; } .sv-log .no { background: #713c32; color: #ffd3c9; } .sv-log svg.i { width: 14px; height: 14px; stroke-width: 3; }
+  .sv-auto { display: flex; align-items: center; gap: 12px; margin-top: auto; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; } .sv-auto > span:first-child { flex: 1; }
+  .sv-acts { grid-area: a; background: var(--card); border-radius: 0 0 12px 12px; border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sv-acts .secondary:disabled { opacity: .45; cursor: default; } .sv-acts .acts-row .ico { flex: 0 0 56px; }
+  .sv-rush { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--under); flex-wrap: wrap; }
+  .rb b { font: 800 46px/1 var(--display); } .rb small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .rb-time { font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; margin-left: auto; } .rb-time.low { color: var(--loss); }
+  .rb-turn { order: 4; flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; } .rb-turn i { width: 30px; height: 30px; background-size: 100%; border-radius: 6px; background-color: var(--dark); }
+  .rb-lives { order: 5; display: flex; gap: 5px; } .rb-lives i { width: 28px; height: 28px; border-radius: 7px; background: var(--card-2); color: var(--faint); display: flex; align-items: center; justify-content: center; } .rb-lives i.off { background: #c8452f; color: #fff; } .rb-lives svg.i { width: 16px; height: 16px; stroke-width: 3; }
+  .rb { flex: 0 0 auto; } .sv-rush::after { content: ""; order: 3; flex-basis: 100%; }
+  .sv-end { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; background: rgba(18,22,21,.62); border-radius: 5px; padding: 16px; }
+  .end-box { background: var(--card); border-radius: 16px; padding: 22px 28px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 330px; animation: talk .3s cubic-bezier(.2,.9,.3,1.35); }
+  .end-box > svg.i { width: 60px; height: 60px; } .end-box > b { font: 800 68px/1.05 var(--display); } .end-box > span { font-weight: 700; font-size: 16px; } .end-box > small { color: var(--accent); font-size: 15px; font-weight: 700; margin-top: 8px; } .end-box p { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+  .mt-pz { display: none; }
+  @media (max-width: 1100px) {
+    .pz-top { grid-template-columns: 1fr; gap: 14px; }
+    body.solving .sidebar, body.solving .mt-user, body.solving .mtop .logo { display: none; }
+    body.solving .mt-back { display: flex; } body.solving .mt-pz { display: inline-flex; font-size: 17px; }
+    body.solving .content { padding-bottom: 0; }
+    #screen-solve { padding: 0; }
+    /* coach, board, then everything else; the buttons are pinned below. The board takes what is left */
+    .solve { --ch: 98px; --dh: 78px; --bs: min(680px, 100vw, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 46px));
+      display: flex; flex-direction: column; align-items: center; padding-bottom: calc(var(--dh) + env(safe-area-inset-bottom, 0px)); }
+    .sv-head { display: none; }
+    .sv-coach.coach-scene, .sv-rush { order: 1; width: 100%; height: var(--ch); }
+    .sv-coach .hero { left: -14px; height: 100%; } .sv-coach .hero.coach-pic { left: 12px; bottom: 14px; height: 76px; }
+    .sv-coach .talk { right: 10px; width: calc(100% - 108px); padding: 8px 12px 9px; font-size: 13.5px; line-height: 1.32; } .sv-coach .ctop { font-size: 15.5px; } .ctop .dl { font-size: 14px; }
+    .sv-rush { flex-wrap: nowrap; padding: 0 16px; } .sv-rush::after { display: none; } .sv-rush .rb-turn { order: 0; flex: 1; font-size: 14px; } .rb-time { margin: 0; font-size: 28px; } .rb small { display: none; } .sv-rush { gap: 12px; } .rb-lives i { width: 24px; height: 24px; }
+    .sv-board { order: 2; } #svBoard, .sv-end { border-radius: 0; }
+    .sv-info { order: 3; width: 100%; max-width: 680px; background: none; padding: 9px 12px 12px; gap: 11px; overflow: visible; }
+    .sv-log { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .sv-log::-webkit-scrollbar { display: none; }
+    .sv-auto { margin-top: 2px; }
+    .sv-acts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 58; flex-direction: row; border-radius: 0; background: var(--side); padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+    .sv-acts .primary { flex: 1; min-width: 0; font-size: 16px; padding: 14px 6px 17px; white-space: nowrap; } .sv-acts .primary + .acts-row { flex: none; } .sv-acts .acts-row { flex: 1; min-width: 0; } .sv-acts .primary + .acts-row .secondary:not(.ico) { padding-inline: 12px; } .sv-acts > .secondary { flex: 1; } .sv-acts .acts-row .secondary { min-height: 54px; } .sv-acts .acts-row .ico { flex: 0 0 46px; padding: 0 0 3px; }
+  }
+  @media (max-width: 1100px) and (max-height: 640px) { /* short phones: the board keeps its size */
+    .solve { --ch: 88px; --dh: 70px; --bs: min(680px, 100vw, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 2px)); }
+    .sv-coach .talk { font-size: 12.5px; line-height: 1.25; padding: 6px 11px 7px; } .sv-coach .ctop { font-size: 15px; } .sv-coach .ctxt { margin-top: 1px; }
+    .sv-acts { padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (max-width: 1100px) and (orientation: landscape) and (max-height: 520px) {
+    .solve { --ch: 96px; --bs: calc(100svh - 60px); height: calc(100svh - 52px); display: grid; grid-template: "b c" auto "b i" 1fr "b a" auto / var(--bs) minmax(0, 1fr); align-items: stretch; padding: 4px; column-gap: 8px; }
+    .sv-acts { position: static; } .sv-info { padding-block: 6px; overflow-y: auto; }
+  }
+  @media (max-width: 640px) {
+    .pz-hero.coach-scene { min-height: 330px; }
+    .pz-hero .vs { left: 18px; right: 18px; top: 18px; bottom: 14px; transform: none; max-width: none; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; } .pz-hero .vs .go { margin-top: 18px; }
+    .pz-hero .mini-seg { margin-top: auto; width: 100%; } .pz-hero .mini-seg button { flex: 1; }
+    .pz-hero .hero { height: min(66%, 60vw); right: -4%; bottom: 0; } .pz-hero .talk { display: none; }
+    .pz-hero .hero.coach-pic { height: 110px; right: 18px; bottom: 18px; } .pz-lv { width: 215px; }
+    .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px; } .th { gap: 9px; padding: 8px; } .th-grid .th-art { width: 46px; } .th .tx b { font-size: 13.5px; } .th .tx span { font-size: 12px; }
+    .pz-charts { grid-template-columns: 1fr; gap: 18px; }
+  }
+
   /* ---------- Small-screen polish ---------- */
   @media (max-width: 640px) {
     .set-row { flex-wrap: wrap; }
@@ -1228,6 +1339,7 @@
     <div class="brand"><div class="logo"><span class="sil p-bN"></span></div>Шахматы</div>
     <button class="nav-item" data-nav="home"><i data-i="home"></i>Главная</button>
     <button class="nav-item" data-nav="game"><i data-i="pawn"></i>Играть</button>
+    <button class="nav-item" data-nav="puzzles"><i data-i="target"></i>Задачи</button>
     <button class="nav-item" data-nav="profile"><i data-i="user"></i>Профиль</button>
     <button class="nav-item" data-nav="settings"><i data-i="settings"></i>Настройки</button>
     <div class="side-sf" id="sideSf"><span class="led"></span><span id="sideSfText">Stockfish</span></div>
@@ -1241,6 +1353,7 @@
       <div class="logo"><span class="sil p-bN"></span></div>
       <div class="mt-title" id="mtTitle">Шахматы</div>
       <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
+      <span class="pz-pill mt-pz" id="mtPz"></span>
       <button class="mt-user" id="mtUser" data-nav="profile" aria-label="Профиль"></button>
     </header>
     <!-- HOME -->
@@ -1259,6 +1372,8 @@
           <div class="home-side">
             <div class="card me-card"><div class="me" id="homeMe" data-nav="profile"></div><div id="homeForm"></div></div>
             <button class="act goal" id="homeGoal" data-nav="profile"></button>
+            <button class="act" data-nav="puzzles">
+              <i data-i="target"></i><span class="tx"><b>Решать задачи</b><span>Вилки, маты, эндшпиль и спринт</span></span><i data-i="chevR"></i></button>
             <button class="act" id="homeFriend">
               <i data-i="users"></i><span class="tx"><b>Сыграть с другом</b><span>Вдвоём за одной доской</span></span><i data-i="chevR"></i></button>
             <button class="act" id="homePgn">
@@ -1372,6 +1487,41 @@
             </div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- PUZZLES -->
+    <section class="screen hidden" id="screen-puzzles">
+      <div class="page">
+        <div class="pz-top">
+          <div class="scene coach-scene pz-hero" id="pzHero"></div>
+          <div class="pz-cards" id="pzCards"></div>
+        </div>
+        <div class="card th-card">
+          <div class="card-head"><i data-i="grid"></i>Темы</div>
+          <div id="pzThemes"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><i data-i="chart"></i>Ваши успехи</div>
+          <div id="pzStats"></div>
+        </div>
+        <p class="pz-credit">Задачи из открытой базы Lichess</p>
+      </div>
+    </section>
+    <section class="screen hidden" id="screen-solve">
+      <div class="solve">
+        <div class="sv-board">
+          <div id="svBoard" role="group" aria-label="Доска с задачей"></div>
+          <svg class="arrows" id="svArrows" viewBox="0 0 800 800"></svg>
+          <div class="sqbadge" id="svMark"></div>
+          <div class="promo hidden" id="svPromo"></div>
+          <div class="sv-end hidden" id="svEnd"></div>
+        </div>
+        <div class="sv-head"><button class="mt-back" data-pz="back" aria-label="Ко всем задачам"><i data-i="chevL"></i></button><b id="svTitle"></b><span class="pz-pill" id="svPill"></span></div>
+        <div class="scene coach-scene sv-coach" id="svCoach" aria-live="polite"></div>
+        <div class="sv-rush hidden" id="svRush"></div>
+        <div class="sv-info" id="svInfo"></div>
+        <div class="sv-acts" id="svActs"></div>
       </div>
     </section>
 
@@ -2438,7 +2588,7 @@ const AVATARS = [
   { id: 'a9', p: 'B', g: 'violet' },  { id: 'a10', p: 'R', g: 'amber' }, { id: 'm', mono: true, g: 'slate' },
 ];
 const DEFAULT_PROFILE = () => ({ name: 'Игрок', avatar: 'a0', rating: 800, wins: 0, losses: 0, draws: 0, games: [], since: Date.now() });
-const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, premoves: true, talk: true, depth: 'normal', coachTone: 'uncensored', coachPhoto: false, rivalRoom: false };
+const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: true, coords: true, animate: true, highlight: true, autoQueen: false, premoves: true, talk: true, puzAuto: false, depth: 'normal', coachTone: 'uncensored', coachPhoto: false, rivalRoom: false };
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
 if (!AVATARS.some(a => a.id === profile.avatar) && !(profile.avatar === 'custom' && profile.customAvatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
@@ -3165,13 +3315,13 @@ function placement(p) {
 const isMate = s => inCheck(s) && !legalMoves(s).length;
 const puzMoves = s => legalMoves(s).filter(m => !m.promo || m.promo === 'Q');
 const matingMoves = s => puzMoves(s).filter(m => isMate(applyMove(s, m)));
-function loadPuzzle(n, daily) {
-  const [pos, best] = PUZZLES[n % PUZZLES.length].split(' ');
-  puz = { n, daily, best, day: dayNo(), s: placement(pos), step: 0, sel: null, last: null, wrong: 0, hint: 0, busy: false, done: false, mood: '',
-    text: daily && solvedToday() ? 'На сегодня решено. Хотите ещё?' : 'Белые начинают. Найдёте мат в 2 хода?' };
+function loadPuzzle() {
+  const n = dayNo(), [pos, best] = PUZZLES[n % PUZZLES.length].split(' ');
+  puz = { best, day: dayNo(), s: placement(pos), step: 0, sel: null, last: null, wrong: 0, hint: 0, busy: false, done: false, mood: '',
+    text: solvedToday() ? 'На сегодня решено. Хотите ещё?' : 'Белые начинают. Найдёте мат в 2 хода?' };
 }
 function renderPuzzle() {
-  if (!puz || (puz.daily && puz.day !== dayNo() && !puz.step)) loadPuzzle(dayNo(), true);
+  if (!puz || (puz.day !== dayNo() && !puz.step)) loadPuzzle();
   const { s, sel, last, hint, done, step, best } = puz, el = $('puzBoard');
   const to = sel == null ? [] : puzMoves(s).filter(m => m.from === sel).map(m => m.to);
   const tip = !hint || done ? [] : step ? matingMoves(s).slice(0, 1).flatMap(m => (hint > 1 ? [m.from, m.to] : [m.from])) : [sqIndex(best.slice(0, 2)), ...(hint > 1 ? [sqIndex(best.slice(2, 4))] : [])];
@@ -3184,17 +3334,15 @@ function renderPuzzle() {
   }
   el.innerHTML = html;
   el.classList.toggle('locked', done || puz.busy);
-  $('puzTitle').textContent = puz.daily ? 'Задача дня' : 'Ещё задача';
   const n = puzzleStreak();
   $('puzStreak').innerHTML = n > 1 ? `${icon('zap')}<span><b>${n}</b> ${plural(n, 'день', 'дня', 'дней')} подряд</span>` : '';
-  const more = done || (puz.daily && solvedToday() && !step);
+  const more = done || (solvedToday() && !step);
   $('puzFoot').innerHTML = `<div class="ava coach-art live ${puz.mood}">${coachArt(puz.mood)}</div><div class="talk">${puz.text}</div>` +
-    `<button class="secondary" id="puzBtn">${more ? 'Ещё задача' : hint > 1 ? 'Сначала' : 'Подсказка'}</button>`;
+    `<button class="secondary" id="puzBtn">${more ? 'Ещё задачи' : hint > 1 ? 'Сначала' : 'Подсказка'}</button>`;
   $('puzBtn').onclick = () => {
     if (puz.busy) return;
-    // half the list away, so that extra puzzles do not give away tomorrow's
-    if (more) loadPuzzle(puz.n + 64, false);
-    else if (hint > 1) loadPuzzle(puz.n, puz.daily);
+    if (more) { showScreen('puzzles'); return; }
+    if (hint > 1) loadPuzzle();
     else { puz.hint++; puz.sel = null; puz.text = puz.hint > 1 ? 'Вот этот ход. Посмотрите, что останется у чёрных.' : 'Ходите этой фигурой.'; }
     renderPuzzle();
   };
@@ -3229,14 +3377,8 @@ async function puzTry(m, dragged) {
   p.mood = 'happy';
   if (p.step) {
     p.done = true; p.busy = false;
-    let medals = [];
-    if (p.daily && !solvedToday()) {
-      const streak = puzzleStreak() + 1;
-      profile.puzzle = { last: p.day, streak, total: ((profile.puzzle || {}).total || 0) + 1 };
-      medals = grant(['puz1', streak >= 7 && 'puz7'].filter(Boolean));
-      saveProfile();
-      p.text = streak > 1 ? 'Мат! Серия продолжается.' : 'Мат! Завтра будет новая задача.';
-    } else p.text = 'Мат! Отлично решено.';
+    const fresh = !solvedToday(), medals = creditDaily();
+    p.text = !fresh ? 'Мат! Отлично решено.' : puzzleStreak() > 1 ? 'Мат! Серия продолжается.' : 'Мат! Завтра будет новая задача.';
     renderPuzzle(); puzSlide(m, dragged);
     sound('win', .5);
     toastAwards(medals);
@@ -3302,6 +3444,544 @@ async function puzTry(m, dragged) {
   el.addEventListener('pointercancel', drop);
   el.addEventListener('click', e => { if (touch && free()) tap(at(e)); });
 })();
+// ---------- Puzzles section: 5800 Lichess puzzles in puzzles.js ----------
+// name, explanation, little picture (3 × 3 squares)
+const THEME = {
+  a: ['Вилка', 'Одна фигура нападает сразу на две.', 'bK . bR|. . .|. wN .'],
+  b: ['Связка', 'Фигура не может уйти: за ней стоит более ценная.', '. . bK|. bN .|wB . .'],
+  c: ['Сквозной удар', 'Ценная фигура уходит из-под боя и открывает ту, что за ней.', 'wR bK bQ|. . .|. . .'],
+  d: ['Вскрытое нападение', 'Фигура отходит и открывает удар другой.', '. wN .|. . .|wR . bQ'],
+  e: ['Отвлечение', 'Защитника заставляют бросить свой пост.', 'wR . bR|. . bK|. wQ .'],
+  f: ['Завлечение', 'Фигуру заманивают на плохое поле.', '. bK wR|. . .|. wN .'],
+  g: ['Жертва', 'Отдать материал, чтобы получить больше.', '. bK .|bP wB bP|. . .'],
+  j: ['Устранение защитника', 'Сначала берут того, кто защищает.', 'bQ . .|. bN .|. . wB'],
+  h: ['Фигура без защиты', 'Соперник оставил фигуру под боем.', '. . .|wR . bB|. . .'],
+  i: ['Ловля фигуры', 'Фигуре некуда уйти.', '. wP .|wP bB wP|. wP .'],
+  k: ['Промежуточный ход', 'Вместо ожидаемого ответа сначала более сильная угроза.', 'bK . bR|. . .|wQ . wR'],
+  l: ['Тихий ход', 'Без шаха и взятия, но угроза неотразима.', 'bK . .|. . wK|. wQ .'],
+  m: ['Защита', 'Единственный ход, который всё держит.', 'bQ . .|. wN .|. . wK'],
+  n: ['Мат в 1 ход', 'Король под шахом, и уйти ему некуда.', '. bK .|. wQ .|. wK .'],
+  o: ['Мат в 2 хода', 'Первый ход отрезает королю пути, второй ставит мат.', '. bK .|wR . .|. wR .'],
+  p: ['Мат в 3 хода', 'Цепочка ходов, после которой король не уходит.', '. bK .|bP . bP|wQ . wN'],
+  q: ['Мат по последней линии', 'Короля заперли его же пешки.', 'wR . bK|. bP bP|. . .'],
+  r: ['Спёртый мат', 'Короля окружили свои фигуры, а конь ставит мат.', '. bR bK|wN bP bP|. . .'],
+  s: ['Пешечный эндшпиль', 'Короли и пешки: решает каждый темп.', '. bK .|. wP .|. wK .'],
+  t: ['Ладейный эндшпиль', 'Самое частое окончание в партиях.', '. bK .|wR . .|bR . wK'],
+  u: ['Слон и конь', 'Окончания с лёгкими фигурами.', 'wB . .|. bP .|. . bN'],
+  v: ['Ферзевый эндшпиль', 'Много шахов, и нужен точный расчёт.', 'wQ . .|. . bK|. bQ .'],
+  y: ['Проходная пешка', 'Пешка близко к превращению и связывает соперника.', '. . .|. wP .|. . .'],
+  w: ['Превращение', 'Пешка доходит до конца и становится фигурой.', '. wQ .|. wP .|. . .'],
+  x: ['Цугцванг', 'Любой ход соперника портит его позицию.', '. bK .|. wP .|wK . .'],
+};
+const THEME_GROUPS = [['Приёмы', 'abcdefgjhiklm'], ['Маты', 'nopqr'], ['Эндшпиль', 'stuvywx']];
+const THEME_ORDER = 'rqkjixcbaefdlmhwygpons tuv'.replace(' ', ''); // the most telling theme first
+const mainTheme = t => [...THEME_ORDER].find(k => t.includes(k));
+const themeArt = k => `<span class="th-art" aria-hidden="true">${THEME[k][2].split(/[ |]/).map((p, i) => `<i class="${i & 1 ? 'dark' : 'light'}">${p === '.' ? '' : `<b class="p-${p}"></b>`}</i>`).join('')}</span>`;
+
+const PZ = { state: 'idle', list: [], by: new Map(), job: null };
+function loadPZ() { // a script tag also works when the page is opened as a file
+  if (PZ.job) return PZ.job;
+  PZ.state = 'loading';
+  return (PZ.job = new Promise(done => {
+    const el = document.createElement('script');
+    const end = ok => { PZ.state = ok ? 'ready' : 'failed'; if (!ok) { PZ.job = null; el.remove(); } done(ok); if (screen === 'puzzles') renderPuzzles(); };
+    el.src = 'puzzles.js?v=1';
+    el.onerror = () => end(false);
+    el.onload = () => {
+      PZ.list = (window.PUZZLE_DB || '').split('\n').map(l => l.split('|')).filter(a => a.length === 5)
+        .map(([id, fen, mv, r, t]) => ({ id, fen, mv: mv.split(' '), r: +r, t, lead: true }));
+      window.PUZZLE_DB = null;
+      PZ.by = new Map(PZ.list.map(p => [p.id, p]));
+      end(PZ.list.length > 0);
+    };
+    document.head.appendChild(el);
+  }));
+}
+function fromFEN(fen) {
+  const [pos, turn, c, ep] = fen.split(' ');
+  return { ...placement(pos), turn, castle: { wK: c.includes('K'), wQ: c.includes('Q'), bK: c.includes('k'), bQ: c.includes('q') },
+    ep: ep === '-' ? -1 : (8 - ep[1]) * 8 + ep.charCodeAt(0) - 97 };
+}
+
+// ----- what is remembered about the player -----
+// r rating (null until a level is chosen), rn rated tries, hist ratings, ok / all, th { theme: [ok, all] },
+// wrong { id: [stage, day it comes back] }, rush best results, days { day: solved }, cur unfinished rated puzzle, lvl difficulty
+let pzReady = null; // the same object every time: callers keep it while they work
+const pzP = () => (pzReady && pzReady === profile.pz ? pzReady
+  : (pzReady = profile.pz = Object.assign({ r: null, rn: 0, best: 0, hist: [], ok: 0, all: 0, seen: [], th: {}, wrong: {}, fixed: 0, rush: {}, days: {}, cur: null, lvl: 0 }, profile.pz)));
+const pzRating = () => pzP().r ?? 1000;
+const pzDue = () => Object.entries(pzP().wrong).filter(([id, w]) => w[1] <= dayNo() && (PZ.state !== 'ready' || PZ.by.has(id))).map(x => x[0]);
+const RUSH = { 3: ['3 минуты', 180], 5: ['5 минут', 300], 0: ['Без часов', 0] };
+const PZ_LEVELS = [[600, 'Только учусь'], [1000, 'Знаю простые приёмы'], [1400, 'Играю уверенно'], [1800, 'Сильный игрок']];
+
+function pzPick(target, theme, avoid = new Set()) {
+  const seen = new Set(pzP().seen), fit = PZ.list.filter(p => (!theme || p.t.includes(theme)) && !avoid.has(p.id));
+  let pool = fit.filter(p => !seen.has(p.id));
+  if (pool.length < 5) pool = fit; // everything here is solved: a second round
+  return pool.map(p => [Math.abs(p.r - target), p]).sort((a, b) => a[0] - b[0]).slice(0, 14).map(x => x[1])[Math.floor(Math.random() * Math.min(14, pool.length))];
+}
+function dailyPuzzle() {
+  const [pos, best] = PUZZLES[dayNo() % PUZZLES.length].split(' '), s0 = placement(pos);
+  const a = applyMove(s0, puzMoves(s0).find(m => uci(m).slice(0, 4) === best.slice(0, 4)));
+  const reply = legalMoves(a).map(x => [x, matingMoves(applyMove(a, x))]).sort((x, y) => x[1].length - y[1].length)[0];
+  return { id: 'day', s: s0, mv: [uci(puzMoves(s0).find(m => uci(m).slice(0, 4) === best.slice(0, 4))), uci(reply[0]), uci(reply[1][0])], r: null, t: 'o', lead: false };
+}
+function creditDaily() { // the same streak for the home page and for the section
+  if (solvedToday()) return [];
+  const streak = puzzleStreak() + 1;
+  profile.puzzle = { last: dayNo(), streak, total: ((profile.puzzle || {}).total || 0) + 1 };
+  const medals = grant(['puz1', streak >= 7 && 'puz7'].filter(Boolean));
+  saveProfile();
+  return medals;
+}
+
+// ----- the section page -----
+const nWord = (n, a, b, c) => `${n} ${plural(n, a, b, c)}`;
+function pzAdvice() { // the weakest theme, or something new to try
+  const th = pzP().th, weak = Object.keys(th).filter(k => THEME[k] && th[k][1] >= 5).sort((a, b) => th[a][0] / th[a][1] - th[b][0] / th[b][1])[0];
+  if (weak && th[weak][0] / th[weak][1] < .7) return [weak, `Даётся труднее всего: решено ${th[weak][0]} из ${th[weak][1]}`];
+  const fresh = [...'abqcdoehgsftwjr'].find(k => !th[k]);
+  return fresh ? [fresh, THEME[fresh][1]] : null;
+}
+function renderPuzzles() {
+  const P = pzP(), due = pzDue().length, waiting = Object.values(P.wrong), first = P.r == null;
+  const lines = first ? 'Подберу задачи под вас. С чего начнём?' : due > 4 ? `Накопилось ${nWord(due, 'ошибка', 'ошибки', 'ошибок')}. Давайте разберём.` : P.all ? 'Десять задач в день, и тактику начинаешь видеть сразу.' : 'Не спешите: сначала найдите, что под ударом.';
+  $('pzHero').innerHTML = `${PLACE('coach')}<div class="hero ${prefs.coachPhoto ? 'coach-pic' : 'live'}">${prefs.coachPhoto ? '' : coachArt(first ? '' : 'happy')}</div>
+    <div class="vs"><small>${first ? 'Тренировка тактики' : 'Рейтинг в задачах'}</small><h2 class="${first ? 'ask' : ''}">${first ? 'Ваш уровень?' : P.r}</h2>
+    ${first ? `<div class="pz-lv">${PZ_LEVELS.map(([r, t]) => `<button class="secondary" data-pz="start" data-r="${r}">${t}</button>`).join('')}</div>`
+      : `<div class="go"><button class="primary big" data-pz="level">${icon('play')}Решать</button></div>
+    <div class="mini-seg pz-seg" role="group" aria-label="Сложность">${[[-250, 'Легче'], [0, 'По уровню'], [250, 'Сложнее']].map(([v, t]) => `<button data-pz="lvl" data-v="${v}" class="${P.lvl === v ? 'on' : ''}" aria-pressed="${P.lvl === v}">${t}</button>`).join('')}</div>`}</div>
+    <div class="talk">${lines}</div>`;
+  const n = puzzleStreak(), tip = pzAdvice(), soon = waiting.length ? Math.max(1, Math.min(...waiting.map(w => w[1])) - dayNo()) : 0;
+  $('pzCards').innerHTML = (PZ.state === 'failed' ? `<button class="act" data-pz="retry">${icon('alert')}<span class="tx"><b>Задачи не загрузились</b><span>Проверьте интернет и нажмите, чтобы повторить</span></span>${icon('refresh')}</button>` : '') +
+    `<button class="act" data-pz="daily">${icon('calendar')}<span class="tx"><b>Задача дня</b><span>${solvedToday() ? `Решена${n > 1 ? `, ${nWord(n, 'день', 'дня', 'дней')} подряд` : ''}` : n ? `${nWord(n, 'день', 'дня', 'дней')} подряд, не прерывайте` : 'Мат в 2 хода, каждый день новая'}</span></span>${icon(solvedToday() ? 'check' : 'chevR')}</button>
+    <button class="act" data-pz="fix" ${due ? '' : 'disabled'}>${icon('history')}<span class="tx"><b>Мои ошибки</b><span>${due ? `${nWord(due, 'задача ждёт', 'задачи ждут', 'задач ждут')} повтора` : waiting.length ? `Следующие вернутся через ${nWord(soon, 'день', 'дня', 'дней')}` : 'Сюда попадут задачи, где вы ошиблись'}</span></span>${due ? icon('chevR') : ''}</button>
+    <div class="act rush-card">${icon('zap')}<span class="tx"><b>Спринт</b><span>Задачи всё труднее, до трёх ошибок</span></span>
+      <div class="rush-go">${[3, 5, 0].map(k => `<button class="secondary" data-pz="rush" data-k="${k}">${RUSH[k][0]}<small>${P.rush[k] ? 'рекорд ' + P.rush[k] : 'рекорда нет'}</small></button>`).join('')}</div></div>
+    ${tip ? `<button class="act" data-pz="theme" data-t="${tip[0]}">${themeArt(tip[0])}<span class="tx"><small>Совет тренера</small><b>${THEME[tip[0]][0]}</b><span>${tip[1]}</span></span>${icon('chevR')}</button>` : ''}`;
+  $('pzThemes').innerHTML = THEME_GROUPS.map(([name, ks]) => `<div class="aw-sub">${name}</div><div class="th-grid">${[...ks].map(k => {
+    const h = P.th[k];
+    return `<button class="th" data-pz="theme" data-t="${k}">${themeArt(k)}<span class="tx"><b>${THEME[k][0]}</b><span>${h ? `${h[0]} из ${h[1]}` : 'Новая тема'}</span></span></button>`;
+  }).join('')}</div>`).join('');
+  const today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
+  $('pzStats').innerHTML = `<div class="form-nums"><div><b>${P.ok}</b>Решено</div><div><b>${P.all ? Math.round(P.ok / P.all * 100) + '%' : '—'}</b>С первой попытки</div><div><b>${P.best || '—'}</b>Лучший рейтинг</div></div>
+    <div class="pz-charts"><div><small>Рейтинг</small>${P.hist.length > 1 ? sparkline(P.hist, 460, 110) : '<p class="form-empty">Решите пару задач по уровню, и здесь появится график.</p>'}</div>
+    <div><small>Решено за неделю</small><div class="pz-days">${days.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.max(4, v / top * 78)}px" class="${v ? 'on' : ''}"></i><em>${i === 6 ? 'сегодня' : new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ru-RU', { weekday: 'short' })}</em></div>`).join('')}</div></div></div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pz]');
+  if (!b || b.disabled) return;
+  const go = b.dataset.pz, P = pzP();
+  if (go === 'lvl') { P.lvl = +b.dataset.v; P.cur = null; saveProfile(); renderPuzzles(); }
+  else if (go === 'retry') { loadPZ(); renderPuzzles(); }
+  else if (go === 'start') { P.r = P.best = +b.dataset.r; P.hist = [P.r]; saveProfile(); pzOpen('level'); }
+  else if (go === 'rush') pzOpen('rush', { k: b.dataset.k });
+  else if (go === 'theme') pzOpen('theme', { theme: b.dataset.t });
+  else if (go === 'home') showScreen('puzzles');
+  else if (go === 'level' || go === 'daily' || go === 'fix') pzOpen(go);
+  else if (screen === 'solve') pzAct(go, b);
+});
+
+// ----- solving -----
+const PZ_SAY = {
+  polite: { right: ['Верно, продолжайте.', 'Точно! Что дальше?'], wrong: ['Не то. Посмотрите ещё раз.', 'Есть ход сильнее.', 'Соперник отобьётся. Поищите другое.'], done: ['Верно!', 'Отлично!', 'Решено!'] },
+  rude: { right: ['Неужели. Дальше давай.', 'Ладно, верно. Что потом?'], wrong: ['Мимо. Глаза разуй.', 'Нет. Думай, а не тыкай.', 'И кого ты этим напугал?'], done: ['Ну надо же, решил!', 'Верно. Повезло?', 'Можешь ведь!'] },
+  uncensored: { right: ['Во, ёпта! Дальше давай.', 'Точно, блин. И что потом?'], wrong: ['Мимо, ёпта. Смотри лучше.', 'Нихрена. Думай ещё.', 'Да куда ж ты, блин! Другой ход.'], done: ['Красавчик, ёпта!', 'Вот это по-нашему!', 'Охренеть, решил!'] },
+};
+const pzSay = kind => { const a = PZ_SAY[coachTone()][kind]; return a[Math.floor(Math.random() * a.length)]; };
+let pzRun = null; // the session: { mode, theme, log: [{ p, ok, delta }], rush: { k, score, lives, end, over } }
+let pz = null;    // the puzzle on the board: { p, st: positions, mv: moves, at: next move of the line, ... }
+const pzFree = () => screen === 'solve' && pz && !pz.busy && !pz.done && !(pzRun.rush && pzRun.rush.over && !pz.practice);
+const pzTitle = () => (!pzRun ? 'Задачи' : pzRun.mode === 'theme' ? THEME[pzRun.theme][0] : { level: 'По уровню', daily: 'Задача дня', fix: 'Мои ошибки', rush: 'Спринт' }[pzRun.mode]);
+
+async function pzOpen(mode, opt = {}) {
+  if (mode !== 'daily' && PZ.state !== 'ready' && !(await loadPZ())) { note('Задачи не загрузились. Проверьте интернет'); return; }
+  if (mode === 'fix' && !pzDue().length) { showScreen('puzzles'); return; }
+  pzRun = { mode, theme: opt.theme, log: [], tried: new Set(), held: null };
+  if (mode === 'rush') pzRun.rush = { k: +opt.k, score: 0, lives: 3, end: 0, left: RUSH[opt.k][1] * 1000, over: false, best: pzP().rush[opt.k] || 0 };
+  pzNext(true);
+  showScreen('solve');
+}
+function pzNext(quiet) {
+  const P = pzP(), R = pzRun;
+  let p;
+  if (R.mode === 'daily') p = dailyPuzzle();
+  else if (R.mode === 'rush') p = pzPick(480 + Math.min(R.rush.score, 25) * 45 + Math.max(0, R.rush.score - 25) * 30, null, R.tried);
+  else if (R.mode === 'fix') {
+    p = PZ.by.get(pzDue().filter(id => !R.tried.has(id))[0]);
+    if (!p) { note(pzDue().length ? 'Остальные вернутся в следующий раз' : 'Все ошибки разобраны'); showScreen('puzzles'); return; }
+  } else {
+    p = R.mode === 'level' && PZ.by.get(P.cur); // a puzzle left halfway waits for the player
+    if (!p || R.tried.has(p.id)) p = pzPick(pzRating() + P.lvl, R.theme, R.tried);
+    if (R.mode === 'level') { P.cur = p.id; saveProfile(); }
+  }
+  R.tried.add(p.id);
+  pzLoad(p, quiet, R.mode === 'daily' && solvedToday());
+}
+function pzLoad(p, quiet, practice) {
+  const s = p.s || fromFEN(p.fen), side = p.lead ? opp(s.turn) : s.turn;
+  hidePzPromo();
+  pz = { p, st: [s], mv: [], at: 0, side, flip: side === 'b', sel: null, view: null, busy: true, done: false, failed: false, settled: !!practice, practice: !!practice, hint: 0, hinted: false, tmp: null, mark: null, t0: 0, sec: 0, delta: null, say: '', mood: '', cls: '' };
+  if (!quiet) pzRender();
+  pzLead(pz);
+}
+async function pzLead(q) {
+  if (q.p.lead) {
+    await sleep(pzRun.rush ? 320 : 620);
+    if (pz !== q || q.look) return;
+    pzPlay(q.p.mv[0]);
+  }
+  q.busy = false; q.t0 = performance.now();
+  const r = pzRun.rush;
+  if (r && !r.end && !r.over) { r.end = r.k ? performance.now() + r.left : Infinity; pzTick(); }
+  if (screen === 'solve') pzRender();
+}
+// the next move of the line, whoever makes it
+function pzPlay(u, m) {
+  const q = pz, s = q.st[q.st.length - 1], L = legalMoves(s);
+  m = m || L.find(x => uci(x) === u);
+  const san = toSAN(s, m, L);
+  q.st.push(applyMove(s, m)); q.mv.push({ move: m, san }); q.at++;
+  q.sel = null; q.hint = 0; q.mark = null;
+  if (screen === 'solve') { moveSound({ move: m, san }); pzRender(m); }
+}
+async function pzTry(m, dragged) {
+  const q = pz, s = q.st[q.st.length - 1], after = applyMove(s, m), want = q.p.mv[q.at];
+  const good = uci(m) === want || isMate(after); // any mate will do
+  q.busy = true;
+  if (!good) {
+    q.failed = true;
+    q.tmp = { s: after, m }; q.sel = null; q.hint = 0; q.mark = [m.to, false];
+    moveSound({ move: m, san: toSAN(s, m, legalMoves(s)) });
+    if (pzRun.rush && !q.practice) { pzRushMiss(q, m, dragged); return; }
+    pzSettle(false);
+    q.say = pzSay('wrong'); q.mood = 'sad'; q.cls = 'mistake';
+    pzRender(dragged ? null : m);
+    await sleep(800);
+    if (pz !== q) return;
+    q.tmp = null; q.mark = null; q.busy = false;
+    pzRender({ from: m.to, to: m.from });
+    return;
+  }
+  pzPlay(null, m);
+  q.mark = [m.to, true];
+  if (isMate(after) || q.at >= q.p.mv.length) { pzFinish(dragged ? null : m); return; }
+  q.say = pzSay('right'); q.mood = 'happy'; q.cls = 'good';
+  pzRender(dragged ? null : m);
+  await sleep(pzRun.rush ? 260 : 480);
+  if (pz !== q) return;
+  pzPlay(q.p.mv[q.at]);
+  q.busy = false;
+  pzRender(q.mv[q.mv.length - 1].move);
+}
+function pzFinish(slide) {
+  const q = pz;
+  q.done = true; q.busy = false; q.sec = Math.round((performance.now() - q.t0) / 1000);
+  let medals = [];
+  if (pzRun.rush && !q.practice) {
+    pzRun.rush.score++; pzSettle(true); pzRender(slide);
+    setTimeout(() => { if (pz === q && !pzRun.rush.over) pzNext(); }, 260);
+    return;
+  }
+  const clean = !q.failed;
+  pzSettle(clean);
+  q.cls = clean ? 'best' : 'good'; q.mood = clean ? 'happy' : '';
+  q.say = clean && !q.hinted ? pzSay('done') : q.failed ? 'Теперь верно' : 'Верно, с подсказкой';
+  if (pzRun.mode === 'daily') medals = creditDaily();
+  sound(clean ? 'win' : 'check', .35);
+  pzRender(slide);
+  medals.push(...grant([pzP().ok >= 50 && 'solve50', pzP().ok >= 500 && 'solve500', pzP().fixed >= 10 && 'fix10'].filter(Boolean)));
+  if (medals.length) { saveProfile(); toastAwards(medals); }
+  if (prefs.puzAuto && !q.failed && !q.practice && pzRun.mode !== 'daily') setTimeout(() => { if (pz === q && screen === 'solve' && q.view == null) pzNext(); }, 1500);
+}
+// the first mistake, the answer shown or a clean solution decides the result, and only once
+function pzSettle(ok) {
+  const q = pz, P = pzP(), R = pzRun, id = q.p.id;
+  if (q.settled) return;
+  q.settled = true;
+  const entry = { p: q.p, ok, delta: null }, clean = ok && !q.hinted;
+  R.log.push(entry);
+  P.all++;
+  if (ok) { P.ok++; P.days[dayNo()] = (P.days[dayNo()] || 0) + 1; for (const d in P.days) if (d < dayNo() - 13) delete P.days[d]; }
+  if (id !== 'day') {
+    if (R.mode !== 'rush') for (const k of q.p.t) { const h = P.th[k] || (P.th[k] = [0, 0]); h[1]++; if (clean) h[0]++; }
+    if (R.mode !== 'fix' && !P.seen.includes(id)) P.seen.push(id);
+    const w = P.wrong[id];
+    if (!clean) P.wrong[id] = [0, dayNo()];
+    else if (w && w[0]) { delete P.wrong[id]; P.fixed++; } // solved twice in a row, days apart: learnt
+    else if (w) P.wrong[id] = [1, dayNo() + 3];
+    const ids = Object.keys(P.wrong);
+    if (ids.length > 200) delete P.wrong[ids[0]];
+  }
+  if (R.mode === 'level') {
+    P.cur = null;
+    if (P.r == null) { P.r = P.best = 1000; P.hist = [1000]; }
+    if (!ok || clean) {
+      const k = P.rn < 8 ? 64 : P.rn < 20 ? 40 : P.rn < 60 ? 24 : 16, expect = 1 / (1 + Math.pow(10, (q.p.r - P.r) / 400));
+      const d = Math.round(k * ((ok ? 1 : 0) - expect)) || (ok ? 1 : -1), was = P.r;
+      P.r = Math.max(400, Math.min(2900, P.r + d)); P.rn++;
+      q.delta = entry.delta = P.r - was;
+      P.best = Math.max(P.best, P.r); P.hist = [...P.hist, P.r].slice(-60);
+    } else q.delta = entry.delta = 0;
+  }
+  saveProfile();
+}
+async function pzReveal() {
+  const q = pz;
+  q.failed = true; q.busy = true; q.sel = null; q.hint = 0;
+  pzSettle(false);
+  q.shown = true; q.say = 'Вот решение'; q.mood = ''; q.cls = '';
+  pzRender();
+  while (q.at < q.p.mv.length) {
+    pzPlay(q.p.mv[q.at]);
+    await sleep(850);
+    if (pz !== q) return;
+  }
+  q.done = true; q.busy = false;
+  q.sec = Math.round((performance.now() - q.t0) / 1000);
+  pzRender();
+}
+function pzHint() {
+  const q = pz, k = mainTheme(q.p.t);
+  q.hint = Math.min(2, q.hint + 1); q.sel = null;
+  q.say = q.hint > 1 ? 'Вот этот ход' : k && pzRun.mode !== 'theme' && pzRun.mode !== 'daily' ? `Подсказка: ${THEME[k][0].toLowerCase()}` : 'Подсказка';
+  q.text = q.hint > 1 ? 'Сделайте его и посмотрите, что получится.' : `Ходите этой фигурой.${pzRun.mode === 'level' && !q.hinted && !q.settled ? ' Рейтинг за эту задачу уже не вырастет.' : ''}`;
+  q.mood = ''; q.cls = ''; q.hinted = true;
+  pzRender();
+}
+function pzLook(entry) { // a finished puzzle from the session, move by move
+  if (!pz.done && !pz.practice && !pzRun.held && !(pzRun.rush && pzRun.rush.over)) pzRun.held = pz;
+  if (pzRun.rush) pzRun.rush.seen = true;
+  pzLoad(entry.p, true, true);
+  const q = pz;
+  while (q.at < q.p.mv.length) { // no sounds and no pauses here
+    const s = q.st[q.st.length - 1], L = legalMoves(s), m = L.find(x => uci(x) === q.p.mv[q.at]);
+    q.mv.push({ move: m, san: toSAN(s, m, L) }); q.st.push(applyMove(s, m)); q.at++;
+  }
+  Object.assign(q, { done: true, busy: false, look: true, view: q.p.lead ? 1 : 0, say: entry.ok ? 'Эту вы решили' : 'Здесь была ошибка', mood: entry.ok ? 'happy' : '', cls: entry.ok ? 'best' : 'mistake' });
+  pzRender();
+}
+function pzView(i) {
+  const q = pz, n = q.st.length - 1, now = q.view ?? n, to = Math.max(0, Math.min(n, i));
+  if (!q.done || to === now) return;
+  q.view = to === n ? null : to; q.mark = null;
+  if (to > now) moveSound(q.mv[to - 1]); else sound('move');
+  pzRender(to === now + 1 ? q.mv[to - 1].move : to === now - 1 ? { from: q.mv[now - 1].move.to, to: q.mv[now - 1].move.from } : null);
+}
+async function pzAct(go, b) {
+  const q = pz, r = pzRun.rush;
+  if (go === 'next') {
+    if (pzRun.held) { pz = pzRun.held; pzRun.held = null; pzRender(); }
+    else if (pzRun.mode === 'daily') pzOpen(pzP().r == null ? 'theme' : 'level', { theme: 'o' });
+    else pzNext();
+  } else if (go === 'back') pzLeave();
+  else if (go === 'log') { if (r ? r.over : !q.busy) pzLook(pzRun.log[+b.dataset.i]); }
+  else if (go === 'again') { if (r && !q.practice) pzOpen('rush', { k: r.k }); else pzLoad(q.p, false, true); }
+  else if (go === 'rushagain') pzOpen('rush', { k: r.k });
+  else if (go === 'at') pzView(+b.dataset.i);
+  else if (go === 'prev') pzView((q.view ?? q.st.length - 1) - 1);
+  else if (go === 'fwd') pzView((q.view ?? q.st.length - 1) + 1);
+  else if (go === 'stop') pzRushEnd();
+  else if (go === 'auto') { prefs.puzAuto = !prefs.puzAuto; savePrefs(); pzRender(); }
+  else if (!pzFree()) return;
+  else if (go === 'hint') pzHint();
+  else if (go === 'reveal') pzReveal();
+}
+async function pzLeave() {
+  const r = pzRun && pzRun.rush;
+  if (r && !r.over && r.score && !(await ask('Закончить спринт?', `Решено ${r.score}. Результат сохранится.`, 'Закончить', 'zap'))) return;
+  showScreen('puzzles');
+}
+
+// ----- sprint -----
+let pzTimer = 0;
+const pzClock = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function pzTick() {
+  clearTimeout(pzTimer);
+  const r = pzRun && pzRun.rush;
+  if (!r || r.over || !r.k || !r.end) return;
+  const left = r.end - performance.now(), el = $('rbTime');
+  if (left <= 0) { pzRushEnd(); return; }
+  if (el) { el.textContent = pzClock(left); el.classList.toggle('low', left < 20000); }
+  pzTimer = setTimeout(pzTick, 200);
+}
+async function pzRushMiss(q, m, dragged) {
+  const r = pzRun.rush;
+  r.lives--;
+  pzSettle(false);
+  pzRender(dragged ? null : m);
+  await sleep(650);
+  if (pz !== q || r.over) return;
+  if (r.lives > 0) pzNext(); else pzRushEnd();
+}
+function pzRushEnd() {
+  const r = pzRun.rush, P = pzP();
+  if (r.over) return;
+  r.over = true; r.left = r.end ? Math.max(0, r.end - performance.now()) : r.left; clearTimeout(pzTimer); hidePzPromo();
+  r.record = r.score > r.best;
+  if (r.record) P.rush[r.k] = r.score;
+  const medals = grant([r.score >= 15 && 'rush15', P.ok >= 50 && 'solve50', P.ok >= 500 && 'solve500'].filter(Boolean));
+  saveProfile();
+  if (screen !== 'solve') return;
+  pz.busy = false; pz.sel = null;
+  pzRender();
+  sound(r.record ? 'win' : 'draw');
+  if (r.record && r.score > 4) confetti();
+  toastAwards(medals);
+}
+
+// another page is opened: the unfinished puzzle stops, a sprint keeps its result
+function pzStop() {
+  if (pzRun && pzRun.rush && !pzRun.rush.over) pzRushEnd();
+  if (pzDrag) { pzDrag.ghost.remove(); pzDrag = null; }
+  hidePzPromo();
+  pz = null;
+}
+
+// ----- drawing -----
+function pzDraw(slide) {
+  const q = pz, k = q.view ?? q.st.length - 1, s = q.tmp ? q.tmp.s : q.st[k], last = q.tmp ? q.tmp.m : k ? q.mv[k - 1].move : null;
+  const at = sq => (q.flip ? 63 - sq : sq), free = pzFree();
+  const to = q.sel == null || !free || !prefs.hints ? [] : legalMoves(s).filter(m => m.from === q.sel).map(m => m.to);
+  const chk = inCheck(s) ? kingSq(s.board, s.turn) : -1, mate = chk >= 0 && !legalMoves(s).length;
+  const want = q.hint && q.at < q.p.mv.length ? q.p.mv[q.at] : null;
+  let html = '';
+  for (let i = 0; i < 64; i++) {
+    const sq = at(i), r = sq >> 3, c = sq & 7, p = s.board[sq];
+    html += `<div class="sq ${(r + c) & 1 ? 'dark' : 'light'}${last && prefs.highlight && (sq === last.from || sq === last.to) ? ' last' : ''}${sq === q.sel ? ' sel' : ''}${sq === chk ? ' check' : ''}${want && sq === sqIndex(want.slice(0, 2)) ? ' tip' : ''}" data-sq="${sq}">` +
+      ((i & 7) === 0 ? `<span class="coord rank">${8 - r}</span>` : '') + ((i >> 3) === 7 ? `<span class="coord file">${FILES[c]}</span>` : '') +
+      (p ? `<div class="piece p-${p}${mate && sq === chk ? ' fallen' : ''}${pzDrag && pzDrag.sq === sq ? ' ghosted' : ''}"></div>` : '') + (to.includes(sq) ? `<div class="hint${p ? ' cap' : ''}"></div>` : '') + '</div>';
+  }
+  const el = $('svBoard');
+  el.innerHTML = html;
+  el.classList.toggle('locked', !free);
+  $('svArrows').innerHTML = want && q.hint > 1 ? arrowSVG(sqIndex(want.slice(0, 2)), sqIndex(want.slice(2, 4)), '#6fbf4a', q.flip) : '';
+  const b = $('svMark'), d = q.mark ? at(q.mark[0]) : 0;
+  b.innerHTML = q.mark ? `<span class="cb" style="background:${q.mark[1] ? '#4fae5a' : '#e0503c'}">${icon(q.mark[1] ? 'check' : 'x')}</span>` : '';
+  b.style.left = ((d & 7) === 7 ? 7 : (d & 7) + 1) * 12.5 + '%'; b.style.top = (d >> 3) * 12.5 + '%';
+  if (!slide || !fxOn()) return;
+  const pairs = [[slide.from, slide.to]];
+  if (slide.flag === 'castleK') pairs.push([slide.from + 3, slide.from + 1]);
+  if (slide.flag === 'castleQ') pairs.push([slide.from - 4, slide.from - 1]);
+  for (const [a, z] of pairs) {
+    const pc = el.querySelector(`[data-sq="${z}"] .piece:not(.fallen)`), x = at(a), y = at(z);
+    if (!pc) continue;
+    pc.style.zIndex = 5;
+    pc.animate([{ transform: `translate(${((x & 7) - (y & 7)) * 100}%, ${((x >> 3) - (y >> 3)) * 100}%)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  }
+}
+function pzRender(slide) {
+  if (screen !== 'solve' || !pz) return;
+  const q = pz, R = pzRun, P = pzP(), r = R.rush, side = q.side === 'w' ? 'белых' : 'чёрных', k = mainTheme(q.p.t);
+  pzDraw(slide);
+  const rated = R.mode === 'level', pill = rated ? `${icon('trend')}${P.r}` : '';
+  $('mtPz').innerHTML = $('svPill').innerHTML = pill;
+  $('mtPz').classList.toggle('hidden', !pill); $('svPill').classList.toggle('hidden', !pill);
+  $('svTitle').textContent = pzTitle();
+  const running = r && !(r.over && r.seen);
+  $('svRush').classList.toggle('hidden', !running); $('svCoach').classList.toggle('hidden', !!running);
+  if (running) {
+    $('svRush').innerHTML = `<div class="rb"><b>${r.score}</b><small>решено</small></div><div class="rb-turn"><i class="p-${q.side}K"></i>Ход ${side}</div>
+      ${r.k ? `<div class="rb-time" id="rbTime">${pzClock(r.end && !r.over ? r.end - performance.now() : r.left)}</div>` : ''}<div class="rb-lives" role="img" aria-label="Осталось ошибок: ${r.lives}">${[3, 2, 1].map(i => `<i class="${r.lives < i ? 'off' : ''}">${icon('x')}</i>`).join('')}</div>`;
+  } else {
+    const n = Math.ceil((q.p.mv.length - (q.p.lead ? 1 : 0)) / 2), mateIn = (R.mode === 'theme' && 'nop'.includes(R.theme)) || R.mode === 'daily';
+    const goal = mateIn ? `Поставьте мат в ${nWord(n, 'ход', 'хода', 'ходов')}.` : R.mode === 'theme' ? THEME[R.theme][1] : R.mode === 'fix' ? 'Здесь вы уже ошибались. Попробуйте снова.' : 'Найдите лучший ход.';
+    const title = q.say || `Ход ${side}`;
+    const text = q.done ? (R.mode !== 'daily' && k ? `<b>${THEME[k][0]}.</b> ${THEME[k][1]}` : R.mode === 'daily' && !q.practice ? (puzzleStreak() > 1 ? `Серия: ${nWord(puzzleStreak(), 'день', 'дня', 'дней')} подряд. Завтра новая задача.` : 'Завтра будет новая задача.') : 'Пройдите решение по ходам.')
+      : q.shown ? 'Смотрите, как это работает.' : q.hint ? q.text : q.cls === 'mistake' ? 'Попробуйте ещё или посмотрите решение.' : q.at > (q.p.lead ? 1 : 0) ? `Ход ${side}. Доведите до конца.` : goal;
+    const delta = q.delta == null || q.look ? '' : `<span class="dl ${q.delta > 0 ? 'up' : q.delta < 0 ? 'down' : ''}">${q.delta > 0 ? '+' : q.delta < 0 ? '−' : ''}${Math.abs(q.delta)}</span>`;
+    renderCoachScene($('svCoach'), { mood: q.mood, cls: q.cls }, `<div class="ctop"><span>${title}</span>${delta}</div><div class="ctxt">${text}</div>`);
+  }
+  // under the board: the line of the solution, what it was about, the session
+  const cur = q.view ?? q.st.length - 1, start = q.p.lead ? 1 : 0;
+  const line = q.done && (!r || r.seen) ? `<div class="sv-line">${q.mv.slice(start).map((h, i) => `<button class="ms${i + start + 1 === cur ? ' cur' : ''}" data-pz="at" data-i="${i + start + 1}">${figurine(h.san, h.move.piece[0])}</button>`).join('')}</div>` : '';
+  const facts = q.done && (!r || r.seen) && R.mode !== 'daily' ? `<div class="sv-facts">${q.p.r ? `<span class="chip">${icon('trend')}Сложность <b>${q.p.r}</b></span>` : ''}${q.sec && !q.look ? `<span class="chip">${icon('clock')}<b>${pzClock(q.sec * 1000)}</b></span>` : ''}${[...q.p.t].filter(x => !'nop'.includes(x) || q.p.t.length === 1).slice(0, 4).map(x => `<button class="chip" data-pz="theme" data-t="${x}" title="Тренировать эту тему">${THEME[x][0]}${icon('chevR')}</button>`).join('')}</div>` : '';
+  const log = R.log.length ? `<div class="sv-log" aria-label="Задачи этой тренировки">${R.log.slice(-60).map((x, i, a) => `<button data-pz="log" data-i="${R.log.length - a.length + i}" class="${x.ok ? 'ok' : 'no'}" ${r && !r.over ? 'disabled' : ''} aria-label="Задача ${i + 1}: ${x.ok ? 'решена' : 'ошибка'}">${x.delta != null ? (x.delta > 0 ? '+' : x.delta < 0 ? '−' : '') + Math.abs(x.delta) : icon(x.ok ? 'check' : 'x')}</button>`).join('')}</div>` : '';
+  $('svInfo').innerHTML = line + facts + log + (r || R.mode === 'daily' ? '' : `<label class="sv-auto"><span>Сразу следующая после верного решения</span><span class="switch"><input type="checkbox" id="svAuto" ${prefs.puzAuto ? 'checked' : ''}><span class="slider"></span></span></label>`);
+  if ($('svAuto')) $('svAuto').onchange = e => { prefs.puzAuto = e.target.checked; savePrefs(); };
+  const lg = $('svInfo').querySelector('.sv-log');
+  if (lg) lg.scrollLeft = lg.scrollWidth;
+  // buttons
+  const nav = `<button class="secondary ico" data-pz="prev" aria-label="Ход назад" ${cur === 0 ? 'disabled' : ''}>${icon('chevL')}</button><button class="secondary ico" data-pz="fwd" aria-label="Ход вперёд" ${cur === q.st.length - 1 ? 'disabled' : ''}>${icon('chevR')}</button>`;
+  $('svActs').innerHTML = r && !r.over ? '<button class="secondary" data-pz="stop">Закончить</button>'
+    : r && !r.seen ? '<button class="primary" data-pz="rushagain">Новый спринт</button><div class="acts-row"><button class="secondary" data-pz="home">К задачам</button></div>'
+    : q.done ? `<button class="primary" data-pz="${r ? 'rushagain' : 'next'}">${r ? 'Новый спринт' : R.held ? 'Вернуться к задаче' : R.mode === 'daily' ? 'Решать ещё' : 'Следующая'}</button><div class="acts-row"><button class="secondary" data-pz="again">${q.look ? 'Решить' : 'Ещё раз'}</button>${nav}</div>`
+    : `<div class="acts-row"><button class="secondary" data-pz="hint" ${q.hint > 1 || q.busy ? 'disabled' : ''}>${q.hint ? 'Показать ход' : 'Подсказка'}</button><button class="secondary" data-pz="reveal" ${q.busy ? 'disabled' : ''}>Решение</button></div>`;
+  const end = $('svEnd'), show = !!r && r.over && !r.seen, miss = show ? R.log.filter(x => !x.ok).length : 0;
+  end.classList.toggle('hidden', !show);
+  if (show) end.innerHTML = `<div class="end-box">${icon(r.record ? 'trophy' : 'zap')}<b>${r.score}</b><span>${plural(r.score, 'задача решена', 'задачи решены', 'задач решено')}</span><small>${r.record ? (r.best ? `Новый рекорд! Было ${r.best}` : 'Первый рекорд!') : `Ваш рекорд: ${r.best}`}</small>${miss ? `<p>${nWord(miss, 'ошибка сохранена', 'ошибки сохранены', 'ошибок сохранено')} в «Мои ошибки». Нажмите на красный крестик, чтобы увидеть решение.</p>` : ''}</div>`;
+}
+
+// ----- moving the pieces -----
+let pzDrag = null;
+function hidePzPromo() { $('svPromo').classList.add('hidden'); }
+function pzMove(from, to, dragged) {
+  const c = legalMoves(pz.st[pz.st.length - 1]).filter(m => m.from === from && m.to === to);
+  if (!c.length) return;
+  if (!c[0].promo) { pzTry(c[0], dragged); return; }
+  $('svPromo').innerHTML = `<div class="promo-box"><div class="t">Во что превратить пешку?</div><div class="promo-row">${['Q', 'R', 'B', 'N'].map(t => `<button data-p="${t}" aria-label="${PIECE_NOM[t]}"><div class="piece p-${pz.side}${t}"></div></button>`).join('')}</div></div>`;
+  $('svPromo').onclick = e => {
+    const b = e.target.closest('button[data-p]');
+    hidePzPromo();
+    if (b && pzFree()) pzTry(c.find(m => m.promo === b.dataset.p), dragged); else { pz.sel = null; pzRender(); }
+  };
+  $('svPromo').classList.remove('hidden');
+}
+(function pzInput() {
+  const el = $('svBoard');
+  const at = e => {
+    const r = el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
+    return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : pz.flip ? 63 - (y * 8 + x) : y * 8 + x;
+  };
+  const now = () => pz.st[pz.st.length - 1];
+  const can = (from, to) => from != null && legalMoves(now()).some(m => m.from === from && m.to === to);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => {
+    if (e.button || !pzFree() || pzDrag) return;
+    e.preventDefault();
+    const sq = at(e), p = sq >= 0 && now().board[sq], own = p && p[0] === pz.side;
+    if (!own && can(pz.sel, sq)) { pzMove(pz.sel, sq); return; }
+    if (own) {
+      const size = el.getBoundingClientRect().width / 8, ghost = document.createElement('div');
+      ghost.className = 'piece ghost p-' + p;
+      Object.assign(ghost.style, { width: size + 'px', height: size + 'px', left: e.clientX + 'px', top: e.clientY + 'px', cursor: 'grabbing' });
+      document.body.appendChild(ghost);
+      pzDrag = { sq, was: pz.sel === sq, ghost, id: e.pointerId, hover: null };
+    }
+    pz.sel = own ? sq : null;
+    pzDraw();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!pzDrag || e.pointerId !== pzDrag.id) return;
+    pzDrag.ghost.style.left = e.clientX + 'px'; pzDrag.ghost.style.top = e.clientY + 'px';
+    const sq = at(e), h = sq < 0 ? null : el.querySelector(`[data-sq="${sq}"]`);
+    if (h === pzDrag.hover) return;
+    if (pzDrag.hover) pzDrag.hover.classList.remove('hover');
+    if (h) h.classList.add('hover');
+    pzDrag.hover = h;
+  });
+  const drop = e => {
+    if (!pzDrag || e.pointerId !== pzDrag.id) return;
+    const d = pzDrag;
+    pzDrag = null; d.ghost.remove();
+    if (!pzFree()) { if (screen === 'solve') pzDraw(); return; }
+    const sq = e.type === 'pointerup' ? at(e) : d.sq;
+    if (sq !== d.sq && can(d.sq, sq)) { pzMove(d.sq, sq, true); if (!pz.busy) pzDraw(); return; }
+    if (sq === d.sq && d.was) pz.sel = null;
+    pzDraw();
+  };
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+})();
+document.addEventListener('keydown', e => {
+  if (screen !== 'solve' || !pz || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, textarea')) return;
+  if (e.key === 'Escape') { hidePzPromo(); if (pzFree() && pz.sel != null) { pz.sel = null; pzDraw(); } return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); pzAct('prev'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); pzAct('fwd'); }
+  else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button') && pz.done && !pzRun.rush) { e.preventDefault(); pzAct('next'); }
+  else if (e.code === 'KeyH' && !pzRun.rush && pz.hint < 2) pzAct('hint');
+});
+
 // ---------- Awards ----------
 const METAL = { // rim, face, shade, ribbon, ribbon shade
   bronze: ['#a9683a', '#dd9c66', '#c9834c', '#4f8fc0', '#3a6f99'], silver: ['#8d9a9e', '#dfe7e8', '#c0cccf', '#e0503c', '#b53c2b'],
@@ -3325,6 +4005,10 @@ const AWARDS = {
   brill:   { t: 'Бриллиант', d: 'Найти бриллиантовый ход', m: 'teal', em: ['text', '!!'] },
   puz1:    { t: 'Есть решение', d: 'Решить первую задачу дня', m: 'teal', em: ['icon', 'half'] },
   puz7:    { t: 'Неделя задач', d: 'Решать задачу дня семь дней подряд', m: 'teal', em: ['text', '7'], need: 7 },
+  solve50: { t: 'Тактик', d: 'Решить 50 задач', m: 'silver', em: ['icon', 'target'], need: 50 },
+  solve500: { t: 'Комбинатор', d: 'Решить 500 задач', m: 'gold', em: ['text', '500'], need: 500 },
+  rush15:  { t: 'На одном дыхании', d: 'Решить 15 задач за один спринт', m: 'gold', em: ['icon', 'clock'], need: 15 },
+  fix10:   { t: 'Работа над ошибками', d: 'Исправить 10 своих ошибок в задачах', m: 'silver', em: ['icon', 'history'], need: 10 },
 };
 for (const lv in BOTS) AWARDS['bot' + lv] = { t: 'Побеждён: ' + BOTS[lv].name, bot: lv };
 const MEDAL_RIM = (() => { // a scalloped edge
@@ -3345,7 +4029,8 @@ function medalHTML(id) {
 const botGames = () => profile.games.filter(g => g.mode === 'ai' && !g.imported);
 const fairGame = g => g.undone === false || (g.undone == null && g.rated);
 function winStreak() { let n = 0; for (const g of botGames().filter(fairGame)) { if (g.result !== 'win') break; n++; } return n; }
-const awardHave = id => ({ games10: () => botGames().length, games50: () => botGames().length, streak3: winStreak, streak5: winStreak, puz7: () => puzzleStreak() }[id] || (() => 0))();
+const awardHave = id => ({ games10: () => botGames().length, games50: () => botGames().length, streak3: winStreak, streak5: winStreak, puz7: () => puzzleStreak(),
+  solve50: () => pzP().ok, solve500: () => pzP().ok, fix10: () => pzP().fixed, rush15: () => Math.max(0, ...Object.values(pzP().rush)) }[id] || (() => 0))();
 function grant(ids, at = Date.now()) {
   const have = profile.awards || (profile.awards = {});
   const fresh = [...new Set(ids)].filter(id => AWARDS[id] && !have[id]);
@@ -4360,8 +5045,8 @@ function renderBoard(animMove) {
   if (animMove && prefs.animate) animate(animMove);
 }
 
-function arrowSVG(from, to, color) {
-  const a = disp(from), b = disp(to);
+function arrowSVG(from, to, color, flip = flipped) {
+  const a = flip ? 63 - from : from, b = flip ? 63 - to : to;
   const x1 = (a & 7) * 100 + 50, y1 = (a >> 3) * 100 + 50, x2 = (b & 7) * 100 + 50, y2 = (b >> 3) * 100 + 50;
   const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
   const ux = dx / len, uy = dy / len, px = -uy, py = ux;
@@ -4539,9 +5224,10 @@ function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
-    : { home: 'Шахматы', profile: 'Профиль', settings: 'Настройки' }[screen];
+    : { home: 'Шахматы', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
+  document.body.classList.toggle('solving', screen === 'solve');
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
@@ -4877,9 +5563,11 @@ function renderMiniBoard(el, s, last) { el.innerHTML = miniBoardHTML(s, last); }
 let screen = 'home';
 function showScreen(name) {
   if (name === 'game' && !game) { enterSetup(); return; }
+  const left = screen;
   screen = name;
-  for (const n of ['home', 'game', 'profile', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+  if (left === 'solve' && name !== 'solve') pzStop();
+  for (const n of ['home', 'game', 'puzzles', 'solve', 'profile', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name)));
   if (name === 'home') renderHome();
   if (name === 'game') {
     const resumed = resumePending;
@@ -4887,6 +5575,8 @@ function showScreen(name) {
     render();
     if (resumed) maybeAI();
   }
+  if (name === 'puzzles') { renderPuzzles(); loadPZ(); }
+  if (name === 'solve') pzRender();
   if (name === 'profile') renderProfile();
   if (name === 'settings') renderSettings();
   renderVenue();
@@ -4917,6 +5607,7 @@ function gamesWord(n) {
   return `${n} ${a === 1 && b !== 11 ? 'партия' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'партии' : 'партий'}`;
 }
 function renderHome() {
+  if (puz && solvedToday() && !puz.done && !puz.busy) puz = null; // solved on the puzzles page meanwhile
   renderPuzzle();
   const live = gameInProgress(), ai = !live || game.mode === 'ai', lv = live && ai ? game.level : nextRival(), bot = botOf(lv);
   const all = !live && !!(profile.awards || {})['bot' + lv];
@@ -5035,7 +5726,8 @@ function renderProfile() {
     <span class="chip"><span style="color:var(--muted)">${icon('trend')}</span>Рейтинг <b>${profile.rating}</b></span>
     <span class="chip"><span style="color:var(--muted)">${icon('crown')}</span>Лучший <b>${peak}</b></span>
     <span class="chip"><span style="color:var(--muted)">${icon('target')}</span>Средняя точность <b>${avgAcc}</b></span>
-    <span class="chip"><span style="color:var(--muted)">${icon('pawn')}</span>Партий <b>${playedGames().length}</b></span>`;
+    <span class="chip"><span style="color:var(--muted)">${icon('pawn')}</span>Партий <b>${playedGames().length}</b></span>${pzP().r ? `
+    <span class="chip"><span style="color:var(--muted)">${icon('target')}</span>Задачи <b>${pzP().r}</b></span>` : ''}`;
   $('profSpark').innerHTML = sparkline([800, ...rated.map(g => g.ratingAfter)].slice(-30));
   const tiles = [`<button class="ava-upload" id="avaUploadBtn" aria-label="Загрузить своё фото"><div class="ava">${icon('plus')}<span>Фото</span></div></button>`];
   if (profile.customAvatar) tiles.push(`<button class="${profile.avatar === 'custom' ? 'on' : ''}" data-ava="custom" aria-label="Ваше фото">${avatarHTML('custom')}</button>`);
@@ -5213,7 +5905,7 @@ function applyPrefs() {
 }
 
 $('resetBtn').onclick = async () => {
-  if (!(await ask('Сбросить профиль?', 'Рейтинг, статистика и история партий удалятся. Это нельзя отменить.', 'Сбросить', 'trash'))) return;
+  if (!(await ask('Сбросить профиль?', 'Рейтинг, статистика, успехи в задачах и история партий удалятся. Это нельзя отменить.', 'Сбросить', 'trash'))) return;
   profile = DEFAULT_PROFILE();
   saveProfile(); renderSideUser(); renderSettings();
 };
@@ -5328,7 +6020,7 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
-$('mtBack').onclick = () => showScreen(phase === 'review' ? 'profile' : 'home');
+$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : showScreen(phase === 'review' ? 'profile' : 'home');
 $('homePgn').onclick = () => $('pgnOpen').click();
 $('homeFriend').onclick = async () => {
   if (!(await confirmAbandon())) return;
@@ -5394,7 +6086,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.7';
+const APP_VERSION = '2026-12-28.8';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
