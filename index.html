@@ -463,6 +463,21 @@
     .aw .in { flex: 1; align-items: center; width: 100%; } .aw .in b { min-height: 1.25em; } .aw span.d { margin-block: 3px auto; }
   }
 
+  .pager { display: flex; align-items: center; gap: 4px; }
+  .pager button { width: 40px; height: 40px; border: none; border-radius: 10px; background: var(--card-2); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pager button:hover { background: var(--hover); } .pager button:disabled { opacity: .35; cursor: default; background: var(--card-2); }
+  .pager button svg.i { width: 20px; height: 20px; stroke-width: 2.4; }
+  .pager span { min-width: 72px; text-align: center; font-weight: 700; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .aw-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px 18px; }
+  .aw-foot .secondary { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; white-space: nowrap; } .aw-foot .secondary svg.i { width: 18px; height: 18px; }
+  #awGrid { align-content: start; padding-bottom: 14px; }
+  #gamesPager .pager { justify-content: center; padding: 12px 14px 16px; }
+  .aw-back { width: 36px; height: 36px; margin: -4px 0 -4px -8px; border: none; border-radius: 10px; background: none; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; } .aw-back:hover { background: var(--hover); } .aw-back svg.i { width: 24px; height: 24px; stroke-width: 2.4; }
+  @media (max-width: 1100px) { body.in-awards .mt-back { display: flex; } body.in-awards .mtop .logo, .aw-back { display: none; } }
+  @media (max-width: 700px) { .aw-foot { padding: 0 14px 16px; } }
+  .aw-bot { letter-spacing: -.02em; } .aw-bot .nm { margin-inline: -6px; } #awAll { scroll-margin-bottom: 110px; }
+  @media (max-width: 370px) { .aw-bots .aw-bot { font-size: 10px; letter-spacing: -.04em; } .aw-bots .aw-bot .nm { margin-inline: -8px; } .aw-foot .pager span { min-width: 50px; } .aw-foot .secondary { padding: 0 10px; font-size: 13px; gap: 2px; } }
+
   /* ---------- Settings ---------- */
   .set-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
   .set-row + .set-row { border-top: 1px solid var(--line); }
@@ -470,6 +485,7 @@
   .set-row .tile svg.i { width: 19px; height: 19px; }
   .set-row .txt { flex: 1; min-width: 0; }
   .set-row .t { font-weight: 700; }
+  @media (max-width: 700px) { .set-row > #toneSlot { flex: 1 1 100%; } #toneSlot .mini-seg { width: 100%; } #toneSlot .mini-seg button { flex: 1; } }
   .set-row .d { color: var(--muted); font-size: 13px; }
   .switch { position: relative; width: 46px; height: 27px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -1783,6 +1799,7 @@
           <div class="aw-bots" id="awBots"></div>
           <div class="aw-sub">Медали</div>
           <div class="aw-grid" id="awGrid"></div>
+          <div class="aw-foot"><div id="awPager"></div><button class="secondary" id="awAll">Все награды<i data-i="chevR"></i></button></div>
         </div>
         <div class="two-col">
           <div class="card">
@@ -1799,6 +1816,17 @@
         <div class="card">
           <div class="card-head"><i data-i="history"></i>История партий<span class="spacer"></span><span class="link" id="gamesCount"></span><button class="link" id="pgnOpen"><i data-i="plus"></i>Импорт PGN</button></div>
           <div class="table-wrap" id="gamesTable"></div>
+          <div id="gamesPager"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL AWARDS -->
+    <section class="screen hidden" id="screen-awards">
+      <div class="page">
+        <div class="card awards">
+          <div class="card-head"><button class="aw-back" id="awBack" aria-label="Назад в профиль"><i data-i="chevL"></i></button><i data-i="trophy"></i>Награды<span class="spacer"></span><span class="aw-count" id="awAllCount"></span></div>
+          <div id="awAllBody"></div>
         </div>
       </div>
     </section>
@@ -4812,19 +4840,73 @@ function toastAwards(ids) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 4200);
 }
+// long lists are shown page by page; the page stays the same until the profile is opened anew
+const pages = { aw: 0, games: 0 }, narrow = matchMedia('(max-width: 1180px)'), phone = matchMedia('(max-width: 640px)');
+function pagerHTML(key, count, size) {
+  const n = Math.max(1, Math.ceil(count / size)), p = pages[key] = Math.max(0, Math.min(pages[key], n - 1));
+  if (n < 2) return '';
+  const b = (to, ic, label, off) => `<button data-page="${key}" data-to="${to}" data-k="${ic}" aria-label="${label}" ${off ? 'disabled' : ''}>${ic === 'first' ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 18l-6-6 6-6M7 6v12"/></svg>' : ic === 'last' ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 18 6-6-6-6M17 6v12"/></svg>' : icon(ic)}</button>`;
+  const ends = key === 'games' && n > 3;
+  return `<div class="pager" role="group" aria-label="Страницы">${ends ? b(0, 'first', 'Первая страница', !p) : ''}${b(p - 1, 'chevL', 'Предыдущая страница', !p)}<span aria-live="polite">${p + 1} из ${n}</span>${b(p + 1, 'chevR', 'Следующая страница', p === n - 1)}${ends ? b(n - 1, 'last', 'Последняя страница', p === n - 1) : ''}</div>`;
+}
+$('screen-profile').addEventListener('click', e => {
+  const b = e.target.closest('button[data-page]');
+  if (!b) return;
+  const key = b.dataset.page, again = `button[data-page="${key}"][data-k="${b.dataset.k}"]:not(:disabled)`;
+  pages[key] = +b.dataset.to;
+  if (key === 'aw') renderAwards(); else renderGamesPage();
+  const next = $('screen-profile').querySelector(again) || $('screen-profile').querySelector(`button[data-page="${key}"]:not(:disabled)`);
+  if (next) next.focus({ preventScroll: true });
+});
+for (const q of [narrow, phone]) q.addEventListener('change', () => { if (screen === 'profile') { renderAwards(); renderGamesPage(); } });
+const medalIds = () => { const have = profile.awards || {}; return Object.keys(AWARDS).filter(i => !AWARDS[i].bot).sort((a, b) => !have[a] - !have[b]); };
+const awardDay = ts => new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+const awardBotsHTML = () => Object.keys(BOTS).map(lv => {
+  const at = (profile.awards || {})['bot' + lv];
+  return `<div class="aw-bot ${at ? '' : 'off'}" title="${esc(BOTS[lv].name)}: ${at ? 'побеждён ' + awardDay(at) : 'ещё не побеждён'}">${botAvatar(lv, '', at ? 'sad' : '')}<div class="nm">${BOTS[lv].name}</div></div>`;
+}).join('');
+const awardCard = i => {
+  const a = AWARDS[i], at = (profile.awards || {})[i], p = at ? awardDay(at) : a.need ? `${Math.min(a.need, awardHave(i))} из ${a.need}` : '';
+  return `<div class="aw ${at ? '' : 'off'}">${medalHTML(i)}<div class="in"><b>${a.t}</b><span class="d">${a.d}</span>${p ? `<span class="p">${p}</span>` : ''}</div></div>`;
+};
+const awardCount = () => { const all = Object.keys(AWARDS); return `${all.filter(i => (profile.awards || {})[i]).length} из ${all.length}`; };
 function renderAwards() {
-  const have = profile.awards || {}, all = Object.keys(AWARDS);
-  $('awCount').textContent = `${all.filter(i => have[i]).length} из ${all.length}`;
-  const day = ts => new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-  $('awBots').innerHTML = Object.keys(BOTS).map(lv => {
-    const at = have['bot' + lv];
-    return `<div class="aw-bot ${at ? '' : 'off'}" title="${esc(BOTS[lv].name)}: ${at ? 'побеждён ' + day(at) : 'ещё не побеждён'}">${botAvatar(lv, '', at ? 'sad' : '')}<div class="nm">${BOTS[lv].name}</div></div>`;
-  }).join('');
-  $('awGrid').innerHTML = all.filter(i => !AWARDS[i].bot).sort((a, b) => !have[a] - !have[b]).map(i => {
-    const a = AWARDS[i], at = have[i];
-    const p = at ? day(at) : a.need ? `${Math.min(a.need, awardHave(i))} из ${a.need}` : '';
-    return `<div class="aw ${at ? '' : 'off'}">${medalHTML(i)}<div class="in"><b>${a.t}</b><span class="d">${a.d}</span>${p ? `<span class="p">${p}</span>` : ''}</div></div>`;
-  }).join('');
+  const ids = medalIds(), size = narrow.matches ? 4 : 8, grid = $('awGrid');
+  $('awCount').textContent = awardCount();
+  $('awBots').innerHTML = awardBotsHTML();
+  $('awPager').innerHTML = pagerHTML('aw', ids.length, size);
+  // the tallest page sets the height, so the buttons under the medals never move
+  grid.style.minHeight = '';
+  grid.innerHTML = ids.map(awardCard).join('');
+  if (grid.offsetWidth) {
+    const box = [...grid.children].map(e => e.getBoundingClientRect()), pad = getComputedStyle(grid);
+    let h = 0;
+    for (let k = 0; k < box.length; k += size) h = Math.max(h, Math.max(...box.slice(k, k + size).map(b => b.bottom)) - box[k].top);
+    grid.style.minHeight = Math.ceil(h + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)) + 'px';
+  }
+  grid.innerHTML = ids.slice(pages.aw * size, (pages.aw + 1) * size).map(awardCard).join('');
+}
+function renderAllAwards() {
+  const ids = medalIds(), have = profile.awards || {}, got = ids.filter(i => have[i]), left = ids.filter(i => !have[i]);
+  const block = (t, list) => (list.length ? `<div class="aw-sub">${t}</div><div class="aw-grid">${list.map(awardCard).join('')}</div>` : '');
+  $('awAllCount').textContent = awardCount();
+  $('awAllBody').innerHTML = `<div class="aw-sub">Побеждённые соперники</div><div class="aw-bots">${awardBotsHTML()}</div>${block('Полученные медали', got)}${block('Ещё впереди', left)}`;
+}
+function awardsBack() {
+  showScreen('profile');
+  $('awAll').scrollIntoView({ block: 'end' });
+}
+$('awAll').onclick = () => showScreen('awards');
+$('awBack').onclick = awardsBack;
+let gamesTall = 0;
+function renderGamesPage() {
+  const size = phone.matches ? 8 : 10, el = $('gamesTable');
+  $('gamesPager').innerHTML = pagerHTML('games', profile.games.length, size);
+  const list = profile.games.slice(pages.games * size, (pages.games + 1) * size);
+  el.style.minHeight = '';
+  el.innerHTML = gamesTableHTML(list);
+  bindGameRows(el);
+  if (list.length === size) gamesTall = el.offsetHeight; else if (pages.games) el.style.minHeight = gamesTall + 'px'; // the last page is as tall as the others
 }
 
 // keep the last 100 played and 50 imported games, so imports never push out own games
@@ -6013,10 +6095,11 @@ function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : game.mode === 'net' ? 'Игра онлайн' : 'Игра вдвоём')
-    : { home: 'Шахматы', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', settings: 'Настройки' }[screen];
+    : { home: 'Шахматы', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', awards: 'Награды', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
   document.body.classList.toggle('solving', screen === 'solve');
+  document.body.classList.toggle('in-awards', screen === 'awards');
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
@@ -6527,8 +6610,8 @@ function showScreen(name) {
   const left = screen;
   screen = name;
   if (left === 'solve' && name !== 'solve') pzStop();
-  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name)));
+  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'awards', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name === 'awards' ? 'profile' : name)));
   if (name === 'home') renderHome();
   if (name === 'game') {
     const resumed = resumePending;
@@ -6539,7 +6622,8 @@ function showScreen(name) {
   if (name === 'puzzles') { renderPuzzles(); loadPZ(); }
   if (name === 'solve') pzRender();
   if (name === 'campaign') renderCampaign();
-  if (name === 'profile') renderProfile();
+  if (name === 'profile') { if (!['profile', 'awards', 'game'].includes(left)) pages.aw = pages.games = 0; renderProfile(); }
+  if (name === 'awards') renderAllAwards();
   if (name === 'settings') renderSettings();
   renderVenue();
   setTopTitle();
@@ -6722,8 +6806,7 @@ function renderProfile() {
     <div class="wld-foot"><span>Всего ${total}</span><span>${total ? Math.round(pc(wins)) + '% побед' : 'Пока без партий'}</span></div>`;
   renderAwards();
   $('gamesCount').textContent = profile.games.length ? `${profile.games.length} всего` : '';
-  $('gamesTable').innerHTML = gamesTableHTML(profile.games);
-  bindGameRows($('gamesTable'));
+  renderGamesPage();
 }
 
 // own avatar: centre-crop to a square, shrink to 192px JPEG (~15 KB) and keep it in the profile
@@ -7004,7 +7087,7 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
-$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : showScreen(phase === 'review' ? 'profile' : 'home');
+$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : screen === 'awards' ? awardsBack() : showScreen(phase === 'review' ? 'profile' : 'home');
 $('homePgn').onclick = () => $('pgnOpen').click();
 $('homeFriend').onclick = async () => {
   if (!(await confirmAbandon())) return;
@@ -7754,7 +7837,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.11';
+const APP_VERSION = '2026-12-29.12';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
