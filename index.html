@@ -1069,7 +1069,7 @@
       background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
     }
     /* the review on a phone: the result is a page of its own, every other step is the board with the coach above it */
-    #stepsTop.on { display: flex; flex: 1; margin: 0; background: none; padding: 0; }
+    .reviewing #stepsTop { display: flex; flex: 1; margin: 0; background: none; padding: 0; }
     #stepsTop button { font-size: 13.5px; }
     #revSteps, .game.mode-review .panel #revActs, .game.mode-review #panelFoot { display: none; }
     .game.step-report .board-area { display: none; }
@@ -4542,7 +4542,7 @@ function renderDock() {
   dock.classList.toggle('on', on);
   document.body.classList.toggle('dock-on', on);
   renderStrip();
-  if (!on) return;
+  if (!on) { fitBoard(); return; } // also takes the rival's banner layout off the page
   const vi = viewIndex(), last = states.length - 1;
   const act = (go, ic, label, dis, cls = '') => `<button data-go="${go}" class="${cls}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
   const prev = act('prev', 'chevL', 'Назад', vi === 0, 'nav'), next = act('next', 'chevR', 'Вперёд', vi === last, 'nav');
@@ -4724,7 +4724,6 @@ function renderSteps() {
   const btn = (k, label) => `<button data-rev="${k}" class="${reviewTab === k ? 'on' : ''}" ${reviewTab === k ? 'aria-current="step"' : ''} ${!anView && k !== 'report' ? 'disabled' : ''}>${label}</button>`;
   const html = phase !== 'review' ? '' : Object.entries(STEPS).map(([k, t]) => btn(k, t)).join('') + `<button data-rev="moves" class="${reviewTab === 'moves' ? 'on' : ''}">Ходы</button>`;
   $('stepsTop').innerHTML = $('revSteps').innerHTML = html;
-  $('stepsTop').classList.toggle('on', phase === 'review');
 }
 
 function renderReport() {
@@ -5358,7 +5357,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.2';
+const APP_VERSION = '2026-12-28.3';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
