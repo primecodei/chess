@@ -600,7 +600,7 @@
   }
   .hint.cap { width: 100%; height: 100%; background: transparent; border: calc(var(--bs) / 8 * .09) solid rgba(0,0,0,.16); }
   .sqbadge {
-    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .45); height: calc(var(--bs) / 8 * .45); pointer-events: none;
+    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .4275); height: calc(var(--bs) / 8 * .4275); pointer-events: none;
     transform: translate(-50%, -50%);
   }
   .sqbadge .cb { width: 100%; height: 100%; box-shadow: 0 0 0 max(1.5px, calc(var(--bs) / 8 * .03)) #fff, 0 2px 6px rgba(0,0,0,.45); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
@@ -1108,7 +1108,7 @@
     /* fitBoard() shares out what the board leaves: first the coach's words, then the graph */
     .timeline { height: var(--tl-h, 56px); }
     .no-tl .timeline.on { display: none; }
-    .sqbadge { width: calc(var(--bs) / 8 * .5); height: calc(var(--bs) / 8 * .5); }
+    .sqbadge { width: calc(var(--bs) / 8 * .475); height: calc(var(--bs) / 8 * .475); }
     /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
@@ -5169,7 +5169,7 @@ async function analyseGame(rec, st, mv, alive, tick) {
         FullNet.state = 'failed'; // the full engine gave up: the light one finishes the game
         await one(Lanes.pick(k), i);
       }
-      if (alive()) tick(++done, ev, i);
+      if (alive()) tick(++done, ev);
     }
   };
   try { await Promise.all(Array.from({ length: LANES }, (_, k) => lane(k))); } finally { Lanes.rest(); }
@@ -5185,8 +5185,8 @@ async function runAnalysis(rec) {
   SF.init();
   render();
   try {
-    if (!(await analyseGame(rec, states, history.map(h => h.move), alive, (i, ev, at) => {
-      Object.assign(anState, { done: i, ev, at });
+    if (!(await analyseGame(rec, states, history.map(h => h.move), alive, (i, ev) => {
+      Object.assign(anState, { done: i, ev });
       if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); renderCoachBar(); }
     }))) return;
   } catch (e) {
@@ -6203,9 +6203,49 @@ function renderSteps() {
   setHTML($('stepsTop'), html); setHTML($('revSteps'), html); // the same buttons stay while the engine counts
 }
 
+// the small board of the waiting page plays the game move by move and follows the engine: the further it is behind, the faster it goes
+const replay = { key: '', ply: 0, goal: 0, timer: 0 };
+function replayTo(goal) {
+  const key = [reviewRecord.id, reviewRecord.date, flipped].join();
+  if (replay.key !== key || !replayBoard().firstChild) { clearTimeout(replay.timer); Object.assign(replay, { key, ply: 0, timer: 0 }); replayDraw(); }
+  replay.goal = goal;
+  if (!fxOn() && replay.ply < goal) { replay.ply = goal; replayDraw(); }
+  if (!replay.timer) replayStep();
+}
+const replayBoard = () => document.querySelector('#tabReport .aw-board .mini-board');
+function replayDraw() {
+  const { ply } = replay;
+  replayBoard().innerHTML = miniBoardHTML(states[ply], ply ? history[ply - 1].move : null, flipped);
+  document.querySelector('#tabReport .aw-now b').innerHTML = ply ? moveNo(ply) : 'Начало партии';
+}
+function replayStep() {
+  replay.timer = 0;
+  const lag = replay.goal - replay.ply;
+  if (lag <= 0 || anView || phase !== 'review' || !replayBoard()) return;
+  const ms = lag > 12 ? 110 : lag > 6 ? 170 : lag > 2 ? 260 : 380, m = history[replay.ply].move, was = states[replay.ply].board;
+  replay.ply++;
+  replayDraw();
+  const at = sq => replayBoard().children[flipped ? 63 - sq : sq], xy = sq => { const d = disp(sq); return [d & 7, d >> 3]; };
+  const pairs = [[m.from, m.to]], gone = m.flag === 'ep' ? (m.from >> 3) * 8 + (m.to & 7) : m.to;
+  if (m.flag === 'castleK') pairs.push([m.from + 3, m.from + 1]);
+  if (m.flag === 'castleQ') pairs.push([m.from - 4, m.from - 1]);
+  if (was[gone]) { // the captured piece leaves as the other one arrives
+    at(gone).insertAdjacentHTML('afterbegin', `<div class="piece p-${was[gone]}"></div>`);
+    const old = at(gone).firstChild;
+    old.style.opacity = 0;
+    old.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: ms });
+  }
+  for (const [from, to] of pairs) {
+    const el = at(to).lastChild, a = xy(from), b = xy(to);
+    el.style.zIndex = 10;
+    el.animate([{ transform: `translate(${(a[0] - b[0]) * 100}%, ${(a[1] - b[1]) * 100}%)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.35,0,.2,1)' });
+  }
+  replay.timer = setTimeout(replayStep, ms + (lag > 6 ? 25 : 90));
+}
+
 // while the engine reads the game: its board goes through the moves, and the graph of the game grows
 function renderWait(rep) {
-  const failed = anState.status === 'failed', { done, total, ev, at = 0 } = anState, pct = total ? Math.round(done / total * 100) : 0;
+  const failed = anState.status === 'failed', { done, total, ev } = anState, pct = total ? Math.round(done / total * 100) : 0;
   const kind = failed ? 'failed' : 'busy';
   if (!rep.querySelector('.an-wait.' + kind)) {
     rep.innerHTML = '<div class="scene coach-scene"></div>' + (failed
@@ -6218,9 +6258,7 @@ function renderWait(rep) {
   renderCoachScene(rep.firstChild, { mood: failed ? 'sad' : '' }, failed ? 'Движок не загрузился. Без него я партию не разберу.'
     : pct < 40 ? 'Минуту. Смотрю, где вас достали.' : pct < 80 ? 'Половина уже ясна. Проверяю, что было дальше.' : 'Почти всё. Собираю итог.');
   if (failed) return;
-  const q = c => rep.querySelector(c), ply = done ? at : 0, bd = q('.mini-board'), key = [reviewRecord.id, ply, flipped].join();
-  if (bd.dataset.key !== key) { bd.dataset.key = key; bd.innerHTML = miniBoardHTML(states[ply], ply ? history[ply - 1].move : null, flipped); }
-  q('.aw-now b').innerHTML = !done ? 'Готовлю движок' : ply ? moveNo(ply) : 'Начало партии';
+  const q = c => rep.querySelector(c);
   q('.aw-now div > span').textContent = done ? `Позиция ${done} из ${total}` : 'Это займёт несколько секунд';
   q('.aw-now strong').textContent = pct + '%';
   const g = q('.aw-graph'), X = i => (total > 1 ? i / (total - 1) * 300 : 0), Y = v => 60 - winPct(v) / 100 * 56;
@@ -6232,6 +6270,8 @@ function renderWait(rep) {
     else { const m = ((X(n - 1) + X(n)) / 2).toFixed(1); d += `C${m} ${Y(ev[n - 1]).toFixed(1)} ${m} ${y} ${x} ${y}`; }
     n++;
   }
+  replayTo(Math.max(0, n - 1));
+  if (!done) q('.aw-now b').textContent = 'Готовлю движок'; else if (!replay.ply) q('.aw-now b').textContent = 'Начало партии';
   const end = n ? X(n - 1) : 0;
   g.innerHTML = `<svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32H300" stroke="#8a8782" stroke-dasharray="3 5" opacity=".5"/>${n ? `<path d="${d}V64z" fill="#f4ecd2"/>` : ''}</svg><i style="left:${(end / 3).toFixed(1)}%"></i>`;
   q('.aw-full').textContent = wantFull() && FullNet.state === 'loading' && FullNet.pct ? `Полный Stockfish загружается: ${FullNet.pct}%. Это один раз, а пока считает лёгкий.` : '';
@@ -7609,7 +7649,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.6';
+const APP_VERSION = '2026-12-29.7';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
