@@ -166,7 +166,9 @@
   @media (max-width: 1100px) {
     /* opened from the home screen, an iPhone keeps a strip at the bottom for its own gesture bar: the tab bar grows by it */
     :root { --tab-safe: max(0px, env(safe-area-inset-bottom, 0px) - 10px); --tab-h: calc(64px + var(--tab-safe)); }
-    .layout { flex-direction: column; }
+    .layout { flex-direction: column; min-height: var(--svh, 100vh); }
+    /* a game or a step of the review is one screen: nothing to scroll */
+    html.one-page { overflow: hidden; overscroll-behavior: none; }
     .sidebar {
       position: fixed; bottom: 0; left: 0; right: 0; top: auto; z-index: 60;
       width: 100%; height: var(--tab-h); flex-direction: row; justify-content: space-around; align-items: stretch;
@@ -447,14 +449,18 @@
   .aw.off b { color: var(--muted); }
   .medal { position: relative; display: block; aspect-ratio: 64 / 74; container-type: inline-size; }
   .medal > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .medal .em { position: absolute; left: 22%; top: 13%; width: 56%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font: 800 30cqw/1 var(--display); letter-spacing: -.02em; color: #3a2a08; }
+  /* the middle of the coin is at 30 of 74; --nx and --ny even out pictures drawn off their own centre */
+  .medal .em { position: absolute; left: 50%; top: 40.54%; width: 56%; aspect-ratio: 1; transform: translate(calc(-50% + var(--nx, 0) * 1.5625cqw), calc(-50% + var(--ny, 0) * 1.5625cqw)); display: flex; align-items: center; justify-content: center; font: 800 30cqw/1 var(--display); color: #3a2a08; }
   .medal .em .pc { width: 100%; height: 100%; background-size: 100%; background-repeat: no-repeat; }
   .medal .em svg.i { width: 88%; height: 88%; }
+  .medal .em svg.bang { width: 74%; height: 74%; }
   @media (max-width: 700px) {
     .aw-bots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 8px; padding: 10px 14px 16px; }
     .aw-bot { font-size: 11px; }
     .aw-grid { padding: 10px 14px 16px; }
-    .aw { flex-direction: column; text-align: center; padding: 14px 8px; }
+    .aw { flex-direction: column; text-align: center; padding: 16px 10px; }
+    /* the picture, the name and the date stand on one line across the row */
+    .aw .in { flex: 1; align-items: center; width: 100%; } .aw .in b { min-height: 1.25em; } .aw span.d { margin-block: 3px auto; }
   }
 
   /* ---------- Settings ---------- */
@@ -594,7 +600,7 @@
   }
   .hint.cap { width: 100%; height: 100%; background: transparent; border: calc(var(--bs) / 8 * .09) solid rgba(0,0,0,.16); }
   .sqbadge {
-    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .5); height: calc(var(--bs) / 8 * .5); pointer-events: none;
+    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .45); height: calc(var(--bs) / 8 * .45); pointer-events: none;
     transform: translate(-50%, -50%);
   }
   .sqbadge .cb { width: 100%; height: 100%; box-shadow: 0 0 0 max(1.5px, calc(var(--bs) / 8 * .03)) #fff, 0 2px 6px rgba(0,0,0,.45); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
@@ -905,7 +911,7 @@
   .aw-board { position: relative; align-self: center; width: clamp(130px, calc(100vh - 610px), 260px); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 5px var(--card-2), 0 14px 34px rgba(0,0,0,.4); }
   .aw-board .mini-board { border-radius: 0; }
   .aw-board > i { position: absolute; inset: 0; z-index: 2; background: linear-gradient(transparent 0 62%, rgba(127,227,208,.42) 97%, #c9fff4 97% 98.5%, transparent 98.5%); animation: awScan 2.2s cubic-bezier(.45,.05,.55,.95) infinite; }
-  @media (max-width: 1100px) { .aw-board { width: clamp(94px, calc(100svh - 485px), 260px); } }
+  @media (max-width: 1100px) { .aw-board { width: clamp(94px, calc(var(--svh, 100svh) - 485px), 260px); } }
   @keyframes awScan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
   .aw-now { display: flex; align-items: center; gap: 12px; margin-top: 4px; } .aw-now > div { flex: 1; min-width: 0; }
   .aw-now b { display: block; min-height: 23px; } .aw-now strong { font: 800 32px/1 var(--display); font-variant-numeric: tabular-nums; color: #7fe3d0; }
@@ -917,7 +923,8 @@
   /* the result page: the rival's room, and the numbers on a card that overlaps it */
   .rep-scene { flex: none; height: 210px; }
   .rep-scene .hero { left: auto; right: -2%; bottom: 0; height: 92%; } .rep-scene:not(.duo) .hero { transform: scaleX(-1); }
-  .rep-scene.duo .hero { height: 62%; bottom: 12%; } .rep-scene.duo .hero.two { left: auto; right: 26%; transform: none; }
+  .rep-scene.duo { color: #fff; background: #2c2f63; } .rep-scene.duo .rs-tx { text-shadow: 0 1px 8px rgba(20,12,40,.55); } .rep-scene.duo .rs-tx span { opacity: .92; }
+  .res-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .rs-tx { position: absolute; z-index: 3; left: 18px; top: 18px; max-width: 56%; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; font-weight: 600; }
   .rs-tx h2 { margin: 0; font: 800 28px/1.1 var(--display); letter-spacing: -.02em; } .rs-tx.long h2 { font-size: 20px; } .rs-tx b { font-size: 15.5px; margin-bottom: 4px; } .rs-tx span { opacity: .78; }
   .acc-card { position: relative; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin: -34px 12px 0; padding: 10px 14px 14px; border-radius: 14px; background: var(--card-2); box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); flex: none; }
@@ -926,6 +933,7 @@
   .rep-scene .place { opacity: .55; }
   .acc-side:last-child { flex-direction: row-reverse; text-align: right; }
   .acc-ring { position: relative; flex: none; width: 66px; height: 66px; --c: var(--loss); }
+  @media (max-width: 350px) { .acc-ring { width: 52px; height: 52px; } .acc-big { font-size: 20px; } }
   .acc-ring.mid { --c: var(--accent); } .acc-ring.hi { --c: var(--win); }
   .acc-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
   .acc-ring > svg > circle { fill: none; stroke: var(--under); stroke-width: 9; }
@@ -1004,8 +1012,7 @@
       body.dock-on .game.mode-play { min-height: 0; }
     }
     body.dock-on .game.mode-play {
-      min-height: calc(100vh - 52px - var(--dock-h, 70px) - env(safe-area-inset-top, 0px) - 24px);
-      min-height: calc(100dvh - 52px - var(--dock-h, 70px) - env(safe-area-inset-top, 0px) - 24px);
+      min-height: calc(var(--svh, 100vh) - 52px - var(--dock-h, 70px) - env(safe-area-inset-top, 0px) - 24px);
       justify-content: center;
     }
     body.dock-on .mtop .logo { display: none; }
@@ -1101,7 +1108,7 @@
     /* fitBoard() shares out what the board leaves: first the coach's words, then the graph */
     .timeline { height: var(--tl-h, 56px); }
     .no-tl .timeline.on { display: none; }
-    .sqbadge { width: calc(var(--bs) / 8 * .56); height: calc(var(--bs) / 8 * .56); }
+    .sqbadge { width: calc(var(--bs) / 8 * .5); height: calc(var(--bs) / 8 * .5); }
     /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
@@ -1218,7 +1225,7 @@
     body.solving .content { padding-bottom: 0; }
     #screen-solve { padding: 0; }
     /* coach, board, then everything else; the buttons are pinned below. The board takes what is left */
-    .solve { --ch: 98px; --dh: 78px; --bs: min(680px, 100vw, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 46px));
+    .solve { --ch: 98px; --dh: 78px; --bs: min(680px, 100vw, calc(var(--svh, 100svh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 46px));
       display: flex; flex-direction: column; align-items: center; padding-bottom: calc(var(--dh) + env(safe-area-inset-bottom, 0px)); }
     .sv-head { display: none; }
     .sv-coach.coach-scene, .sv-rush { order: 1; width: 100%; height: var(--ch); }
@@ -1233,12 +1240,12 @@
     .sv-acts .primary { flex: 1; min-width: 0; font-size: 16px; padding: 14px 6px 17px; white-space: nowrap; } .sv-acts .primary + .acts-row { flex: none; } .sv-acts .acts-row { flex: 1; min-width: 0; } .sv-acts .primary + .acts-row .secondary:not(.ico) { flex: none; padding-inline: 12px; } .sv-acts > .secondary { flex: 1; } .sv-acts .acts-row .secondary { min-height: 54px; } .sv-acts .acts-row .ico { width: 46px; padding: 0 0 3px; } /* a real width: Safari ignores flex-basis when it sizes the row */
   }
   @media (max-width: 1100px) and (max-height: 640px) { /* short phones: the board keeps its size */
-    .solve { --ch: 88px; --dh: 70px; --bs: min(680px, 100vw, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 2px)); }
+    .solve { --ch: 88px; --dh: 70px; --bs: min(680px, 100vw, calc(var(--svh, 100svh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 2px)); }
     .sv-coach .talk { font-size: 12.5px; line-height: 1.25; padding: 6px 11px 7px; } .sv-coach .ctop { font-size: 15px; } .sv-coach .ctxt { margin-top: 1px; }
     .sv-acts { padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (max-width: 1100px) and (orientation: landscape) and (max-height: 520px) {
-    .solve { --ch: 96px; --bs: calc(100svh - 60px); height: calc(100svh - 52px); display: grid; grid-template: "b c" auto "b i" 1fr "b a" auto / var(--bs) minmax(0, 1fr); align-items: stretch; padding: 4px; column-gap: 8px; }
+    .solve { --ch: 96px; --bs: calc(var(--svh, 100svh) - 60px); height: calc(var(--svh, 100svh) - 52px); display: grid; grid-template: "b c" auto "b i" 1fr "b a" auto / var(--bs) minmax(0, 1fr); align-items: stretch; padding: 4px; column-gap: 8px; }
     .sv-acts { position: static; } .sv-info { padding-block: 6px; overflow-y: auto; }
   }
   @media (max-width: 640px) {
@@ -1309,7 +1316,7 @@
     .cp-path > svg { height: 84px; } .cp-path > svg path { stroke-width: 4; } .cp-st:nth-of-type(odd):not(.boss) { padding-top: 20px; } .cp-st { padding-inline: 1px; } .cp-st > b { font-size: 11.5px; overflow-wrap: anywhere; hyphens: auto; } .cp-stars { margin-top: 12px; } .cp-stars svg.i { width: 15px; height: 15px; } .cp-face em { width: 24px; height: 24px; } .cp-face em svg.i { width: 13px; height: 13px; }
     @media (max-width: 350px) { .cp-face { width: 47px; height: 47px; } .cp-st.boss .cp-face { width: 54px; height: 54px; } .cp-face > svg.i { width: 30px; height: 30px; } .cp-st > b { font-size: 11px; } }
     .cp-me { width: 34px; height: 34px; margin-left: -17px; top: -17px; }
-    .cp-sheet { align-items: flex-end; padding: 0; } .cp-card { width: 100%; max-width: 560px; margin: 0 auto; border-radius: 16px 16px 0 0; max-height: 92svh; } .cp-card .scene { height: 164px; } .cp-in { padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px)); } .cp-in h2 { font-size: 25px; } .cp-mini { width: 148px; } .cp-card .talk { font-size: 14.5px; } .cp-in .primary { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px var(--card), inset 0 -4px 0 var(--accent-dark); }
+    .cp-sheet { align-items: flex-end; padding: 0; } .cp-card { width: 100%; max-width: 560px; margin: 0 auto; border-radius: 16px 16px 0 0; max-height: calc(var(--svh, 100svh) * .92); } .cp-card .scene { height: 164px; } .cp-in { padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px)); } .cp-in h2 { font-size: 25px; } .cp-mini { width: 148px; } .cp-card .talk { font-size: 14.5px; } .cp-in .primary { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px var(--card), inset 0 -4px 0 var(--accent-dark); }
     @media (max-width: 350px), (max-height: 620px) { .cp-card .scene { height: 140px; } .cp-card .talk { top: 24px; right: 54px; font-size: 13px; padding: 8px 11px; } .cp-mini { width: 116px; } }
     .cp-goal.on { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; background: var(--card); } .cp-goal svg.i { width: 20px; height: 20px; } .cp-goal .tx { flex: 1; min-width: 0; display: flex; flex-direction: row; gap: 10px; align-items: baseline; white-space: nowrap; } .cp-goal .tx b { flex: none; font: 700 14px/1.2 var(--display); } .cp-goal .tx span { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; } .cp-goal .cp-bar { display: none; }
     .modal.camp .fin-hero { flex-basis: 130px; min-height: 120px; } .modal.camp .fin-hero { --fh: min(22vh, 50vw); } .cp-stars.big svg.i { width: 40px; height: 40px; } .modal.camp .modal-top { padding-top: 16px; } .modal.camp .modal-top h2 { font-size: 24px; } .modal.camp .cp-terms li { font-size: 14px; }
@@ -3385,12 +3392,12 @@ const canPremove = () => phase === 'play' && !over && sided(game) && prefs.premo
 // the board as it will look after the queued premoves
 function premoveBoard() {
   const b = current().board.slice();
-  for (const { from, to } of premoves) {
+  for (const { from, to, promo } of premoves) {
     const p = b[from];
     if (!p) continue;
     const row = to >> 3;
     b[from] = null;
-    b[to] = p[1] === 'P' && (row === 0 || row === 7) ? p[0] + 'Q' : p;
+    b[to] = p[1] === 'P' && (row === 0 || row === 7) ? p[0] + (promo || 'Q') : p;
     if (p[1] === 'K' && Math.abs(to - from) === 2) {
       const rookFrom = to > from ? from + 3 : from - 4;
       b[(from + to) / 2] = b[rookFrom]; b[rookFrom] = null;
@@ -3398,7 +3405,8 @@ function premoveBoard() {
   }
   return b;
 }
-// every square the piece could reach if the opponent's reply allows it: blockers are ignored on purpose
+// every square the piece could reach if the opponent's reply allows it: blockers are ignored on purpose,
+// and a square with your own piece counts too, because the piece may be captured there and this is the recapture
 function premoveTargets(sq) {
   const b = premoveBoard(), p = b[sq];
   if (!p) return [];
@@ -3411,7 +3419,7 @@ function premoveTargets(sq) {
   } else if (t === 'N' || t === 'K') {
     for (const [dr, dc] of (t === 'N' ? KN : KG)) add(r + dr, c + dc);
     const home = col === 'w' ? 60 : 4, cr = current().castle;
-    if (t === 'K' && sq === home) {
+    if (t === 'K' && sq === home && !premoves.some(m => m.from === home)) {
       if (cr[col + 'K'] && b[home + 3] === col + 'R') out.push(home + 2);
       if (cr[col + 'Q'] && b[home - 4] === col + 'R') out.push(home - 2);
     }
@@ -3422,8 +3430,17 @@ function premoveTargets(sq) {
   return out;
 }
 function addPremove(from, to) {
-  premoves.push({ from, to });
-  selected = null;
+  const p = premoveBoard()[from], add = promo => {
+    premoves.push({ from, to, promo });
+    selected = null;
+    renderBoard();
+    if (isHumanTurn()) schedulePremove(); // the rival has answered while the piece was being chosen
+  };
+  if (!p) return;
+  if (p[1] !== 'P' || (to >> 3) % 7 || prefs.autoQueen) { add(); return; }
+  const cands = ['Q', 'R', 'B', 'N'].map(promo => ({ from, to, piece: p, promo }));
+  cands.pre = true;
+  showPromo(cands, true, m => { if (phase === 'play' && !over) add(m.promo); });
   renderBoard();
 }
 function schedulePremove() {
@@ -3431,12 +3448,14 @@ function schedulePremove() {
   const tok = aiToken;
   setTimeout(() => {
     if (tok !== aiToken || !premoves.length || phase !== 'play' || over || pendingPromo || !isHumanTurn()) return;
-    const { from, to } = premoves.shift();
+    const { from, to, promo } = premoves.shift();
     const c = legal.filter(m => m.from === from && m.to === to);
     if (!c.length) { premoves = []; selected = null; renderBoard(); return; } // no longer legal: drop the whole queue
-    commit(c.find(m => m.promo === 'Q') || c[0], true);
+    commit(c.find(m => m.promo === (promo || 'Q')) || c[0], true);
   }, 120);
 }
+// the rival has moved: a piece taken in hand before that stays in hand
+const keepSelected = b => (selected != null && !premoves.length && sided(game) && b[selected] && b[selected][0] === game.human ? selected : null);
 
 // ----- arrows and square marks (right mouse button) -----
 function clearMarks() { marks = { arrows: [], squares: [] }; }
@@ -3566,7 +3585,7 @@ function tryMove(from, to, dragged) {
   } else commit(cands[0], dragged);
 }
 
-function showPromo(cands, dragged) {
+function showPromo(cands, dragged, pick = m => commit(m, dragged)) {
   pendingPromo = cands;
   const col = cands[0].piece[0];
   const box = $('promoBox');
@@ -3574,13 +3593,13 @@ function showPromo(cands, dragged) {
   for (const t of ['Q', 'R', 'B', 'N']) {
     const btn = document.createElement('button');
     btn.innerHTML = `<div class="piece p-${col}${t}"></div>`;
-    btn.onclick = e => { e.stopPropagation(); const m = cands.find(x => x.promo === t); hidePromo(); commit(m, dragged); };
+    btn.onclick = e => { e.stopPropagation(); const m = cands.find(x => x.promo === t); hidePromo(); pick(m); };
     box.appendChild(btn);
   }
   $('promo').classList.remove('hidden');
 }
 function hidePromo() { pendingPromo = null; $('promo').classList.add('hidden'); }
-$('promo').addEventListener('click', () => { hidePromo(); selected = null; render(); });
+$('promo').addEventListener('click', () => { hidePromo(); selected = null; render(); if (phase === 'play' && !over && isHumanTurn()) schedulePremove(); });
 
 function commit(m, dragged) {
   if (trying) { answerTry(m, dragged); return; } // looking for a better move in the review
@@ -3597,7 +3616,7 @@ function commit(m, dragged) {
   const h = { move: m, san };
   history.push(h);
   legal = legalMoves(ns);
-  selected = null;
+  selected = sided(game) && s.turn !== game.human ? keepSelected(ns.board) : null;
   viewIdx = null;
   lastTick = performance.now();
   clearMarks();
@@ -4438,7 +4457,7 @@ const AWARDS = {
   noqueen: { t: 'Без ферзя', d: 'Победить, когда ферзь остался только у соперника', m: 'gold', em: ['piece', 'wQ'] },
   streak5: { t: 'Не остановить', d: 'Пять побед подряд', m: 'gold', em: ['text', '×5'], need: 5 },
   games50: { t: 'Ветеран', d: 'Сыграть 50 партий с ботами', m: 'gold', em: ['text', '50'], need: 50 },
-  brill:   { t: 'Бриллиант', d: 'Найти бриллиантовый ход', m: 'teal', em: ['text', '!!'] },
+  brill:   { t: 'Бриллиант', d: 'Найти бриллиантовый ход', m: 'teal', em: ['bang'] },
   puz1:    { t: 'Есть решение', d: 'Решить первую задачу дня', m: 'teal', em: ['icon', 'half'] },
   puz7:    { t: 'Неделя задач', d: 'Решать задачу дня семь дней подряд', m: 'teal', em: ['text', '7'], need: 7 },
   solve50: { t: 'Тактик', d: 'Решить 50 задач', m: 'silver', em: ['icon', 'target'], need: 50 },
@@ -4460,12 +4479,15 @@ const MEDAL_RIM = (() => { // a scalloped edge
   }
   return d + 'z';
 })();
+const MEDAL_NUDGE = { bK: [0, .2], wR: [0, -1.2], wN: [.6, -.3], wP: [0, -2.1], crown: [0, -.7], target: [-.2, .2], road: [-1.2, -.3], cpu: [0, 1], star: [0, .5], text: [0, .1] };
+const BANG = [-6, 6].map(x => `<g transform="translate(${x} 1.4)"><path d="M-3-10.600a3 3 0 0 1 6 0L1.900 1.800a1.900 1.900 0 0 1-3.800 0z"/><circle cy="8" r="2.800"/></g>`).join('');
 function medalHTML(id) {
   const a = AWARDS[id], [rim, face, shade, rib, ribD] = METAL[a.m || 'gold'];
-  const em = a.bot ? '' : a.em[0] === 'piece' ? `<i class="pc p-${a.em[1]} gloss"></i>` : a.em[0] === 'icon' ? icon(a.em[1]) : a.em[1];
+  const em = a.bot ? '' : a.em[0] === 'piece' ? `<i class="pc p-${a.em[1]} gloss"></i>` : a.em[0] === 'icon' ? icon(a.em[1]) : a.em[0] === 'bang' ? `<svg class="bang" viewBox="-14 -14 28 28" fill="currentColor">${BANG}</svg>` : a.em[1];
+  const nudge = a.bot ? null : MEDAL_NUDGE[a.em[0] === 'text' ? 'text' : a.em[1]];
   if (a.bot) return `<span class="medal" style="aspect-ratio:1">${botAvatar(a.bot, '', 'sad').replace('class="ava', 'style="width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 4px var(--accent)" class="ava')}</span>`;
   return `<span class="medal"><svg viewBox="0 0 64 74" aria-hidden="true"><path d="M17 44 9 69l9.500-2.500L25 74l9-24z" fill="${rib}"/><path d="M47 44l8 25-9.500-2.500L39 74l-9-24z" fill="${ribD}"/>
-    <path d="${MEDAL_RIM}" fill="${rim}"/><circle cx="32" cy="30" r="22.500" fill="${face}"/><path d="M48 14.200A22.500 22.500 0 0 1 16.200 46 26 26 0 0 0 48 14.200z" fill="${shade}"/></svg><span class="em">${em}</span></span>`;
+    <path d="${MEDAL_RIM}" fill="${rim}"/><circle cx="32" cy="30" r="22.500" fill="${face}"/><path d="M48 14.200A22.500 22.500 0 0 1 16.200 46 26 26 0 0 0 48 14.200z" fill="${shade}"/></svg><span class="em"${nudge ? ` style="--nx:${nudge[0]};--ny:${nudge[1]}"` : ''}>${em}</span></span>`;
 }
 const botGames = () => profile.games.filter(g => g.mode === 'ai' && !g.imported);
 const fairGame = g => g.undone === false || (g.undone == null && g.rated);
@@ -4882,12 +4904,13 @@ function undo() {
   let n = 1;
   if (game.mode === 'ai' && current().turn === game.human) n = 2;
   n = Math.min(n, history.length);
-  for (let i = 0; i < n; i++) { states.pop(); history.pop(); }
+  const live = isLive(), gone = [];
+  for (let i = 0; i < n; i++) { states.pop(); gone.push(history.pop().move); }
   legal = legalMoves(current());
   selected = null; viewIdx = null;
   lastTick = performance.now();
   saveLive();
-  render();
+  render(live ? gone : null, true);
   maybeAI();
 }
 
@@ -5633,7 +5656,7 @@ function goTo(idx) {
   selected = null;
   clearMarks();
   if (idx === prev + 1) { render(history[idx - 1].move); moveFx(history[idx - 1], true); }
-  else render();
+  else render(idx === prev - 1 ? history[idx].move : null, true);
 }
 
 // ----- clock -----
@@ -5655,7 +5678,7 @@ function fmtTime(ms) {
 }
 
 // ---------- Rendering ----------
-function render(animMove) {
+function render(animMove, back) {
   const gl = $('gameLayout');
   gl.classList.toggle('with-eval', phase === 'review');
   gl.classList.toggle('mode-setup', phase === 'setup');
@@ -5664,14 +5687,14 @@ function render(animMove) {
   for (const k of ['report', 'moments', 'train', 'moves']) gl.classList.toggle('step-' + k, phase === 'review' && reviewTab === k);
   setTopTitle();
   renderVenue();
-  renderBoard(animMove);
+  renderBoard(animMove, back);
   renderPlayers();
   renderCoachBar(); // before the panel: the dock's board-fitting measures the coach bar
   renderPanel();
   renderEval();
 }
 
-function renderBoard(animMove) {
+function renderBoard(animMove, back) {
   const idx = viewIndex();
   const shown = trying && trying.shown; // the move just tried in the review
   const real = shown ? shown.state : states[idx];
@@ -5682,7 +5705,7 @@ function renderBoard(animMove) {
   const interactive = canInteract() || premoving;
   let targets = new Map();
   if (selected != null && prefs.hints) {
-    if (premoving) targets = new Map(premoveTargets(selected).filter(q => !s.board[q] || s.board[q][0] !== game.human).map(q => [q, {}]));
+    if (premoving) targets = new Map(premoveTargets(selected).map(q => [q, {}]));
     else targets = new Map(legal.filter(m => m.from === selected).map(m => [m.to, m]));
   }
   const lastMove = shown ? shown.move : idx > 0 ? history[idx - 1].move : null;
@@ -5731,7 +5754,7 @@ function renderBoard(animMove) {
   boardEl.classList.toggle('locked', !interactive);
   $('reviewBadge').classList.toggle('hidden', !(phase === 'play' && !isLive()));
   renderArrows();
-  if (animMove && prefs.animate) animate(animMove);
+  if (animMove && fxOn()) animate(animMove, back);
 }
 
 function arrowSVG(from, to, color, flip = flipped) {
@@ -5787,20 +5810,26 @@ function renderEval() {
   lbl.className = 'lbl ' + ((whiteAhead === whiteAtBottom) ? 'bottom' : 'top');
 }
 
-function animate(m) {
-  const pairs = [[m.from, m.to]];
-  if (m.flag === 'castleK') pairs.push([m.from + 3, m.from + 1]);
-  if (m.flag === 'castleQ') pairs.push([m.from - 4, m.from - 1]);
-  for (const [from, to] of pairs) {
-    const el = boardEl.querySelector(`.sq[data-sq="${to}"] .piece`);
+// a move forward slides to its square; moves taken back slide home, slower, and what they captured fades in
+function animate(moves, back) {
+  const list = [].concat(moves), run = [], fade = [];
+  for (const m of list) {
+    const pairs = [[m.from, m.to]];
+    if (m.flag === 'castleK') pairs.push([m.from + 3, m.from + 1]);
+    if (m.flag === 'castleQ') pairs.push([m.from - 4, m.from - 1]);
+    run.push(...(back ? pairs.map(([a, b]) => [b, a]) : pairs));
+    if (back) fade.push(m.flag === 'ep' ? (m.from >> 3) * 8 + (m.to & 7) : m.to);
+  }
+  const at = sq => boardEl.querySelector(`.sq[data-sq="${sq}"] .piece`), opts = { duration: back ? 300 : 190, easing: back ? 'cubic-bezier(.35,0,.15,1)' : 'cubic-bezier(.25,.6,.3,1)' };
+  for (const [from, to] of run) {
+    const el = at(to), a = disp(from), b = disp(to);
     if (!el) continue;
-    const a = disp(from), b = disp(to);
-    el.style.transition = 'none';
     el.style.zIndex = 10;
-    el.style.transform = `translate(${((a & 7) - (b & 7)) * 100}%, ${((a >> 3) - (b >> 3)) * 100}%)`;
-    el.getBoundingClientRect();
-    el.style.transition = 'transform .17s ease-out';
-    el.style.transform = '';
+    el.animate([{ transform: `translate(${((a & 7) - (b & 7)) * 100}%, ${((a >> 3) - (b >> 3)) * 100}%)` }, { transform: 'none' }], opts).onfinish = () => { el.style.zIndex = ''; };
+  }
+  for (const sq of fade) {
+    const el = run.some(p => p[1] === sq) ? null : at(sq);
+    if (el) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
 }
 
@@ -5993,26 +6022,29 @@ function renderDock() {
 }
 
 // phone: size the board so the app bar, move strip, both player bars and the bottom bar all fit on one screen
-let safeTop = null;
+// the height really on the screen. An iPhone app opened from the home screen counts the strip with the clock into 100vh,
+// so every page came out taller than the screen; the *small* viewport (browser toolbars shown) does not change while the page scrolls
+function measure(css) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:0;visibility:hidden;pointer-events:none;' + css;
+  document.body.appendChild(el);
+  const v = el.offsetHeight;
+  el.remove();
+  return v;
+}
+function viewHeight() {
+  const v = Math.min(window.innerHeight, measure('height:100vh;height:100svh') || window.innerHeight);
+  document.documentElement.style.setProperty('--svh', v + 'px');
+  return v;
+}
+viewHeight();
+for (const e of ['resize', 'pageshow', 'orientationchange']) window.addEventListener(e, viewHeight);
 function fitBoard() {
-  const rootStyle = document.documentElement.style;
+  const root = document.documentElement, rootStyle = root.style;
   const mobile = matchMedia('(max-width: 1100px)').matches;
-  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); $('gameLayout').classList.remove('no-tl'); return; }
-  if (safeTop == null) {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
-    document.body.appendChild(probe);
-    safeTop = probe.offsetHeight;
-    probe.remove();
-  }
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); $('gameLayout').classList.remove('no-tl'); root.classList.remove('one-page'); return; }
   // getBoundingClientRect also measures position:fixed elements (offsetParent is null for those)
-  // use the *small* viewport height (browser toolbars shown): it does not change while the page scrolls,
-  // so the board does not jump when Safari/Chrome hide or show their address bar
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;top:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
-  document.body.appendChild(probe);
-  const viewH = Math.min(window.innerHeight, probe.offsetHeight || window.innerHeight);
-  probe.remove();
+  const safeTop = measure('height:env(safe-area-inset-top,0px)'), viewH = viewHeight();
   const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
   const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth;
   const dockH = dockPinned ? h($('mdock')) + 12 : 6, review = phase === 'review';
@@ -6039,6 +6071,9 @@ function fitBoard() {
     if (review && $('timeline').clientHeight !== was) renderTimeline(); // it is drawn to its height
   }
   rootStyle.setProperty('--bs-base', size + 'px');
+  const one = dockPinned && !(review && reviewTab === 'report') && document.querySelector('.layout').offsetHeight <= viewH + 1;
+  root.classList.toggle('one-page', one);
+  if (one && window.scrollY) window.scrollTo(0, 0);
 }
 let lastFitW = 0, fitTimer = null;
 window.addEventListener('resize', () => {
@@ -6202,6 +6237,43 @@ function renderWait(rep) {
   q('.aw-full').textContent = wantFull() && FullNet.state === 'loading' && FullNet.pct ? `Полный Stockfish загружается: ${FullNet.pct}%. Это один раз, а пока считает лёгкий.` : '';
 }
 
+// the banner of a finished game between people: the winner's king stands in the light, the other one lies on the board
+function resultArtHTML(win, me) {
+  const mood = win && me && win !== me ? 'loss' : win ? 'win' : 'draw', H = 226, X = win ? 1306 : 1330, f = n => +n.toFixed(1);
+  const [sky, floor, dark, sun, far, near] = {
+    win: [['#2c2f63', '#7a4c8c', '#e0757a', '#ffc47c'], ['#ffcf94', '#d98f86', '#7d5686'], ['#b8697c', '#70487c', '#35264f'], '#fff0c4', '#a85f86', '#6f4680'],
+    loss: [['#141a3a', '#23356a', '#39649a', '#7fb0c9'], ['#a9cbd8', '#6d8fb0', '#3b4a78'], ['#567aa0', '#374e7e', '#1b2347'], '#eef6ff', '#35568a', '#26396b'],
+    draw: [['#262a55', '#4d4b8a', '#8d74b0', '#e3b5bd'], ['#ecc9c6', '#ab8fb4', '#5d5488'], ['#8c71a3', '#594f88', '#2b2851'], '#fff3e2', '#75639f', '#50488a'],
+  }[mood];
+  const grad = (id, c) => `<linearGradient id="${id}" x2="0" y2="1">${c.map((q, i) => `<stop offset="${f(i / (c.length - 1))}" stop-color="${q}"/>`).join('')}</linearGradient>`;
+  let board = '', n = 0;
+  const rows = [0];
+  for (let d = 6; rows[rows.length - 1] < 200; d *= 1.42) rows.push(rows[rows.length - 1] + d);
+  for (let k = 0; k + 1 < rows.length; k++) {
+    const a = rows[k] + 6, b = rows[k + 1] + 6, x = (c, d) => f(X + c * d * .95);
+    for (let c = -30; c < 12; c++) if ((c + k) & 1) board += `M${x(c, a)} ${f(H + rows[k])}H${x(c + 1, a)}L${x(c + 1, b)} ${f(H + rows[k + 1])}H${x(c, b)}z`;
+  }
+  const piece = (k, x, y, size, turn = 0) => { // (x, y) is the middle of the foot
+    const id = 'ra' + n++, q = size / 100, wide = turn ? size * .5 : size * .36;
+    return `<ellipse cx="${f(x + (turn ? size * .4 : size * .12))}" cy="${y + 2}" rx="${f(wide)}" ry="${f(size * .07)}" fill="#160d2a" opacity=".4"/>
+      <g transform="translate(${x} ${y}) rotate(${turn}) translate(${f(-size / 2)} ${f(-size * (turn ? .74 : .9))}) scale(${f(q * 100) / 100})">${neoPiece(k, 'art').replace('id="g"', `id="${id}"`).replace(/url\(#g\)/g, `url(#${id})`)}</g>`;
+  };
+  const lose = win && opp(win);
+  const men = win ? piece(win + 'P', 1188, 268, 66) + piece(win + 'P', 1512, 268, 74) + piece(win + 'K', X, 330, 256) + piece(lose + 'K', X + 98, 310, 138, 82)
+    : piece('wK', X - 62, 330, 206) + piece('bK', X + 96, 330, 206);
+  const cloud = (x, y, q, o) => `<path transform="translate(${x} ${y}) scale(${q})" d="M0 20a10 10 0 0 1 2-19.800A17 17 0 0 1 34-6a14 14 0 0 1 24 7 9.500 9.500 0 0 1 14 19z" fill="#fff" opacity="${o}"/>`;
+  const stars = [[60, 40], [210, 84], [380, 36], [530, 92], [690, 44], [830, 30], [905, 118], [1010, 52], [1096, 104], [1150, 30], [1420, 38], [1486, 96], [1530, 44]];
+  return `<svg class="res-art" viewBox="0 0 1560 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs>${grad('raSky', sky)}${grad('raFloor', floor)}${grad('raDark', dark)}
+    <linearGradient id="raVeil"><stop offset=".5" stop-color="${sky[0]}" stop-opacity=".62"/><stop offset=".78" stop-color="${sky[0]}" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 0h1560v${H + 2}H0z" fill="url(#raSky)"/>${stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1.4 + i % 3 * .5}" fill="#fff" opacity=".7"/>`).join('')}
+    <circle cx="${X}" cy="168" r="176" fill="${sun}" opacity=".13"/><circle cx="${X}" cy="168" r="132" fill="${sun}" opacity=".2"/><circle cx="${X}" cy="168" r="88" fill="${sun}" opacity=".95"/>
+    ${cloud(860, 120, 1.3, .16)}${cloud(1424, 124, 1.35, .22)}${cloud(300, 100, 1.5, .16)}
+    <path d="M0 ${H + 2}v-50l90-40 80 34 96-56 110 62 90-34 100 46 110-52 96 44 120-60 100 58 84-36 120 48 110-46 104 40 90-38 60 24v56z" fill="${far}" opacity=".75"/>
+    <path d="M0 ${H + 2}v-22c130-34 240-20 380-6s260 8 400-6 260-14 400 0 250 10 380-8v42z" fill="${near}"/>
+    <path d="M0 ${H}h1560v194H0z" fill="url(#raFloor)"/><path d="${board}" fill="url(#raDark)"/>
+    <path d="M${X - 40} ${H}h108l110 194H${X - 150}z" fill="${sun}" opacity=".16"/><path d="M0 0h1560v420H0z" fill="url(#raVeil)"/>${men}</svg>`;
+}
+
 function renderReport() {
   const r = reviewRecord, rep = $('tabReport');
   if (!anView) {
@@ -6215,7 +6287,7 @@ function renderReport() {
   const score = r.unfinished ? '' : (!r.winner ? '½–½' : r.winner === 'w' ? '1–0' : '0–1') + (r.reason ? ', ' + esc(r.reason) : '');
   const head = `<div class="rs-tx${r.names && !sided(r) ? ' long' : ''}"><h2>${title}</h2>${score ? `<b>${score}</b>` : ''}<span>${fmtDate(r.date, 'long')}</span>${on ? `<span>${esc(on)}</span>` : ''}</div>`;
   const scene = ai ? `${PLACE(r.level)}<div class="hero live ${mood}">${MASCOT(r.level, mood)}</div>`
-    : `${PLACE(2)}<div class="hero two live">${MASCOT(2, r.winner === 'b' ? 'sad' : '')}</div><div class="hero live">${MASCOT(4, r.winner === 'w' ? 'sad' : '')}</div>`;
+    : resultArtHTML(r.winner, sided(r) ? r.human : null);
   const ring = col => {
     const v = acc[col], L = 2 * Math.PI * 44;
     return `<div class="acc-side"><div class="acc-ring ${v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'low'}">
@@ -6699,11 +6771,14 @@ boardEl.addEventListener('pointerdown', e => {
   const sq = +sqEl.dataset.sq;
   if (canPremove()) {
     e.preventDefault();
-    const q = premoveBoard()[sq], mine = q && q[0] === game.human;
-    if (!mine && selected != null && premoveTargets(selected).includes(sq)) { addPremove(selected, sq); return; }
-    const was = selected === sq;
-    selected = mine ? sq : null;
-    if (mine) startDrag(e, sq, q, was);
+    const q = premoveBoard()[sq], mine = q && q[0] === game.human, was = selected === sq;
+    const via = selected != null && !was && premoveTargets(selected).includes(sq) ? selected : null;
+    if (mine) { // a tap on your own piece in reach is a recapture; dragging it off is a move of that piece
+      selected = sq;
+      startDrag(e, sq, q, was);
+      drag.via = via;
+    } else if (via != null) { addPremove(via, sq); return; }
+    else if (selected != null) selected = null;
     else premoves = []; // a click past the pieces cancels the queue
     renderBoard();
     return;
@@ -6763,13 +6838,14 @@ function onDragEnd(e) {
   window.removeEventListener('pointerup', onDragEnd);
   window.removeEventListener('pointercancel', onDragEnd);
   if (!drag) return;
-  const { from, ghost, wasSelected } = drag;
+  const { from, ghost, wasSelected, via } = drag;
   ghost.remove();
   drag = null;
   const sqEl = squareAt(e.clientX, e.clientY);
   const to = sqEl ? +sqEl.dataset.sq : null;
   if (canPremove()) {
     if (to != null && to !== from && premoveTargets(from).includes(to)) { addPremove(from, to); return; }
+    if (to === from && via != null) { addPremove(via, to); return; }
   } else if (canInteract() && to != null && to !== from && legal.some(m => m.from === from && m.to === to)) {
     tryMove(from, to, true);
     if (pendingPromo) renderBoard();
@@ -7287,7 +7363,9 @@ function netSync(st) {
   if (net.sent && k >= net.sent.n) net.sent = null; // our move has arrived
   const wait = !!net.sent && k === list.length && n0 === k + 1;
   const back = !wait && k < n0;
+  let gone = [];
   if (back) {
+    if (isLive() && n0 - k < 3) gone = history.slice(k).map(h => h.move);
     states.length = k + 1; history.length = k;
     legal = legalMoves(current());
     premoves = []; selected = null; viewIdx = null;
@@ -7301,7 +7379,7 @@ function netSync(st) {
     states.push(applyMove(s, m));
     legal = legalMoves(current());
   }
-  if (added) { selected = null; viewIdx = null; clearMarks(); if (pendingPromo) hidePromo(); }
+  if (added) { selected = isHumanTurn() ? keepSelected(current().board) : null; viewIdx = null; clearMarks(); if (pendingPromo && !pendingPromo.pre) hidePromo(); }
   // the same numbers again mean "as of the last move": our own countdown is closer to the truth then
   const c = { n: list.length, w: +st.wtime, b: +st.btime }, o = game.base;
   if (!wait && (back || !o || o.n !== c.n || o.w !== c.w || o.b !== c.b)) { times = { w: c.w, b: c.b }; lastTick = performance.now(); game.base = c; }
@@ -7314,7 +7392,7 @@ function netSync(st) {
   if (phase !== 'play') return; // the game was called off
   if (!ended) saveLive();
   if (added || back || ended) {
-    render(added === 1 && h ? h.move : null);
+    if (!added && gone.length) render(gone, true); else render(added === 1 && h ? h.move : null);
     if (added && h) moveFx(h, added === 1);
     if (ended && over.winner && !(added && h.san.includes('#'))) kingFall(120);
     if (added && !ended) schedulePremove();
@@ -7531,7 +7609,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.5';
+const APP_VERSION = '2026-12-29.6';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
