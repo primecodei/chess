@@ -573,10 +573,10 @@
   .sq:nth-child(3n+1) { --tx: 33%; } .sq:nth-child(3n+2) { --tx: 100%; } .sq:nth-child(5n+1) { --tx: 67%; }
   .sq:nth-child(7n+1) { --ty: 33%; } .sq:nth-child(7n+3) { --ty: 67%; } .sq:nth-child(7n+4) { --ty: 100%; } .sq:nth-child(11n+5) { --ty: 50%; }
   /* the Miami set: one picture for the whole board, every square shows its own part of it */
-  html[data-board="miami"] { --light: #fbf0e8; --dark: #4b89ab; --light-hl: #ffe08a; --dark-hl: #a9c07c; }
+  html[data-board="miami"] { --light: #fbf0e8; --dark: #4b89ab; --light-hl: #aef3d9; --dark-hl: #78c8bd; }
   html[data-board="miami"] .sq, .miami-sq { background-image: url(themes/miami/board.webp); background-size: 808% 808%; }
-  html[data-board="miami"] :is(.sq.light.last, .sq.light.sel) { background-image: linear-gradient(#ffd860b8, #ffd860b8), url(themes/miami/board.webp); background-size: auto, 808% 808%; }
-  html[data-board="miami"] :is(.sq.dark.last, .sq.dark.sel) { background-image: linear-gradient(#f2d45e99, #f2d45e99), url(themes/miami/board.webp); background-size: auto, 808% 808%; }
+  html[data-board="miami"] :is(.sq.light.last, .sq.light.sel) { background-image: linear-gradient(#a1f3d6d9, #a1f3d6d9), url(themes/miami/board.webp); background-size: auto, 808% 808%; }
+  html[data-board="miami"] :is(.sq.dark.last, .sq.dark.sel) { background-image: linear-gradient(#8ff0c89e, #8ff0c89e), url(themes/miami/board.webp); background-size: auto, 808% 808%; }
   html[data-board="miami"] .sq:nth-child(8n+1) { --tx: 0.07%; }  html[data-board="miami"] .sq:nth-child(8n+2) { --tx: 14.34%; }  html[data-board="miami"] .sq:nth-child(8n+3) { --tx: 28.6%; }  html[data-board="miami"] .sq:nth-child(8n+4) { --tx: 42.87%; }  html[data-board="miami"] .sq:nth-child(8n+5) { --tx: 57.13%; }  html[data-board="miami"] .sq:nth-child(8n+6) { --tx: 71.4%; }  html[data-board="miami"] .sq:nth-child(8n+7) { --tx: 85.66%; }  html[data-board="miami"] .sq:nth-child(8n+8) { --tx: 99.93%; }
   html[data-board="miami"] .sq:nth-child(n+1):nth-child(-n+8) { --ty: 0.07%; }  html[data-board="miami"] .sq:nth-child(n+9):nth-child(-n+16) { --ty: 14.34%; }  html[data-board="miami"] .sq:nth-child(n+17):nth-child(-n+24) { --ty: 28.6%; }  html[data-board="miami"] .sq:nth-child(n+25):nth-child(-n+32) { --ty: 42.87%; }  html[data-board="miami"] .sq:nth-child(n+33):nth-child(-n+40) { --ty: 57.13%; }  html[data-board="miami"] .sq:nth-child(n+41):nth-child(-n+48) { --ty: 71.4%; }  html[data-board="miami"] .sq:nth-child(n+49):nth-child(-n+56) { --ty: 85.66%; }  html[data-board="miami"] .sq:nth-child(n+57):nth-child(-n+64) { --ty: 99.93%; }
   .sq.light.pre, .sq.dark.pre { background: color-mix(in srgb, #e0503c 62%, var(--light)); }
@@ -7705,7 +7705,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.8';
+const APP_VERSION = '2026-12-29.9';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
