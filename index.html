@@ -164,16 +164,18 @@
     #screen-game { padding: 10px 20px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
   }
   @media (max-width: 1100px) {
+    /* opened from the home screen, an iPhone keeps a strip at the bottom for its own gesture bar: the tab bar grows by it */
+    :root { --tab-safe: max(0px, env(safe-area-inset-bottom, 0px) - 10px); --tab-h: calc(64px + var(--tab-safe)); }
     .layout { flex-direction: column; }
     .sidebar {
       position: fixed; bottom: 0; left: 0; right: 0; top: auto; z-index: 60;
-      width: 100%; height: 64px; flex-direction: row; justify-content: space-around; align-items: stretch;
-      padding: 0 4px env(safe-area-inset-bottom); border-right: none; border-top: 1px solid var(--line);
+      width: 100%; height: var(--tab-h); flex-direction: row; justify-content: space-around; align-items: stretch;
+      padding: 0 max(4px, env(safe-area-inset-right, 0px)) var(--tab-safe) max(4px, env(safe-area-inset-left, 0px)); border-right: none; border-top: 1px solid var(--line);
       background: rgba(24,28,27,.96); backdrop-filter: blur(10px);
     }
     .brand, .side-user, .side-sf { display: none; }
     .nav-item { flex: 1; flex-direction: column; justify-content: center; gap: 3px; font-size: 11px; padding: 6px 4px; border-radius: 0; background: none !important; }
-    .content { padding-bottom: 72px; }
+    .content { padding-bottom: calc(var(--tab-h) + 8px); }
     .screen { padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   }
 
@@ -1026,6 +1028,7 @@
     body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 61; background: var(--side); }
     .mtop {
       display: flex; align-items: center; gap: 10px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 55;
+      margin-top: env(safe-area-inset-top, 0px); /* its place in the page is below the clock too, or it would cover what follows */
       height: 52px; padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
       background: rgba(24,28,27,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
     }
@@ -1073,7 +1076,7 @@
     .game.mode-setup .panel { margin-top: 0; }
     .game.mode-setup .setup { overflow: visible; }
     .game.mode-setup .setup-foot {
-      position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+      position: sticky; bottom: var(--tab-h); z-index: 5;
       background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
     }
     /* the review on a phone: the result is a page of its own, every other step is the board with the coach above it */
@@ -7464,7 +7467,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.3';
+const APP_VERSION = '2026-12-29.4';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
