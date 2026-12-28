@@ -1235,6 +1235,69 @@
   }
   @media (max-width: 350px) { .th-grid { grid-template-columns: 1fr; } .sv-acts .primary { font-size: 14px; padding-inline: 2px; } .sv-acts .primary + .acts-row .secondary:not(.ico) { padding-inline: 8px; } }
 
+  /* ---------- Campaign ---------- */
+  .tone-c1 { --tone: #a5e3c4; } .tone-c2 { --tone: #b6d957; } .tone-c3 { --tone: #ffd45e; } .tone-c4 { --tone: #ff9d57; } .tone-c5 { --tone: #6fc3f2; } .tone-c6 { --tone: #a895f2; } .tone-c7 { --tone: #f78fb8; } .tone-c8 { --tone: #ea5b4c; }
+  .g-bc1 { background: #a5e3c4; } .g-bc2 { background: #b6d957; } .g-bc3 { background: #ffd45e; } .g-bc4 { background: #ff9d57; } .g-bc5 { background: #6fc3f2; } .g-bc6 { background: #a895f2; } .g-bc7 { background: #f78fb8; } .g-bc8 { background: #ea5b4c; }
+  .cp-hero { height: clamp(300px, 40vh, 400px); border-radius: 12px; }
+  .cp-hero .hero { left: 46%; bottom: -3%; height: 92%; }
+  .cp-hero .vs { right: auto; max-width: 45%; top: 50%; transform: translateY(-50%); } .cp-hero .vs h2 { font-size: clamp(30px, 3.6vw, 52px); }
+  .cp-hero .talk { left: calc(46% + clamp(276px, 36.800vh, 368px) * .92); right: 24px; top: 20%; max-width: 290px; width: fit-content; font-size: 16px; padding: 13px 16px; }
+  .cp-total { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
+  .cp-rank { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 8px; overflow: hidden; max-width: 560px; }
+  .cp-rank i { height: 46px; display: flex; align-items: center; justify-content: center; background: var(--light); } .cp-rank i:nth-child(even) { background: var(--dark); }
+  .cp-rank i.on { background: var(--light-hl); } .cp-rank i.on:nth-child(even) { background: var(--dark-hl); } .cp-rank .pc { width: 44px; height: 44px; background-size: 100%; }
+  .cp-sum { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; margin-left: auto; } .cp-sum b { font: 800 20px/1 var(--display); } .cp-sum svg.i { width: 22px; height: 22px; color: var(--accent); }
+  #cpMap { display: flex; flex-direction: column; gap: 14px; }
+  .cp-ch { border-radius: 12px; }
+  .cp-ch.scene { padding: 18px 20px 20px; } .cp-ch.scene > :not(.place) { position: relative; } .cp-ch.scene .place { opacity: .6; }
+  .cp-ch .tx { flex: 1; min-width: 0; } .cp-ch .tx b { display: block; font: 800 24px/1.15 var(--display); } .cp-ch.scene .tx span { color: inherit; } .cp-ch .tx span { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1.4; max-width: 640px; }
+  .cp-head { display: flex; align-items: flex-start; gap: 14px; }
+  .cp-n { flex: none; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #1d1830; color: #fff; font: 800 21px/1 var(--display); } .cp-n svg.i { width: 24px; height: 24px; color: var(--accent); }
+  .cp-ch .cp-head .cp-sum { background: #1d1830; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 14px; } .tone-9 .cp-n, .tone-9 .cp-head .cp-sum { background: #06171c; }
+  .cp-ch.off { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: var(--card); color: var(--muted); } .cp-ch.off .cp-n { background: var(--card-2); color: var(--muted); } .cp-ch.off .tx b { font-size: 18px; color: var(--text-2); } .cp-ch.off .tx span { font-size: 14px; } .cp-ch.off > svg.i { color: var(--faint); }
+  .cp-path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 26px; } .cp-path.one { grid-template-columns: 1fr; }
+  .cp-path > svg { position: absolute; left: 0; top: 0; width: 100%; height: 118px; pointer-events: none; } .cp-path > svg path { fill: none; stroke: #1d1830; stroke-width: 5; stroke-dasharray: 1 13; stroke-linecap: round; opacity: .55; }
+  .cp-st { position: relative; border: none; background: none; padding: 0 2px; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .cp-st:nth-of-type(odd) { padding-top: 26px; } .cp-st.boss { padding-top: 0; } .cp-path.one .cp-st { padding-top: 0; }
+  .cp-face { position: relative; width: 84px; height: 84px; border-radius: 22px; background: #fff8ea; box-shadow: 0 0 0 4px #1d1830, 0 9px 0 0 #1d1830; display: flex; align-items: center; justify-content: center; transition: transform .16s cubic-bezier(.2,.9,.3,1.5); }
+  .cp-st.boss .cp-face { width: 104px; height: 104px; border-radius: 28px; background: #ffd45e; } .cp-face .mascot { width: 100%; height: 100%; border-radius: inherit; } .cp-face > svg.i { width: 54px; height: 54px; color: #1d1830; }
+  .cp-st:not(:disabled):hover .cp-face { transform: translateY(-4px); } .cp-st.cur .cp-face { box-shadow: 0 0 0 4px #1d1830, 0 0 0 9px var(--accent), 0 13px 0 5px #1d1830; }
+  .cp-st.off { cursor: default; } .cp-st.off .cp-face { background: #cfd3cd; } .cp-st.off .cp-face > svg { filter: grayscale(1); opacity: .5; }
+  .cp-face em { position: absolute; right: -6px; bottom: -8px; width: 30px; height: 30px; border-radius: 50%; background: #1d1830; color: #fff; display: flex; align-items: center; justify-content: center; } .cp-face em svg.i { width: 16px; height: 16px; }
+  .cp-me { position: absolute; z-index: 2; left: 50%; top: -22px; width: 48px; height: 48px; margin-left: -24px; background-size: 100%; animation: cpHop 1.6s ease-in-out infinite; pointer-events: none; } .cp-st:nth-of-type(odd):not(.boss) .cp-me { top: -4px; } .cp-st.cur .cp-face { margin-top: 0; }
+  @keyframes cpHop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+  .cp-st > b { margin-top: 5px; font-size: 14px; font-weight: 750; line-height: 1.2; }
+  .cp-stars { display: inline-flex; gap: 1px; margin-top: 17px; } .cp-stars i { display: flex; color: rgba(29,24,48,.28); } .cp-stars i.on { color: #fff; filter: drop-shadow(0 0 0 #1d1830); } .cp-stars svg.i { width: 21px; height: 21px; } .cp-stars i.on svg.i path { stroke: #1d1830; fill: #ffc53d; stroke-width: 2; }
+  .cp-stars.big { margin: 4px 0 2px; gap: 6px; } .cp-stars.big i { color: var(--card-2); } .cp-stars.big svg.i { width: 50px; height: 50px; } .cp-stars.big i:nth-child(2) { transform: translateY(-7px); } .cp-stars.big i.on { animation: medal .45s calc(.25s + var(--k, 0s)) cubic-bezier(.2,.9,.3,1.4) backwards; } .cp-stars.big i:nth-child(2) { --k: .16s; } .cp-stars.big i:nth-child(3) { --k: .32s; }
+  .cp-terms { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; text-align: left; } .cp-terms li { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 15px; font-weight: 600; line-height: 1.3; } .cp-terms svg.i { width: 22px; height: 22px; color: var(--hover); } .cp-terms li.on { color: var(--text); } .cp-terms li.on svg.i { color: var(--accent); }
+  .cp-note { margin: 12px 0 0; font-size: 14px; } .cp-end { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--card-2); color: var(--text) !important; font-size: 15px !important; line-height: 1.4; }
+  .modal:not(.camp) #modalCamp { display: none; } .modal.camp .modal-body > :not(#modalCamp):not(#modalBoard) { display: none; } #modalCamp { display: flex; flex-direction: column; gap: 10px; }
+  .modal.camp .modal-top { padding-bottom: 14px; } .modal.camp .modal-top h2 { font-size: 30px; }
+  .cp-card { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; border-radius: 16px; background: var(--card); animation: talk .25s cubic-bezier(.2,.9,.3,1.2); }
+  .cp-card .scene { height: 200px; } .cp-card .hero { left: 2%; bottom: -3%; height: 94%; } .cp-card .talk { left: 47%; right: 18px; top: 30%; width: fit-content; font-size: 15.5px; padding: 11px 14px; }
+  .cp-x { position: absolute; z-index: 5; right: 10px; top: 10px; width: 36px; height: 36px; border: none; border-radius: 50%; background: rgba(24,28,27,.82); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .cp-in { padding: 18px 22px 22px; display: flex; flex-direction: column; } .cp-in small { color: var(--muted); font-size: 14px; font-weight: 600; } .cp-in h2 { margin: 2px 0 0; font: 800 28px/1.15 var(--display); } .cp-in .primary { margin-top: 20px; } .cp-in .secondary { margin-top: 10px; } .cp-in .link { align-self: center; margin-top: 12px; }
+  .cp-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .cp-facts span { padding: 5px 10px; border-radius: 8px; background: var(--card-2); font-size: 13.5px; font-weight: 700; } .cp-mini { width: 176px; margin: 14px 0 2px; }
+  .open-card.goal .tx { flex: 1; min-width: 0; } .open-card.goal { flex-wrap: wrap; } .cp-bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: var(--card-2); overflow: hidden; } .cp-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .3s; }
+  .cp-goal { display: none; }
+  .ava .mascot { transform: scale(1.18); transform-origin: 50% 16%; } .ava.coach-art .mascot { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .cp-me { animation: none; } }
+  @media (max-width: 1100px) {
+    .nav-item[data-nav="profile"] { display: none; } /* the avatar in the top bar leads there */
+    .cp-hero { height: auto; min-height: 330px; border-radius: 12px; } .cp-hero .vs { position: relative; left: auto; top: auto; transform: none; max-width: none; padding: 18px; min-height: 330px; display: flex; flex-direction: column; align-items: flex-start; } .cp-hero .vs p { max-width: 62%; } .cp-hero .vs .go { margin-top: auto; width: 100%; } .cp-hero .vs .go .primary { width: 100%; }
+    .cp-hero .hero { left: auto; right: -5%; bottom: 0; height: min(68%, 62vw); } .cp-hero .vs { z-index: 2; } .cp-hero .talk { display: none; }
+    .cp-total { padding: 12px; gap: 12px; } .cp-rank i { height: 34px; } .cp-rank .pc { width: 32px; height: 32px; } .cp-total .cp-sum { font-size: 13px; } .cp-total .cp-sum b { font-size: 17px; }
+    .cp-ch.scene { padding: 14px 10px 16px; } .cp-head { gap: 10px; flex-wrap: wrap; } .cp-ch .cp-head .tx b { font-size: 21px; line-height: 42px; } .cp-ch .cp-head .tx { display: contents; } .cp-ch .cp-head .tx b { flex: 1; } .cp-ch .cp-head .tx span { order: 5; flex: 1 1 100%; margin: 0; font-size: 14.5px; }
+    .cp-face { width: 54px; height: 54px; border-radius: 15px; box-shadow: 0 0 0 3px #1d1830, 0 6px 0 0 #1d1830; } .cp-st.boss .cp-face { width: 64px; height: 64px; border-radius: 18px; } .cp-face > svg.i { width: 36px; height: 36px; } .cp-st.cur .cp-face { box-shadow: 0 0 0 3px #1d1830, 0 0 0 6px var(--accent), 0 9px 0 3px #1d1830; }
+    .cp-path > svg { height: 84px; } .cp-path > svg path { stroke-width: 4; } .cp-st:nth-of-type(odd):not(.boss) { padding-top: 20px; } .cp-st { padding-inline: 1px; } .cp-st > b { font-size: 11.5px; overflow-wrap: anywhere; hyphens: auto; } .cp-stars { margin-top: 12px; } .cp-stars svg.i { width: 15px; height: 15px; } .cp-face em { width: 24px; height: 24px; } .cp-face em svg.i { width: 13px; height: 13px; }
+    @media (max-width: 350px) { .cp-face { width: 47px; height: 47px; } .cp-st.boss .cp-face { width: 54px; height: 54px; } .cp-face > svg.i { width: 30px; height: 30px; } .cp-st > b { font-size: 11px; } }
+    .cp-me { width: 34px; height: 34px; margin-left: -17px; top: -17px; }
+    .cp-sheet { align-items: flex-end; padding: 0; } .cp-card { width: 100%; max-width: 560px; margin: 0 auto; border-radius: 16px 16px 0 0; max-height: 92svh; } .cp-card .scene { height: 164px; } .cp-in { padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px)); } .cp-in h2 { font-size: 25px; } .cp-mini { width: 148px; } .cp-card .talk { font-size: 14.5px; } .cp-in .primary { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px var(--card), inset 0 -4px 0 var(--accent-dark); }
+    @media (max-width: 350px), (max-height: 620px) { .cp-card .scene { height: 140px; } .cp-card .talk { top: 24px; right: 54px; font-size: 13px; padding: 8px 11px; } .cp-mini { width: 116px; } }
+    .cp-goal.on { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; background: var(--card); } .cp-goal svg.i { width: 20px; height: 20px; } .cp-goal .tx { flex: 1; min-width: 0; display: flex; flex-direction: row; gap: 10px; align-items: baseline; white-space: nowrap; } .cp-goal .tx b { flex: none; font: 700 14px/1.2 var(--display); } .cp-goal .tx span { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; } .cp-goal .cp-bar { display: none; }
+    .modal.camp .fin-hero { flex-basis: 130px; min-height: 120px; } .modal.camp .fin-hero { --fh: min(22vh, 50vw); } .cp-stars.big svg.i { width: 40px; height: 40px; } .modal.camp .modal-top { padding-top: 16px; } .modal.camp .modal-top h2 { font-size: 24px; } .modal.camp .cp-terms li { font-size: 14px; }
+  }
+
   /* ---------- Small-screen polish ---------- */
   @media (max-width: 640px) {
     .set-row { flex-wrap: wrap; }
@@ -1340,6 +1403,7 @@
     <div class="brand"><div class="logo"><span class="sil p-bN"></span></div>Шахматы</div>
     <button class="nav-item" data-nav="home"><i data-i="home"></i>Главная</button>
     <button class="nav-item" data-nav="game"><i data-i="pawn"></i>Играть</button>
+    <button class="nav-item" data-nav="campaign"><i data-i="road"></i>Кампания</button>
     <button class="nav-item" data-nav="puzzles"><i data-i="target"></i>Задачи</button>
     <button class="nav-item" data-nav="profile"><i data-i="user"></i>Профиль</button>
     <button class="nav-item" data-nav="settings"><i data-i="settings"></i>Настройки</button>
@@ -1373,6 +1437,7 @@
           <div class="home-side">
             <div class="card me-card"><div class="me" id="homeMe" data-nav="profile"></div><div id="homeForm"></div></div>
             <button class="act goal" id="homeGoal" data-nav="profile"></button>
+            <button class="act" id="homeCamp" data-nav="campaign"></button>
             <button class="act" data-nav="puzzles">
               <i data-i="target"></i><span class="tx"><b>Решать задачи</b><span>Вилки, маты, эндшпиль и спринт</span></span><i data-i="chevR"></i></button>
             <button class="act" id="homeFriend">
@@ -1390,6 +1455,7 @@
 
     <!-- GAME -->
     <section class="screen hidden" id="screen-game">
+      <div class="cp-goal" id="cpGoal" role="status"></div>
       <div class="game" id="gameLayout">
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
@@ -1492,6 +1558,14 @@
     </section>
 
     <!-- PUZZLES -->
+    <section class="screen hidden" id="screen-campaign">
+      <div class="page">
+        <div id="cpHero"></div>
+        <div class="card cp-total" id="cpTotal"></div>
+        <div id="cpMap"></div>
+      </div>
+    </section>
+
     <section class="screen hidden" id="screen-puzzles">
       <div class="page">
         <div class="pz-top">
@@ -1656,6 +1730,7 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="cpSheet" class="modal cp-sheet hidden"></div>
 <div id="modal" class="modal hidden">
   <div class="fin-hero" id="finHero"></div>
   <div class="modal-card">
@@ -1672,6 +1747,7 @@
         <button class="secondary" id="modalRematch"><i data-i="refresh"></i>Реванш</button>
         <button class="secondary" id="modalNew"><i data-i="plus"></i>Новая игра</button>
       </div>
+      <div id="modalCamp"></div>
       <button class="link" id="modalBoard">Посмотреть доску</button>
     </div>
   </div>
@@ -2272,6 +2348,7 @@ function classifyGame(states, moves, an) {
 // ART: small illustrated objects (32×32), each in three tones with light from the top left.
 // GLYPH: solid one-colour signs for controls (24×24), painted with currentColor.
 const ART = {
+  road: '<path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#a4582f" stroke-width="7" stroke-linecap="round"/><path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" stroke-dasharray="2.500 4.500"/><path d="M20.500 3v13" stroke="#fff1d6" stroke-width="2.600" stroke-linecap="round"/><path d="M21 3.200c3-1.700 5.500 1.300 9.500 0v7c-4 1.300-6.500-1.700-9.500 0z" fill="#ef5b4b"/>',
   home: '<path d="M6 15h20v12a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 6 27z" fill="#fff1d6"/><path d="M20 15h6v12a2.500 2.500 0 0 1-2.500 2.500H20z" fill="#e3c998"/><path d="M12.500 29.500v-6.800a3.500 3.500 0 0 1 7 0v6.800z" fill="#a4582f"/><path d="M14.600 3.200a2.200 2.200 0 0 1 2.800 0l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H3.700c-2 0-2.900-2.400-1.400-3.700z" fill="#ff8d5e"/><path d="M16 2.700c.5 0 1 .2 1.400.5l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H22z" fill="#e0603a"/>',
   pawn: '<path d="M16 17.500 31 24 16 30.500 1 24z" fill="#4d8f68"/><path d="M16 17.500 23.500 20.750 16 24 8.500 20.750zM8.500 27.250 16 24l7.500 3.250L16 30.500z" fill="#f4ecd2"/><path d="M11.800 24.500c-1.600 0-2.300-1.700-1.300-2.900 1.700-2 2.700-4 2.900-7.100h5.200c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900z" fill="#ffd361"/><path d="M16.800 14.500h1.800c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900h-2.600c.6-3.300.2-6.700-.8-10z" fill="#dc9a28"/><rect x="11.300" y="12.300" width="9.400" height="3.200" rx="1.600" fill="#f0b63c"/><circle cx="16" cy="7.700" r="5.700" fill="#ffd361"/><path d="M18.300 2.500a5.700 5.700 0 0 1-2 10.900 8.500 8.500 0 0 0 2-10.900z" fill="#dc9a28"/><circle cx="13.800" cy="5.700" r="1.500" fill="#fff0bd"/>',
   user: '<path d="M3 29.500C3 22.500 8 19 16 19s13 3.500 13 10.500z" fill="#5ab0ee"/><path d="M20 19.300c5.600.9 9 4.300 9 10.200h-7.500c0-4-.3-7.300-1.500-10.200z" fill="#3483c4"/><path d="M12.500 16h7v4.200a3.500 3.500 0 0 1-7 0z" fill="#e0a273"/><circle cx="16" cy="10.500" r="7.500" fill="#ffd2a4"/><path d="M8.300 11C7 4 12 1.800 16.500 1.800S25.500 4.500 23.700 11c-.8-3-2.200-4.400-4.200-4.700-3 1.500-7 1.700-9.200.7-1 .8-1.700 2-2 4z" fill="#7a4526"/>',
@@ -2305,6 +2382,7 @@ const ART = {
   half: '<circle cx="16" cy="16" r="14" fill="#fff6e4"/><path d="M16 2a14 14 0 0 1 0 28z" fill="#4c5363"/><path d="M4 23.300A14 14 0 0 0 16 30v-3.300A14 14 0 0 1 4 23.300z" fill="#dcc79c"/><path d="M28 23.300A14 14 0 0 1 16 30v-3.300a14 14 0 0 0 12-3.400z" fill="#2c313d"/><path d="M11 12.500v7M8.500 14.500l2.500-2" stroke="#4c5363" stroke-width="0" /><path d="M8 16h5M19 16h5" stroke-width="3.200" stroke-linecap="round" stroke="#9fb3bd"/>',
 };
 const GLYPH = {
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', lock: '<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   chevL: '<path d="m15 5-7 7 7 7"/>', chevR: '<path d="m9 5 7 7-7 7"/>',
   first: '<path d="m18 5-7 7 7 7M6 5.500v13"/>', last: '<path d="m6 5 7 7-7 7M18 5.500v13"/>',
   undo: '<path d="M8.500 4 3.500 9l5 5M4.500 9H14a5.500 5.500 0 0 1 0 11H9"/>',
@@ -2426,46 +2504,142 @@ function flatPiece(k, small) {
   document.head.appendChild(st);
 })();
 
-// ---------- Bot portraits: one pawn, nine characters ----------
+// ---------- Portraits: every rival is a person of our own, one hand draws them all ----------
 const MASCOT = (() => {
-  const INK = '#2b2138', IVORY = '#fff5df', SHADE = '#ecd4a8', NIGHT = '#3d3757', NSHADE = '#2a2540';
-  let face = ''; // the mood being drawn
-  const eyes = (c, r = 3.6, y = 43) => {
-    if (face === 'happy') return `<g class="eyes"><path d="M36 ${y + 1.5}q5-6 10 0M54 ${y + 1.5}q5-6 10 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></g>`;
-    const k = face === 'shock' ? r + 1.8 : r, dx = face === 'think' ? 3 : 0, dy = face === 'think' ? -2.6 : face === 'sad' ? 1.6 : 0;
-    return `<g class="eyes" fill="${c}"><circle cx="${41 + dx}" cy="${y + dy}" r="${k}"/><circle cx="${59 + dx}" cy="${y + dy}" r="${k}"/></g>` +
-      (face === 'sad' ? `<path d="M35.5 ${y + 7}c-3 4.500-3.600 6-3.600 7.400a3.600 3.600 0 0 0 7.200 0c0-1.400-.6-2.900-3.600-7.400z" fill="#6fc3f2"/>` : '');
+  const INK = '#2b2138';
+  const p = (d, c, o = 1) => `<path d="${d}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+  const l = (d, w = 1, c = INK, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+  const q = (d, c, w = 1.3) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const c = (x, y, r, f, w = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${w ? ` stroke="${INK}" stroke-width="${w}"` : ''}/>`;
+  const both = f => f(-1) + f(1), X = (s, v) => +(50 + s * v).toFixed(1);
+  // skin: light side, shade, folds, highlight
+  const SKIN = { fair: ['#f8cfae', '#e3a582', '#b8694e', '#ffe6cf'], warm: ['#efbb92', '#d2916a', '#9d5a3e', '#fbd8b6'], tan: ['#d99c70', '#b97750', '#84482f', '#efbd95'], deep: ['#a8694a', '#865037', '#57301f', '#c98a66'], pale: ['#f3ddd0', '#d6b3a8', '#a2736f', '#fff1e8'] };
+  const shoulders = (f, s, w = 0) => q(`M${6 - w} 106C${6 - w} 90 ${16 - w} 82 32 78.500L41 74h18l9 4.500C${84 + w} 82 ${94 + w} 90 ${94 + w} 106z`, f) + p(`M64 77.300l4 1.400C${83 + w} 82.200 ${93.200 + w} 90 ${93.400 + w} 106H74Q76 88 64 77.300z`, s, .8);
+  // a: w half-width of the head, j of the jaw, y chin, top
+  function draw(o, mood) {
+    const [SK, SH, DP, LT] = SKIN[o.skin], w = o.w || 21, j = o.j || 14, y = o.y || 70, top = o.top || 16, ey = o.ey || 43, ex = o.ex || 9.500, er = o.er || 1, lip = o.lip || '#a8483f';
+    const M = { happy: 1, sad: 2, shock: 3, think: 4, smug: 5, flat: 6 }[mood] || 0;
+    const head = `M${X(-1, w)} 42Q${X(-1, w + .5)} ${top} 50 ${top}T${X(1, w)} 42Q${X(1, w)} 53 ${X(1, j + 1)} ${y - 7}Q${X(1, j - 5)} ${y} 50 ${y}T${X(-1, j + 1)} ${y - 7}Q${X(-1, w)} 53 ${X(-1, w)} 42z`;
+    const shade = `M${X(1, w - 8)} ${top + 5}Q${X(1, w + .3)} ${top + 9} ${X(1, w - .6)} 42 ${X(1, w - .7)} 53 ${X(1, j + .4)} ${y - 7.400}Q${X(1, j - 5.500)} ${y - .700} 51 ${y - .700} ${X(1, j - 4)} ${y - 6} ${X(1, w - 8)} 53 ${X(1, w - 5)} 40 ${X(1, w - 8)} ${top + 5}z`;
+    // ----- eyes -----
+    const dx = M === 4 ? 1.600 : 0, dy = M === 4 ? -1.300 : M === 2 ? .8 : 0, open = (M === 3 ? 5.400 : M === 5 ? 2.300 : M === 6 ? 2.900 : 3.700) * er, half = 5 * Math.sqrt(er);
+    const eye = s => {
+      const x = X(s, ex);
+      if (M === 1) return l(`M${x - half} ${ey + 1.200}Q${x} ${ey - 4.500} ${x + half} ${ey + 1.200}`, 1.700) + (o.lash ? l(`M${x + s * half} ${ey + 1}l${s * 2.200} -1.300`, 1.200) : '');
+      return p(`M${x - half} ${ey}Q${x} ${ey - open * 1.750} ${x + half} ${ey} ${x} ${ey + 3.600 * er} ${x - half} ${ey}z`, '#fffaf4') + c(x + dx, ey - .200 + dy, 2.500 * Math.sqrt(er), o.iris || '#5b3f28') + c(x + dx, ey - .200 + dy, 1.250 * Math.sqrt(er), '#140f14') + c(x + dx - .900, ey - 1.100 + dy, .750, '#fff') +
+        (M === 5 || M === 6 ? p(`M${x - half} ${ey}Q${x} ${ey - 7} ${x + half} ${ey}Q${x} ${ey - open * 1.500} ${x - half} ${ey}z`, SH) : '') +
+        l(`M${x - half} ${ey}Q${x} ${ey - open * 1.750} ${x + half} ${ey}`, 1.500) + l(`M${x - half + 1.500} ${ey + 2.300 * er}Q${x} ${ey + 3.600 * er} ${x + half - 1.500} ${ey + 2.300 * er}`, .600, DP) + (o.lash ? l(`M${x + s * half} ${ey}l${s * 2.300} -1.700M${x + s * (half - 1.500)} ${ey - 1.700}l${s * 1.800} -1.900`, 1.200) : '') + (o.old ? l(`M${x - 3.500} ${ey + 4.700}q3.500 1.700 7 0`, .700, DP) : '');
+    };
+    // ----- brows: inner end, outer end -----
+    const by = (o.by || ey - 7.500) + (M === 3 ? -3 : M === 1 ? -1.200 : 0), bw = o.bw || 1.500, tl = M === 2 ? -2.400 : M === 3 || M === 1 ? -.600 : M === 6 ? 0 : (o.tilt || 0), one = M === 4 || M === 5 ? -2 : 0;
+    const brow = s => { const u = s > 0 ? one : 0; return p(`M${X(s, ex - 5.500)} ${by + tl - bw * .8 + u}Q${X(s, ex)} ${by - 2.200 - bw + u} ${X(s, ex + 6.500)} ${by + .6 - tl * .5 + u}Q${X(s, ex)} ${by - 1.800 + bw * .5 + u} ${X(s, ex - 5.300)} ${by + tl + bw * .9 + u}z`, o.brow); };
+    // ----- nose and mouth -----
+    const ny = o.ny || ey + 9.500, nw = o.nw || 3.600;
+    const nose = p(`M50.500 ${ey - 1}Q53 ${ny - 5} ${50 + nw + .3} ${ny - 1.500} ${50 + nw} ${ny + 1.500} 50 ${ny + 1.300}z`, SH, .85) + l(`M${50 - nw} ${ny - .900}Q${50 - nw - .800} ${ny + 1} ${50 - nw + 1.400} ${ny + .900}Q50 ${ny + 2.300} ${50 + nw - 1.400} ${ny + .900}T${50 + nw} ${ny - .900}`, 1.100) + l(`M48.700 ${ny - 5}q.300 2-.400 3.500`, 1.300, LT);
+    const my = o.my || (ny + y) / 2 + .400, mw = o.mw || 6.500;
+    const mouth = [
+      l(`M${50 - mw} ${my - .5}Q50 ${my + 2.600} ${50 + mw} ${my - .8}`, 1.400) + (o.lips ? p(`M${50 - mw + 1.500} ${my + .2}Q50 ${my + 6} ${50 + mw - 1.500} ${my}Q50 ${my + 2.200} ${50 - mw + 1.500} ${my + .2}z`, lip) + p(`M${50 - mw + 1} ${my - .4}Q${48} ${my - 2} 50 ${my - .8} 52 ${my - 2} ${50 + mw - 1} ${my - .6}Q50 ${my + 2} ${50 - mw + 1} ${my - .4}z`, lip) : l(`M47.500 ${my + 4.200}q2.500 1 5 0`, .600, DP)),
+      q(`M${50 - mw - 1} ${my - 1.500}Q50 ${my + .8} ${50 + mw + 1} ${my - 1.500} ${50 + mw - .5} ${my + 6} 50 ${my + 6}T${50 - mw - 1} ${my - 1.500}z`, '#5d1d28', 1.100) + p(`M${50 - mw + .200} ${my - .700}Q50 ${my + 1.200} ${50 + mw - .200} ${my - .700}L${50 + mw - 1} ${my + 1.500}Q50 ${my + 2.800} ${50 - mw + 1} ${my + 1.500}z`, '#fffaf0') + (o.gap ? p(`M49.200 ${my + .200}h2.200v2h-2.200z`, '#5d1d28') : ''),
+      l(`M${50 - mw + 1} ${my + 1.800}Q50 ${my - 2.200} ${50 + mw - 1} ${my + 1.800}`, 1.500) + l(`M47.500 ${my + 4.200}q2.500-.8 5 0`, .700, DP),
+      q(`M46.600 ${my}Q50 ${my - 3.500} 53.400 ${my} 53.600 ${my + 5} 50 ${my + 5.300} 46.400 ${my + 5} 46.600 ${my}z`, '#5d1d28', 1.100),
+      l(`M${50 - mw + 3} ${my + .600}Q51 ${my - .400} ${50 + mw - 1.500} ${my + .200}`, 1.500),
+      l(`M${50 - mw + 1.500} ${my + .900}Q51 ${my + 1.900} ${50 + mw} ${my - 1.900}`, 1.500) + l(`M${50 + mw} ${my - 1.900}q1-.600 1-1.500`, .900, DP),
+      l(`M${50 - mw + 1.500} ${my + .300}H${50 + mw - 1.500}`, 1.500),
+    ][M];
+    const ears = o.ears === 0 ? '' : both(s => q(`M${X(s, w - .5)} 39Q${X(s, w + 4.500)} 36.500 ${X(s, w + 4.500)} 42 ${X(s, w + 4)} 49 ${X(s, w - 1)} 50z`, s < 0 ? SK : SH, 1.200) + l(`M${X(s, w + 2.300)} 41q${-s * 1.700} 2.500 ${-s * .800} 5`, .800, DP));
+    const tear = M === 2 && !o.noTear ? p(`M${X(-1, ex + 2)} ${ey + 3.500}c-2 3-2.500 4-2.500 5a2.500 2.500 0 0 0 5 0c0-1-.5-2-2.500-5z`, '#6fc3f2') : '';
+    return (o.back || '') + o.wear + q(`M41.500 58h17v15.500Q50 ${o.neck || 86} 41.500 73.500z`, SH, 1.100) + (o.collar || '') + ears + q(head, SK, 1.400) + p(shade, SH, .8) + p(`M${X(-1, w - 4)} ${top + 14}Q${X(-1, w - 6)} ${top + 5} 45 ${top + 4} 39 ${top + 9} ${X(-1, w - 7)} ${top + 15}z`, LT, .8) +
+      (o.blush ? both(s => p(`M${X(s, ex + 6)} ${ey + 8}m-3.500 0a3.500 2.500 0 1 0 7 0a3.500 2.500 0 1 0-7 0z`, o.blush, .55)) : '') + (o.skinArt || '') + (o.beard || '') + nose + mouth + (o.tache || '') + `<g class="eyes">${eye(-1)}${eye(1)}</g>` + tear + both(brow) + (o.front || '');
+  }
+  const glasses = (col, r, y = 43, ex = 9.500, fill = '#fff') => both(s => `<circle cx="${X(s, ex)}" cy="${y}" r="${r}" fill="${fill}" fill-opacity=".22" stroke="${col}" stroke-width="1.700"/>`) + l(`M${50 - ex + r} ${y - 1}Q50 ${y - 2.800} ${50 + ex - r} ${y - 1}M${50 - ex - r} ${y - 1}l-4-1.200M${50 + ex + r} ${y - 1}l4-1.200`, 1.500, col) + both(s => l(`M${X(s, ex) - r * .5} ${y - r * .45}l${r * .5}-${r * .35}`, 1.100, '#fff', .8));
+  const P = {
+    // the beginner: a boy who has just learned how the knight moves
+    1: { skin: 'fair', w: 22, j: 14, y: 69, ex: 10, er: 1.500, ey: 44, by: 34.500, brow: '#b0702f', iris: '#4f8a4a', blush: '#f28a74', gap: 1, mw: 5.500, nw: 2.600, ny: 52.500,
+      wear: shoulders('#46a86c', '#2f7d4f', -7) + l('M22 91q-2 7-1.500 14M78 91q2 7 1.500 14', 1.100), collar: q('M38.500 73.500Q50 87 61.500 73.500L64 77Q50 93 36 77z', '#fff1d6', 1.100),
+      skinArt: [[36, 50], [39, 52], [33.500, 52.500], [64, 50], [61, 52], [66.500, 52.500]].map(a => c(a[0], a[1], .800, '#c97f55')).join(''),
+      front: q('M27 41C24 24 34 12 50 12S76 24 73 41Q71 33 66 29.500 60 33 55.500 27.500 49 33.500 42.500 28 38 33 33.500 31 29 34 27 41z', '#e0a04a') + p('M58 13.500C71 17 74.500 28 72.600 38.500Q70.500 32 66 29.500 66.500 20 58 13.500z', '#b87a2f', .8) + q('M46 13Q41 6 46.500 2 47 7 51.500 8 50 4 54.500 1.500 53.500 7 57 13z', '#e0a04a') + l('M35 21q4-4.500 9-5.500', 1.400, '#f7cf86') },
+    // the amateur: weekends, a cap, a chess board on a bench
+    2: { skin: 'warm', w: 21, j: 15.500, y: 71, brow: '#5a3a22', bw: 1.800, iris: '#4f6b3a', mw: 7,
+      wear: shoulders('#5f7f3a', '#425c26') + l('M20 92q-2 7-1 14M80 92q2 7 1 14', 1.100) + l('M44 88l-1 9M56 88l1 9', 1.300, '#fff1d6'), collar: q('M36 73Q50 90 64 73L70 80Q50 99 30 80z', '#7c9f4e', 1.200) + l('M35 79Q50 94 65 79', .800, '#425c26'),
+      beard: p('M30.500 50Q33 57 40 57.500 45 55 50 55.500 55 55 60 57.500 67 57 69.500 50 69 59 65 64.500 58 71 50 71T35 64.500Q31 59 30.500 50z', '#7a5236', .4),
+      back: '', front: q('M29 40Q27.500 34 29 30h5l-1.500 9zM71 40Q72.500 34 71 30h-5l1.500 9z', '#5a3a22', 1) + q('M27 31C25 14 37 8.500 50 8.500S75 14 73 31Q50 24 27 31z', '#ef5b4b') + p('M58 9.300C71 12.500 74 21 72.500 30.300L64 28.400Q65 17 58 9.300z', '#bf3d31', .9) + q('M28 29.500Q50 22 72 29.500 84 32 86 36.500 68 33.500 50 33.500T27.500 34.500z', '#c9483b') + c(50, 9, 2.200, '#a93329', 1.100) + l('M37 28Q36.500 17 45 11', .900, '#a93329') + q('M46.500 14.500h7v2.200q0 4.200-3.500 5.800-3.500-1.600-3.500-5.800z', '#fff1d6', .800) },
+    // the average one: glasses, a pencil, a book of problems
+    3: { skin: 'fair', w: 20, j: 13, y: 70, brow: '#6b4426', iris: '#6b4b2a', mw: 5.500, er: 1.050,
+      wear: shoulders('#d79a2b', '#a87217', -3) + l('M30 104q1-9 6-14M70 104q-1-9-6-14', 1, '#a87217'), collar: q('M39 72.500L50 86 40.500 92 32 77.500zM61 72.500L50 86 59.500 92 68 77.500z', '#fffaf0', 1.200) + q('M47 87h6l1.500 5-4.500 13-4.500-13z', '#3f6f8f', 1),
+      front: q('M28.500 42C24 22 37 9 53 11 69 11 77 25 71.500 42Q71 33 67 28.500 56 29.500 48.500 23.500 43 31 33 30.500 29.500 35 28.500 42z', '#8a5a33') + p('M58 12Q74 17 71.600 39 70.500 32 67 28.500 67 19 58 12z', '#633d20', .85) + l('M36 21q6-7 14-6M45 26q3-5 8-7', 1.300, '#b98452') + glasses('#33283f', 7.600) + q('M68.500 38.500l12-15 2.500 2-12 15.200-3 1z', '#ffcb52', 1) + p('M80 24l1.500-2 2.700 2.200-1.600 2z', '#ef8a80') },
+    // the experienced one: silent, a headband, a dojo
+    4: { skin: 'tan', w: 20.500, j: 14.500, y: 70, brow: '#1f1a24', bw: 1.900, tilt: 1.600, iris: '#3a2618', er: .850, noTear: 1,
+      back: q('M27 38Q21 56 27 70L34 74V40zM73 38Q79 56 73 70L66 74V40z', '#2a2433', 1.200), wear: shoulders('#3d3757', '#2a2540', 2) + l('M16 92q-2 7-1.500 14M84 92q2 7 1.500 14', 1.100, '#1b1728'), collar: q('M37 73L51 99 46 106H34L30 79zM63 73L49 99 54 106H66L70 79z', '#524a72', 1.200) + l('M36 79L49 101', .900, '#8a80b0'),
+      skinArt: l('M60 48.500l5 6.500', 1.100, '#8d4a36') + l('M61.300 52l2.800-1.700', .800, '#8d4a36'),
+      front: q('M28.500 40C25 21 37 12 50 12S75 21 71.500 40L68 30Q50 27 32 30z', '#2a2433') + q('M46 13Q42 4 50 3T54 13z', '#2a2433') + l('M36 20q5-4.500 11-5', 1.400, '#5b5270') + q('M28 28.500Q50 22.500 72 28.500L72.300 34.500Q50 28.500 27.700 34.500z', '#ffcb52') + p('M64 26.500l8 2.200.3 5.500-8.600-1.900z', '#d99a24') + q('M72 29l11-5-3 6.500 7 4-14.500.5z', '#d99a24', 1.100) },
+    // the club regular: a painter in a beret
+    5: { skin: 'fair', w: 20, j: 12.500, y: 71, brow: '#3a2a22', bw: 1.200, iris: '#3f7290', mw: 5, my: 63.500,
+      wear: shoulders('#f4efe2', '#cfc6b2', -3) + [86, 92, 98, 104].map((v, i) => l(`M${22 - i * 2} ${v}Q50 ${v + 5} ${78 + i * 2} ${v}`, 2.400, '#3a5fb0')).join(''), collar: q('M36.500 72Q50 84 63.500 72L67 79.500Q50 93 33 79.500z', '#ef5b4b', 1.200) + q('M58 83l11 3 2 17-9 2-3-13z', '#cf4437', 1.200) + l('M37 78Q50 88 63 77.500', .900, '#a93329'),
+      beard: p('M46.500 66.500h7L52 71.500Q50 73 48 71.500z', '#3a2a22'), tache: p('M50 56.500Q46 55.500 42.500 58.500 39.500 59.500 38 57.500 38.500 62.500 44 61.500 48 60.500 50 58.500 52 60.500 56 61.500 61.500 62.500 62 57.500 60.500 59.500 57.500 58.500 54 55.500 50 56.500z', '#3a2a22'),
+      front: q('M29 42Q26.500 32 31 26L36 29Q31.500 34 31.500 42zM71 42Q73.500 32 69 26L64 29Q68.500 34 68.500 42z', '#3a2a22', 1.100) + q('M23 27C17 12 42 1 64 7.500 82 12 84 25 75 28.500 56 34 37 32.500 25.500 29.500z', '#3a5fb0') + p('M62 8C81 12 83 25 74.700 28 70 29.700 65 30.500 60 31 70 26 72 18 62 8z', '#294786', .85) + l('M50 6.500l2-5', 2.600, INK) + l('M50 6l1.700-4', 1.300, '#3a5fb0') + l('M31 17q8-7.500 18-8.500', 1.600, '#7296da') },
+    // the graded player: a grandfather with a moustache and a bow tie
+    6: { skin: 'warm', w: 21, j: 15, y: 71, brow: '#e6e2ea', bw: 2.400, tilt: .900, iris: '#50708c', old: 1, nw: 4.500, ny: 53, my: 65, mw: 5,
+      wear: shoulders('#6a56a8', '#4b3b80', 1) + q('M40 74L50 90 60 74 58 106H42z', '#fffaf0', 1.100), collar: q('M38 73L30 82 42 104 47 88zM62 73L70 82 58 104 53 88z', '#594794', 1.200) + q('M50 82L38.500 76.500V89zM50 82l11.500-5.500V89z', '#ef5b4b', 1.200) + c(50, 82.500, 2.800, '#a93329', 1.100) + c(50, 95, 1.100, INK),
+      skinArt: l('M40 27Q50 24.500 60 27M42 30.500Q50 28.500 58 30.500', .800, '#9d5a3e', .7) + both(s => l(`M${X(s, 7)} 55.500Q${X(s, 12)} 57 ${X(s, 13)} 61`, .700, '#9d5a3e')),
+      tache: q('M50 56Q45 54 40.500 57 36 60.500 30.500 57.500 32 65.500 40 65.500 46.500 65 50 60.500 53.500 65 60 65.500 68 65.500 69.500 57.500 64 60.500 59.500 57 55 54 50 56z', '#f2eff5', 1.200) + l('M46 58q-4 3.500-9 4M54 58q4 3.500 9 4', .800, '#b9b3c4'),
+      front: q('M29.500 45Q23 41 25 32 26 22 34 19 31 27 32.500 32L31.500 45zM70.500 45Q77 41 75 32 74 22 66 19 69 27 67.500 32L68.500 45z', '#f2eff5', 1.200) + l('M28 28q-1 5 .5 10M72 28q1 5-.5 10', .900, '#b9b3c4') + l('M42 20.500q5-1.500 9-1', 1.200, '#ffe9d2') },
+    // the candidate: a gentleman of variations, monocle and top hat
+    7: { skin: 'pale', w: 19.500, j: 12, y: 72, brow: '#2a1f33', bw: 1.300, tilt: .600, iris: '#6a4a86', er: .900, mw: 5.500, my: 63.500, noTear: 1,
+      wear: shoulders('#33283f', '#1f1829', -2) + q('M41 74L50 92 59 74 58 106H42z', '#fffaf0', 1.100), collar: q('M37 73L27 84 40 106H46zM63 73L73 84 60 106H54z', '#8c2f55', 1.200) + q('M44 80Q50 77 56 80L54 88 57 99 50 104 43 99 46 88z', '#ef5b7c', 1.100) + c(50, 84, 1.600, '#ffcb52', .800),
+      beard: p('M46 65.500Q50 67 54 65.500L51.500 74Q50 75.500 48.500 74z', '#2a1f33') + l('M50 72v5', 1.600, '#2a1f33'), tache: p('M50 57.500Q46 57 43 59.500 39 61 36.500 57 36.500 63 43 62 48 61 50 59 52 61 57 62 63.500 63 63.500 57 61 61 57 59.500 54 57 50 57.500z', '#2a1f33'),
+      front: q('M30.500 43Q28 35 30.500 27h5L33.500 43zM69.500 43Q72 35 69.500 27h-5L66.500 43z', '#2a1f33', 1) + q('M33 27L30.500 1h39L67 27z', '#33283f') + p('M58 1.600h11L66.500 26H60z', '#1f1829') + p('M32.400 19.500h35.200L67 26H33z', '#ef5b7c') + q('M21.500 27Q50 20.500 78.500 27 79 31.500 74 31.500 50 26 26 31.500 21 31.500 21.500 27z', '#33283f') + l('M36 5l1.500 12', 1.700, '#6d5b85') + `<circle cx="59.500" cy="43" r="7.300" fill="#fff" fill-opacity=".2" stroke="#ffcb52" stroke-width="1.800"/>` + l('M65.500 47.500q5 10 1 24', 1, '#ffcb52') + l('M56 40l3-2.500', 1.200, '#fff') },
+    // the master: a king who has not lost for a long time
+    8: { skin: 'warm', w: 21.500, j: 16, y: 71, brow: '#8a3418', bw: 2.200, tilt: 2, iris: '#2f6a62', er: .900, nw: 4.200, my: 63.300, mw: 5, noTear: 1,
+      back: q('M27 34Q19 52 25 70L35 78V38zM73 34Q81 52 75 70L65 78V38z', '#a8451f', 1.200), wear: shoulders('#8f1f2e', '#64121f', 4), collar: q('M34 73Q50 92 66 73L79 82Q73 97 50 100 27 97 21 82z', '#fbf4e6', 1.200) + [[30, 84], [38, 91], [50, 94.500], [62, 91], [70, 84], [44, 88], [57, 88.500]].map(a => p(`M${a[0]} ${a[1]}l1.300 3.500h-2.600z`, INK)).join('') + l('M37 90Q50 106 63 90', 1.800, '#d99a24') + c(50, 101, 3.300, '#38a08c', 1.100),
+      beard: q('M28.500 46Q32 54 40 55.500 46 54 50 55.500 54 54 60 55.500 68 54 71.500 46 73.500 60 67 69 61 78.500 50 80 39 78.500 33 69 26.500 60 28.500 46z', '#c2572a', 1.300) + p('M71 49Q72.500 60 66.500 68.500 61 77.700 51 79.200 60 70 63 55 68.500 53.500 71 49z', '#94391a', .85) + l('M35 60q1 7 5 12M45 70q1 4 2.500 7M55 70q-1 4-2.500 7', 1, '#8a3418') + p('M42.500 61.500Q50 59.500 57.500 61.500 57 68.500 50 68.500T42.500 61.500z', '#94391a'), tache: p('M50 56.500Q44 55 39.500 60 37.500 62.500 35 62 39 65.500 44 63 48 61.500 50 59.500 52 61.500 56 63 61 65.500 65 62 62.500 62.500 60.500 60 56 55 50 56.500z', '#a8451f'),
+      front: q('M28 38Q27 30 32 27.500H68Q73 30 72 38 68 32 60 32H40Q32 32 28 38z', '#c2572a', 1.200) + q('M28.500 30L24 8 37 17.500 50 3.500 63 17.500 76 8 71.500 30Q50 24.500 28.500 30z', '#ffcb52') + p('M62 17.500L76 8 71.700 29.300Q66 28 60.500 27.400z', '#d99a24', .9) + l('M30 25.500Q50 20 70 25.500', 1, '#a96f12') + c(50, 17.500, 3.200, '#c23a5a', 1.100) + c(35, 21.500, 1.900, '#38a08c', .900) + c(65, 21.500, 1.900, '#38a08c', .900) + [[24, 8], [50, 3.700], [76, 8]].map(a => c(a[0], a[1], 2.100, '#fff1d6', 1)).join('') },
+
+    // ----- people of the campaign -----
+    // Zoya, the queen of the yard
+    c1: { skin: 'fair', w: 21.500, j: 13, y: 69, ex: 10, er: 1.400, ey: 44, by: 35, brow: '#a8451f', iris: '#3f7f9a', blush: '#f28a74', mw: 6, nw: 2.600, ny: 52.500, lash: 1, tilt: .700,
+      back: q('M26 33Q10 30 6 44 4 56 11 63 12 55 18 52 26 48 30 42zM74 33Q90 30 94 44 96 56 89 63 88 55 82 52 74 48 70 42z', '#e2682f') + l('M13 42q-3 6-1.500 13M87 42q3 6 1.500 13', 1.200, '#a8451f'), wear: shoulders('#f4c23c', '#c4901c', -7) + q('M34 80h6v26h-9zM60 80h6l3 26h-9z', '#3a6ea5', 1.100), collar: q('M39 73Q50 85 61 73L63 77Q50 90 37 77z', '#fff1d6', 1),
+      skinArt: [[36, 50.500], [39.500, 52.500], [64, 50.500], [60.500, 52.500]].map(a => c(a[0], a[1], .800, '#d07a4c')).join(''),
+      front: q('M28 40C24 21 36 11.500 50 11.500S76 21 72 40Q70 31 63 28 52 27 45 20.500 41 29 33.500 31.500 29.500 34.500 28 40z', '#e2682f') + p('M59 13Q74.500 18 71.800 37 69.500 31 63 28 66 19 59 13z', '#b84a1d', .85) + l('M35 21q5-5 11-6', 1.400, '#ffa66b') + c(26.500, 35.500, 3, '#46a86c', 1.100) + c(73.500, 35.500, 3, '#46a86c', 1.100) + `<g transform="rotate(-24 62 54)">${q('M57 52h9v3.600h-9z', '#fff1d6', .900)}${l('M60.500 52v3.600M62.700 52v3.600', .600, '#d6b98a')}</g>` },
+    // uncle Zhora from the bench
+    c2: { skin: 'tan', w: 21.500, j: 17, y: 71, brow: '#8d8478', bw: 2.200, iris: '#4a3524', old: 1, nw: 5, ny: 53.500, mw: 7, my: 64, blush: '#d2664a',
+      wear: shoulders('#e9e2cf', '#c2b798', 3) + l('M42 83v22M58 83v22', 1, '#b3a684') + q('M14 90l16-8 6 24H10zM86 90l-16-8-6 24h26z', '#7b5a3c', 1.200), collar: q('M39 72L50 87 38 93 30 79zM61 72L50 87 62 93 70 79z', '#fbf7ea', 1.200),
+      beard: p('M29.500 49Q32 57 39 58 45 56.500 50 57 55 56.500 61 58 68 57 70.500 49 71 59 67 65 60 71.500 50 71.500T33 65Q29 59 29.500 49z', '#8d8478', .45), skinArt: both(s => l(`M${X(s, 8)} 56Q${X(s, 13)} 58 ${X(s, 14)} 62`, .800, '#84482f')),
+      front: q('M29 42Q26.500 36 28.500 30h5L32 42zM71 42Q73.500 36 71.500 30h-5L68 42z', '#a79e90', 1) + q('M33 26Q32 8 50 8.500 68 8 67 26z', '#ecd08a') + p('M57 9Q67.500 11 66.500 25H60Q62 16 57 9z', '#c9a353') + p('M32.700 19.500Q50 15.500 67.300 19.500V26H32.700z', '#4f7f5a') + q('M12 29Q50 16 88 29 84 33.500 70 32 50 27.500 30 32 16 33.500 12 29z', '#ecd08a') + l('M20 29Q50 20 80 29', .800, '#b98f3f') },
+    // Inna Lvovna, mathematics
+    c3: { skin: 'pale', w: 19.500, j: 12, y: 70, brow: '#4a2c38', bw: 1.200, tilt: 1.200, iris: '#4f7a55', lash: 1, lips: 1, lip: '#b8354e', mw: 5.500, er: 1.050,
+      back: q('M35 18Q33 1 50 1T65 18z', '#6e3f4f', 1.300) + l('M41 12q3-7 11-6', 1.300, '#a8687c'), wear: shoulders('#2f6f73', '#1f4d52', -5) + q('M42 74L50 88 58 74 56 106H44z', '#fbf4e6', 1.100), collar: q('M39.500 73L31 80 42 101 48.500 88zM60.500 73L69 80 58 101 51.500 88z', '#3a8488', 1.200) + c(50, 80, 2.400, '#c23a5a', 1),
+      front: q('M29 44C24 23 36 12.500 50 12.500S76 23 71 44Q71 32 64 25.500 50 20 36 25.500 29 32 29 44z', '#6e3f4f') + p('M58 13.500Q74.500 19 71.200 41 70 31 64 25.500 65 18 58 13.500z', '#4a2c38', .85) + l('M36 20q5-4 11-4.500', 1.300, '#a8687c') + both(s => p(`M${X(s, 3)} 38.500Q${X(s, 9)} 35.500 ${X(s, 18.500)} 35L${X(s, 17)} 44Q${X(s, 14.500)} 49 ${X(s, 8.500)} 48.500 ${X(s, 3.500)} 47.500 ${X(s, 3)} 38.500z`, '#fff', .18) + l(`M${X(s, 3)} 38.500Q${X(s, 9)} 35.500 ${X(s, 18.500)} 35L${X(s, 17)} 44Q${X(s, 14.500)} 49 ${X(s, 8.500)} 48.500 ${X(s, 3.500)} 47.500 ${X(s, 3)} 38.500z`, 1.600, '#c23a5a')) + l('M47 39.500q3-1.500 6 0', 1.500, '#c23a5a') + both(s => c(X(s, 22), 52, 1.500, '#ffcb52', .800)) },
+    // the Shadow: nobody has seen the face
+    c4: { skin: 'warm', w: 20, j: 13, y: 70, brow: '#241d30', bw: 1.700, tilt: 1.500, iris: '#3f8f7f', lash: 1, noTear: 1, ears: 0,
+      back: q('M50 4C28 4 20 24 22 46 23 62 27 73 34 80H66C73 73 77 62 78 46 80 24 72 4 50 4z', '#4a3f63'), wear: shoulders('#3b3252', '#28213b', -1), collar: q('M31 70Q50 88 69 70L74 82Q50 100 26 82z', '#d9542b', 1.200) + q('M64 84l13 6 3 16H66z', '#b03f1c', 1.200) + l('M33 78Q50 92 67 78', .900, '#8d3013'),
+      front: q('M28.500 49Q39 53 50 50.500 61 53 71.500 49 72 62 64 69.500 57 74.500 50 74.500T36 69.500Q28 62 28.500 49z', '#d9542b', 1.300) + p('M71 50.500Q71 62 63.500 69 57 73.800 51 73.800 61 66 61.500 51.700 67 51 71 50.500z', '#b03f1c', .9) + l('M35 57Q44 60 50 58T65 57M38 64Q45 67 50 65.500T62 64', 1, '#8d3013') + q('M29.500 43Q26 26 36 18 50 10 64 18 74 26 70.500 43 68 31 58 27 47 32 37.500 28.500 31 33 29.500 43z', '#241d30', 1.200) + l('M36 23q5-4.500 12-5', 1.300, '#5b4f78') + l('M50 5.500C30 6 22.500 24 24 45M50 5.500C70 6 77.500 24 76 45', 1.200, '#6d5f8e') },
+    // Madlen, the owner of the café
+    c5: { skin: 'deep', w: 20, j: 13, y: 70, brow: '#2a1a18', bw: 1.300, iris: '#5b3620', lash: 1, lips: 1, lip: '#d0465a', mw: 6.500, nw: 4,
+      back: [[24, 32, 10], [20, 45, 9.500], [23, 57, 9], [76, 32, 10], [80, 45, 9.500], [77, 57, 9], [33, 20, 10], [67, 20, 10], [50, 14, 12]].map(a => c(a[0], a[1], a[2], '#33211f', 1.300)).join(''), wear: shoulders('#f4efe2', '#cfc6b2', -5) + q('M35 80l-3 26h36l-3-26-5 9H40z', '#2f8f8a', 1.200) + l('M42 96q8 3 16 0', 1.100, '#fff1d6'), collar: q('M40 73L50 85 41 90 33.500 79zM60 73L50 85 59 90 66.500 79z', '#fffaf0', 1.100),
+      front: [[31, 26, 7], [39, 20, 7.500], [50, 18, 8], [61, 20, 7.500], [69, 26, 7]].map(a => c(a[0], a[1], a[2], '#33211f')).join('') + l('M27 33Q33 24 41 27T50 25.500 59 27 73 33', 1.300) + l('M33 21q2-3.500 5-4M46 13q3-2.500 7-2M20 41q0-4 3-6M78 52q3-2 3-5', 1.300, '#7a5148') + q('M29 27Q50 14.500 71 27L69 32Q50 21.500 31 32z', '#f4c23c', 1.200) + both(s => l(`M${X(s, 22)} 50v2`, 1.100, '#ffcb52') + `<circle cx="${X(s, 22)}" cy="55.500" r="3.200" fill="none" stroke="#ffcb52" stroke-width="1.700"/>`) },
+    // Lyova, twelve years old, never lost in the club
+    c6: { skin: 'warm', w: 21.500, j: 13, y: 69, ex: 10, er: 1.300, ey: 44, by: 35, brow: '#1f1a24', bw: 1.500, iris: '#3f2a1c', mw: 5, nw: 2.700, ny: 52.500, tilt: .600,
+      wear: shoulders('#27496d', '#18314c', -6) + q('M41 74L50 89 59 74 58 106H42z', '#fffaf0', 1.100), collar: q('M39 73L31 81 43 104 48 88zM61 73L69 81 57 104 52 88z', '#325c88', 1.200) + q('M50 81.500L41 77v9.500zM50 81.500L59 77v9.500z', '#ffcb52', 1.100) + c(50, 81.700, 2.200, '#d99a24', 1) + q('M66 92l3-1.500 3 1.500v4.500l-3 2-3-2z', '#ffcb52', .900),
+      front: q('M28.500 41C24 22 36 11 52 11.500 67 11.500 76 22 71.500 41Q71 34 68.500 30 52 32 39 22 35 31 28.500 41z', '#2b2433') + p('M59 12.500Q74.500 18 71.300 38 70.500 33 68.500 30 68.500 19 59 12.500z', '#17121d', .9) + l('M41 18.500q10 8.500 24 9M36 21q3-4.500 9-6', 1.400, '#5e5470') + glasses('#d99a24', 6.700, 44, 10) },
+    // the Countess, who remembers every game since her youth
+    c7: { skin: 'pale', w: 19.500, j: 11.500, y: 71, brow: '#8c8496', bw: 1.200, tilt: .800, iris: '#4a6f9c', lash: 1, lips: 1, lip: '#a32f55', mw: 5, old: 1, noTear: 1,
+      back: q('M30 24Q24 2 50 0 76 2 70 24z', '#d9d3e2', 1.300) + l('M38 14Q42 5 52 5M48 17Q50 9 60 9M34 20q2-5 5-7', 1.200, '#a59cb5'), wear: shoulders('#7a2f6b', '#541d4a', -4), collar: q('M33 76Q50 100 67 76L75 82Q68 104 50 106 32 104 25 82z', '#93407f', 1.200) + [37, 41, 45.500, 50, 54.500, 59, 63].map((x, i) => c(x, [76, 79.500, 82, 83, 82, 79.500, 76][i], 2.300, '#fffaf0', .900)).join('') + c(50, 88, 2.900, '#38a08c', 1.100),
+      skinArt: c(58.500, 59, .900, '#2b2138'), front: q('M29.500 45C24 26 35 13 50 13S76 26 70.500 45Q70 34 63 27 55 22.500 47 24 36 27 32.500 34 30 39 29.500 45z', '#d9d3e2') + p('M58 14Q74.500 21 70.600 42 69 32.500 63 27 65 19 58 14z', '#a59cb5', .8) + l('M35 26q6-7 15-7.500M56 18q8 4 10.500 12', 1.100, '#a59cb5') + q('M37 14.500Q50 7.500 63 14.500L60.500 18.500Q50 13 39.500 18.500z', '#ffcb52', 1.100) + c(50, 12, 2, '#c23a5a', .900) + both(s => q(`M${X(s, 21)} 51.500l2.400 5-2.400 3.500-2.400-3.500z`, '#38a08c', .900)) },
+    // the Guard at the door of the throne room
+    c8: { skin: 'tan', w: 21, j: 16.500, y: 71, brow: '#3a2a22', bw: 2.300, tilt: 2.200, iris: '#5a4a3a', er: .800, nw: 4.500, mw: 6.500, noTear: 1, ears: 0,
+      back: q('M50 6C28 6 22 22 23 44L25 74H75L77 44C78 22 72 6 50 6z', '#7c8794'), wear: shoulders('#98a4b1', '#6b7683', 5) + q('M6 96Q8 82 26 79 38 81 38 92 22 90 14 104zM94 96Q92 82 74 79 62 81 62 92 78 90 86 104z', '#b9c4cf', 1.300) + l('M14 90q6-6 14-6.500M86 90q-6-6-14-6.500', 1.300, '#e6edf3'), collar: q('M33 73Q50 90 67 73L70 82Q50 99 30 82z', '#b9c4cf', 1.200),
+      skinArt: l('M37 49l4.500 7', 1.200, '#8d4a36'), beard: p('M31 54Q36 58 42 58 46 56.500 50 57 54 56.500 58 58 64 58 69 54 68.500 61 65 65 58 71.500 50 71.500T35 65Q31.500 61 31 54z', '#3a2a22', .35),
+      front: q('M50 5.500C28 5.500 22 22 23 44L25 73 33 76 32 48 30 36Q50 29 70 36L68 48 67 76 75 73 77 44C78 22 72 5.500 50 5.500z', '#98a4b1') + p('M60 7Q77 13 76.200 44L74.500 72.500 67.700 75 68.500 48 70 36 65 34Q68 18 60 7z', '#6b7683', .85) + l('M30 24Q33 12.500 45 9.500', 2, '#dfe7ee') + q('M27 25Q50 14 73 25L71 34Q50 26.500 29 34z', '#b9c4cf', 1.200) + l('M35 27.200l2 2.500M42 24.700l1.500 2.800M58 24.700l-1.500 2.800M65 27.200l-2 2.500', 1.300) + q('M46.500 10Q40-3 56-1 71 0 73 12 64 8 53.500 11z', '#c8372f', 1.200) + l('M52 3q9-1 15 4', 1.100, '#ff8f7f') + both(s => c(X(s, 23.500), 46, 1.300, '#dfe7ee', .800) + c(X(s, 22.500), 60, 1.300, '#dfe7ee', .800)) },
   };
-  const brows = (c, tilt0, tilt = face === 'sad' ? -2.4 : face === 'shock' || face === 'happy' ? -1 : tilt0) => `<path d="M34.5 ${36 - tilt} 45 ${36 + tilt}M65.5 ${36 - tilt} 55 ${36 + tilt}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`;
-  const line = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const MOUTH = { smile: 'M42 53q8 7 16 0', flat: 'M43 55h14', smirk: 'M43 55q8 2 15-3', sad: 'M42 57q8-7 16 0', happy: 'M41 52q9 11 18 0z', think: 'M45 55h7' };
-  const body = (f, s) => `<path d="M14 104C14 84 34 80 38 64h24c4 16 24 20 24 40z" fill="${f}"/><path d="M62 64c4 16 24 20 24 40H70c0-18-8-24-13-40z" fill="${s}"/>` +
-    `<rect x="31" y="62" width="38" height="8" rx="4" fill="${s}"/><circle cx="50" cy="42" r="25" fill="${f}"/><path d="M62 20.1A25 25 0 0 1 56 66.3 34 34 0 0 0 62 20.1Z" fill="${s}"/>`;
-  // [dark piece?, default mouth, details drawn over the face]
-  const B = {
-    1: [0, 'o', c => eyes(c, 5) + '' + (face === 'happy' ? '' : `<g fill="#fff" transform="translate(${face === 'think' ? '3 -2.6' : '0 0'})"><circle cx="42.8" cy="41.2" r="1.7"/><circle cx="60.8" cy="41.2" r="1.7"/></g>`) + '<g fill="#ff9e8a" opacity=".75"><circle cx="34" cy="50.5" r="3.6"/><circle cx="66" cy="50.5" r="3.6"/></g>' +
-      line('M50 18V8', '#2f7d4f', 3.4) + '<path d="M50 10C46 1 36 1 32 4c3 7 11 10 18 6zM50 10c3-8 12-9 17-6-2 7-9 11-17 6z" fill="#46a86c"/>'],
-    2: [0, 'smile', c => eyes(c) + '<path d="M25 35.5C25 18 38 13 50 13s25 5 25 22.500z" fill="#ef5b4b"/><path d="M50 13c12 0 25 5 25 22.500H62C62 24 58 16 50 13z" fill="#cf4437"/><rect x="42" y="32" width="50" height="7" rx="3.500" fill="#a93329"/><circle cx="50" cy="13" r="3.200" fill="#a93329"/>'],
-    3: [0, 'smile', c => eyes(c, 3) + `<g fill="#fff" fill-opacity=".35" stroke="${c}" stroke-width="3"><circle cx="40" cy="43" r="9"/><circle cx="60" cy="43" r="9"/></g>` + line('M49 42q1-1.500 2 0M31 41l-5-2M69 41l5-2', c) + '<path d="M29 28C34 14 48 9 56 15c10-2 15 6 15 13-8-6-14-4-18-8-5 6-15 5-24 8z" fill="#8a5a33"/>'],
-    4: [1, 'smirk', c => eyes(c) + brows(c, 1.6) + '<path d="M26.500 33Q50 22 73.500 33l1.200 6.500Q50 28 25.300 39.500z" fill="#ffcb52"/><path d="M73 32l14-5-5 8 8 5-16-1z" fill="#d99a24"/>'],
-    5: [0, 'smile', c => eyes(c) + line('M35 36q6-4 11-1M54 34q6-3 11 1', c) + '<path d="M23 32C18 15 44 3 65 11c14 5 14 17 9 20-14 3-36 5-51 1z" fill="#3a5fb0"/>' + line('M48 9l2-5', '#3a5fb0', 4) + '<rect x="29" y="61" width="42" height="11" rx="5.500" fill="#ef5b4b"/><path d="M57 68h11l2 21H59z" fill="#cf4437"/>'],
-    6: [0, 'none', c => eyes(c) + brows(c, 1) + `<path d="M50 52c-4-4-13-3-17 3 6 4 14 4 17 0 3 4 11 4 17 0-4-6-13-7-17-3z" fill="${c}"/><path d="M50 71 37 64v14zM50 71l13-7v14z" fill="#ef5b4b"/><circle cx="50" cy="71" r="3.600" fill="#a93329"/>`],
-    7: [1, 'smirk', c => eyes(c) + `<circle cx="59" cy="43" r="9" fill="#fff" fill-opacity=".14" stroke="#ffcb52" stroke-width="3"/>` + line('M66 49q6 10 2 20', '#ffcb52', 2) + line('M35 35q6-3 11 0', c) + '<path d="M33 27 30 3h40l-3 24z" fill="#17131f"/><path d="M32.400 20h35.200L67 27H33z" fill="#ef5b4b"/><rect x="22" y="24" width="56" height="6.500" rx="3.200" fill="#17131f"/>'],
-    8: [0, 'flat', c => eyes(c) + brows(c, 2.6) + '<path d="M29 27 25 5l13 10L50 2l12 13L75 5l-4 22z" fill="#ffcb52"/><path d="M62 15 75 5l-4 22H58z" fill="#d99a24"/><circle cx="50" cy="20" r="3.200" fill="#c23a5a"/><path d="M40 60q10 5 20 0l-3 13q-7 5-14 0z" fill="#d9d3cb"/>'],
-    9: [2, 'none', () => '<path d="M36 20C38 2 58-2 74 8c-9 2-11 8-10 15z" fill="#38cdb4"/><path d="M50 18C52 9 62 5 74 8c-9 2-11 8-10 15z" fill="#1f9c8b"/><rect x="29" y="35" width="42" height="15" rx="7.500" fill="#06171c"/>' + ({ happy: line('M36 44q4-5 8 0M56 44q4-5 8 0', '#7ffbe3', 3.4), sad: line('M36 41q4 5 8 0M56 41q4 5 8 0', '#7ffbe3', 3.4),
-        shock: '<g class="eyes" fill="#ff8571"><circle cx="40" cy="42.500" r="5"/><circle cx="60" cy="42.500" r="5"/></g>', think: '<g class="scan" fill="#7ffbe3"><rect x="33" y="39.500" width="12" height="6" rx="3"/></g>',
-      }[face] || '<g class="eyes" fill="#7ffbe3"><rect x="35" y="39.500" width="10" height="6" rx="3"/><rect x="55" y="39.500" width="10" height="6" rx="3"/></g>') +
-      line({ happy: 'M43 55q7 6 14 0', sad: 'M43 59q7-6 14 0', shock: 'M43 58l3.500-3 3.500 3 3.500-3 3.500 3' }[face] || 'M43 57h14', '#38cdb4') + line('M36 82l7 4-7 4M64 82l-7 4 7 4', '#38cdb4')],
+  // the engine itself: a case, a screen for a face, a fish fin of an antenna
+  const robot = mood => {
+    const G = '#7ffbe3', E = { happy: l('M34.500 45q5-6 10 0M55.500 45q5-6 10 0', 2.800, G), sad: l('M34.500 41.500q5 5 10 0M55.500 41.500q5 5 10 0', 2.800, G), shock: `<g class="eyes">${c(39.500, 43, 5, '#ff8571') + c(60.500, 43, 5, '#ff8571') + c(39.500, 43, 2, '#06171c') + c(60.500, 43, 2, '#06171c')}</g>`, think: `<g class="scan"><rect x="33" y="40" width="12" height="6" rx="3" fill="${G}"/></g>`, smug: `<g class="eyes" fill="${G}"><rect x="34" y="42.500" width="11" height="3.600" rx="1.800"/><rect x="55" y="42.500" width="11" height="3.600" rx="1.800"/></g>` }[mood] || `<g class="eyes" fill="${G}"><rect x="34.500" y="39.500" width="10" height="7" rx="3.500"/><rect x="55.500" y="39.500" width="10" height="7" rx="3.500"/></g>`;
+    return shoulders('#2a6470', '#1c4a55', 2) + q('M41 66h18v14H41z', '#163b45', 1.200) + l('M41 70.500h18M41 75h18', 1, '#2f7886') + q('M31 80h38l-4 26H35z', '#35788a', 1.200) + c(50, 92, 5, '#06171c', 1.200) + c(50, 92, 2.600, '#38cdb4') + l('M37 86h6M57 86h6', 1.400, G) + l('M18 92q-2 6-1.500 13M82 92q2 6 1.500 13', 1.200) +
+      q('M44 17Q45 2 66 0 60 7 62 17z', '#38cdb4') + p('M54 17Q54 6 66 .500 60 7 61.500 16.500z', '#1f9c8b') + both(s => q(`M${X(s, 25)} 36h${s * 5}q${s * 2} 0 ${s * 2} 3v9q0 3 ${-s * 2} 3h${-s * 5}z`, '#1f9c8b', 1.200)) +
+      q('M36 15h28q13 0 13 13v23q0 16-16 16H39q-16 0-16-16V28q0-13 13-13z', '#35788a', 1.500) + p('M62 15.600h2q12.300 0 12.300 12.400v23q0 15.300-15.300 15.300H58Q71 62 70 44T62 15.600z', '#1c4a55', .75) + l('M29 29q1-8 9-8.500', 1.900, '#7fc0cc') + q('M35 31h30q6 0 6 6v11q0 6-6 6H35q-6 0-6-6V37q0-6 6-6z', '#06171c', 1.300) + p('M33 34h11l-7 17h-4q-1.500-1-1.500-3V37q0-2 1.500-3z', '#fff', .07) + E +
+      l({ happy: 'M43 58.500q7 5 14 0', sad: 'M43 61.500q7-5 14 0', shock: 'M43 61l3.500-3 3.500 3 3.500-3 3.500 3' }[mood] || 'M43 60h14', 2.200, G) + [[28, 58], [72, 58], [31, 23.500], [69, 23.500]].map(a => c(a[0], a[1], 1.200, '#0d2c35')).join('');
   };
-  return (lv, mood) => {
-    const [kind, m0, art] = B[lv] || B[3];
-    const ink = kind === 1 ? '#fff1d6' : INK;
-    face = mood || '';
-    const m = m0 === 'none' ? m0 : mood === 'shock' ? 'o' : mood === 'smug' ? 'smirk' : mood || m0;
-    const mouth = m === 'none' ? '' : m === 'o' ? `<ellipse cx="50" cy="55" rx="3.400" ry="4" fill="${ink}"/>` : m === 'happy' ? `<path d="${MOUTH.happy}" fill="${ink}"/>` : line(MOUTH[m], ink);
-    const skin = kind === 1 ? body(NIGHT, NSHADE) : kind === 2 ? body('#2a6470', '#1c4a55') : body(IVORY, SHADE);
-    return `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">${skin}${art(ink)}${mouth}</svg>`;
-  };
+  return (lv, mood) => `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">${String(lv) === '9' ? robot(mood) : draw(P[lv] || P[3], mood)}</svg>`;
 })();
 // the coach: the same kind of pawn, with a quiff, a tracksuit and those eyes
 function coachArt(mood) {
@@ -2609,7 +2783,18 @@ const BOTS = {
   9: { name: 'Stockfish',  rating: 3200, engine: 'sf', skill: 20, depth: 22, movetime: 2000, book: true, desc: 'Полная сила движка. Удачи.', greet: 'Я не устаю, не ошибаюсь и не сдаюсь. Удачи.' },
 };
 const BOT_TIERS = [['Начинающие', ['1', '2']], ['Средние', ['3', '4']], ['Сильные', ['5', '6']], ['Мастера', ['7', '8']], ['Движок', ['9']]];
-const botOf = lv => BOTS[lv] || BOTS[3];
+// people met only in the campaign; one per chapter, a little weaker than the owner of the place
+const CAST = {
+  c1: { name: 'Зоя',           rating: 350,  engine: 'own', depth: 1, noise: 320, book: false, desc: 'Королева двора. Ходит быстро, думает потом.', greet: 'Новенькая? Сначала обыграй меня!' },
+  c2: { name: 'Дядя Жора',     rating: 600,  engine: 'own', depth: 1, noise: 130, book: false, desc: 'Хозяин лавочки. Любит разменять и поговорить.', greet: 'Садись, пешечка. Фигуры сам расставлю.' },
+  c3: { name: 'Инна Львовна',  rating: 900,  engine: 'own', depth: 2, noise: 60,  book: true,  desc: 'Учитель математики. Проверяет каждый ход.', greet: 'Тетради убрали. Проверочная.' },
+  c4: { name: 'Тень',          rating: 1200, engine: 'own', depth: 2, noise: 0,   book: true,  desc: 'Лица никто не видел. Удары видели все.', greet: 'Ты меня не слышала. Это первая ошибка.' },
+  c5: { name: 'Мадлен',        rating: 1500, engine: 'sf', skill: 2,  depth: 5,  movetime: 250,  book: true, desc: 'Хозяйка кафе. Варит кофе и атаки.', greet: 'Кофе за мой счёт. Партия за твой.' },
+  c6: { name: 'Лёва',          rating: 1750, engine: 'sf', skill: 5,  depth: 7,  movetime: 400,  book: true, desc: 'Двенадцать лет, ни одного поражения за год.', greet: 'Мне к шести домой. Успеем.' },
+  c7: { name: 'Графиня',       rating: 2050, engine: 'sf', skill: 10, depth: 9,  movetime: 600,  book: true, desc: 'Помнит каждую партию с самой юности.', greet: 'Пешка в моём салоне? Как любопытно.' },
+  c8: { name: 'Страж',         rating: 2350, engine: 'sf', skill: 15, depth: 12, movetime: 900,  book: true, desc: 'Стоит у дверей тронного зала. Не пропускает никого.', greet: 'Дальше хода нет.' },
+};
+const botOf = lv => BOTS[lv] || CAST[lv] || BOTS[3];
 const ANALYSIS_DEPTH = { fast: { depth: 12, movetime: 350 }, normal: { depth: 16, movetime: 800 }, deep: { depth: 20, movetime: 1800 } };
 const THEMES = { green: 'Сукно', wood: 'Дерево', marble: 'Мрамор', brown: 'Карамель', blue: 'Лёд', gray: 'Графит', plum: 'Слива', candy: 'Леденец' };
 const THEME_COLORS = { green: ['#f4ecd2', '#5b9b72'], wood: ['#ecd0a0', '#a9693d'], marble: ['#eceee9', '#6d8a80'], brown: ['#f8e0ba', '#bd7d4e'], blue: ['#e8f0f4', '#6b9cbd'], gray: ['#dfddd6', '#85898c'], plum: ['#f5e6ee', '#a06c9e'], candy: ['#fff0e4', '#ec8f80'] };
@@ -2670,9 +2855,9 @@ const PLACE = (() => {
     9: r(-10, 194, 420, 60, 2) + rep(9, i => l(`M200 194L${i * 100 - 200} 250`, 1, 2)) + l('M-10 206h420M-10 224h420', 1, 2) + rep(4, i => { const x = [14, 88, 256, 330][i]; return r(x, 24, 58, 172, 1, 4) + rep(7, j => r(x + 6, 32 + j * 22, 46, 16, 2, 2) + rep(3, k => c(x + 13 + k * 8, 40 + j * 22, 2.200, (i + j * 2 + k) % 3 ? 3 : 1)) + r(x + 36, 38 + j * 22, 12, 4, 3, 2)); }) + r(154, 34, 94, 66, 1, 4) + r(160, 40, 82, 54, 2, 2) + l('M166 80l12-10 10 6 14-22 12 12 20-18', 3, 3) + l('M43-900V24M117-900V24M285-900V24M359-900V24', 1, 5),
   };
   // 'meet' shows the whole place and continues only its ground, hills and fence sideways (text goes there), 'slice' fills the box
-  return (lv, fit = 'slice') => { const g = W[lv] || W[6], side = fit === 'meet' ? (g.match(/<rect x="-10"[^>]*width="420"[^>]*>|<path d="M(?:-20|-10 178|-?\d+ 200v-36)[^>]*>/g) || []).join('') : ''; return `<svg class="place" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax ${fit}" aria-hidden="true"><rect x="-1200" y="-1200" width="2800" height="2400" ${f(0)}/>${side ? `<g transform="matrix(-1 0 0 1 0 0)">${side}</g><g transform="translate(-800)">${side}</g><g transform="matrix(-1 0 0 1 800 0)">${side}</g><g transform="translate(800)">${side}</g>` : ''}${g}</svg>`; };
+  return (lv, fit = 'slice') => { const g = W[lv] || W[String(lv).slice(1)] || W[6], side = fit === 'meet' ? (g.match(/<rect x="-10"[^>]*width="420"[^>]*>|<path d="M(?:-20|-10 178|-?\d+ 200v-36)[^>]*>/g) || []).join('') : ''; return `<svg class="place" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax ${fit}" aria-hidden="true"><rect x="-1200" y="-1200" width="2800" height="2400" ${f(0)}/>${side ? `<g transform="matrix(-1 0 0 1 0 0)">${side}</g><g transform="translate(-800)">${side}</g><g transform="matrix(-1 0 0 1 800 0)">${side}</g><g transform="translate(800)">${side}</g>` : ''}${g}</svg>`; };
 })();
-const botAvatar = (level, cls = '', mood = '') => `<div class="ava g-b${BOTS[level] ? level : 3} ${cls}">${MASCOT(level, mood)}</div>`;
+const botAvatar = (level, cls = '', mood = '') => `<div class="ava g-b${BOTS[level] || CAST[level] ? level : 3} ${cls}">${MASCOT(level, mood)}</div>`;
 const friendsAvatar = (cls = '') => `<div class="ava g-friends ${cls}">${icon('users')}</div>`;
 const pieceAvatar = col => `<div class="ava ${col === 'w' ? 'piece-light' : 'piece-dark'}"><span class="sil p-${col}K"></span></div>`;
 const sfTag = () => `<span class="sf-tag">${icon('fish')}SF</span>`;
@@ -2780,6 +2965,22 @@ const TALK = {
     ahead: ['Можешь сдаться. Я пойму.'], behind: ['Так… Интересно.'], slow: ['Время не спасёт.'], win: ['Как и ожидалось.'], loss: ['Корона… сегодня твоя.'], draw: ['Гордись. Это редкость.'] },
   9: { take: ['Материал получен.', 'Оценка растёт.'], lost: ['Обмен учтён.', 'Пересчитываю.'], check: ['Шах. Вариантов у тебя мало.', 'Угроза королю создана.'], checked: ['Угроза обработана.', 'Обнаружена атака.'],
     ahead: ['Вероятность победы: 99%.'], behind: ['Ошибка в расчётах невозможна. Проверяю.'], slow: ['Просмотрено 40 миллионов позиций. Жду.'], win: ['Результат соответствует прогнозу.'], loss: ['Невозможно. Перезагрузка.'], draw: ['Оценка 0.00. Верно.'] },
+  c1: { take: ['Ага! Моё!', 'Кто зевает, тот без фигуры!'], lost: ['Так нечестно!', 'Верни! Ну ладно…'], check: ['Шах! Беги!', 'Король, ты водишь!'], checked: ['Ой, мамочки!', 'Не догонишь!'],
+    ahead: ['Во дворе я главная, понял?'], behind: ['Я просто поддаюсь. Честно.'], slow: ['Ты там уснул?'], win: ['Ха! Двор мой!'], loss: ['Ничего себе! Ну ладно, проходи.'], draw: ['Ничья. Но я почти выиграла!'] },
+  c2: { take: ['В хозяйстве пригодится.', 'Было ваше, стало наше.'], lost: ['Эх, не доглядел.', 'Забирай, не жалко.'], check: ['Шах, голубчик!', 'А короля-то забыл!'], checked: ['Погоди, шляпу поправлю.', 'Ишь, шустро.'],
+    ahead: ['Опыт не пропьёшь, особенно под чай.'], behind: ['Солнце в глаза светит.'], slow: ['Думай, думай. Голуби подождут.'], win: ['Заходи завтра, научу.'], loss: ['Далеко пойдёшь, пешечка.'], draw: ['Мир, дружба, семечки.'] },
+  c3: { take: ['Минус фигура. И минус балл.', 'Невнимательно.'], lost: ['Верно. Плюс.', 'Хм. Принимается.'], check: ['Шах. Запишите.', 'К доске, ваше величество.'], checked: ['Не подсказывать!', 'Я решу.'],
+    ahead: ['Пока выходит на тройку.'], behind: ['Кто тебя этому научил? Молодец.'], slow: ['Время ещё есть. Проверь решение.'], win: ['Разберёшь ошибки к среде.'], loss: ['Пять. С плюсом.'], draw: ['Четыре. Можно было лучше.'] },
+  c4: { take: ['Уже забрала.', 'Тихо.'], lost: ['Ты меня заметил.', 'Царапина.'], check: ['Шах. За спиной.', 'Не оборачивайся.'], checked: ['Мимо.', 'Я уже не там.'],
+    ahead: ['Ты сражаешься с воздухом.'], behind: ['Тень становится короче.'], slow: ['Я умею ждать.'], win: ['Ты и не увидел, как.'], loss: ['Ты видишь в темноте. Иди.'], draw: ['Мы растворились оба.'] },
+  c5: { take: ['Это к десерту!', 'Счёт, пожалуйста.'], lost: ['Ах, разбилась чашка!', 'Горчит.'], check: ['Шах! Горячее!', 'Осторожно, обожжётесь.'], checked: ['Минутку, я занята!', 'Какой напор!'],
+    ahead: ['Добавить вам сахара?'], behind: ['Кофе убегает, и я тоже.'], slow: ['Остынет же.'], win: ['Заходите ещё, угощу реваншем.'], loss: ['Браво! Этот столик теперь твой.'], draw: ['Пополам, как пирожное.'] },
+  c6: { take: ['Это было в книжке.', 'Легко.'], lost: ['Стоп. Я считал не так.', 'Так, интересно.'], check: ['Шах. Дальше форсированно.', 'Шах, кстати.'], checked: ['Ага, вижу.', 'Есть один ответ.'],
+    ahead: ['Мама говорит не хвастаться. Но…'], behind: ['Только тренеру не говори.'], slow: ['Я пока уроки сделаю.'], win: ['Год и один день без поражений.'], loss: ['Меня… обыграли? Научи!'], draw: ['Ничья не считается поражением!'] },
+  c7: { take: ['Благодарю, милый.', 'Какая щедрость.'], lost: ['Дерзко. Мне нравится.', 'В моё время так не ходили.'], check: ['Шах. С реверансом.', 'Ваш король не представлен.'], checked: ['Ах, оставьте.', 'Какие манеры!'],
+    ahead: ['Не грустите, вам не идёт.'], behind: ['Подайте мой веер. И другую позицию.'], slow: ['Я помню партию, где думали три дня.'], win: ['Приходите на чай. Без фигур.'], loss: ['Эту партию я тоже запомню.'], draw: ['Вальс окончен. Поклон.'] },
+  c8: { take: ['Стоять.', 'Изъято.'], lost: ['Брешь.', 'Доспех выдержит.'], check: ['Шах. Именем короны.', 'Руки от короля.'], checked: ['Щит!', 'Строй держать!'],
+    ahead: ['Поворачивай назад.'], behind: ['Стена трещит.'], slow: ['Я стою здесь девять лет. Подожду.'], win: ['Прохода нет.'], loss: ['Проходи. Король ждёт.'], draw: ['Ни шагу. Ни мне, ни тебе.'] },
 };
 const TALK_MOOD = { take: 'happy', lost: 'sad', check: 'smug', checked: 'shock', ahead: 'smug', behind: 'sad', slow: 'flat', win: 'happy', loss: 'sad', draw: 'flat' };
 let rival = { mood: '', at: 0, text: '', ply: -9, said: {}, slow: 0 };
@@ -3042,7 +3243,7 @@ function markArrowSVG({ from, to, color }) {
 }
 
 function resetBoardState() {
-  states = [initialState()];
+  states = [game && game.fen ? fromFEN(game.fen) : initialState()];
   history = [];
   legal = legalMoves(states[0]);
   selected = null; over = null; thinking = false; pendingPromo = null; viewIdx = null;
@@ -3111,6 +3312,7 @@ function startGame(cfg) {
   const human = cfg.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : cfg.color === 'b' ? 'b' : 'w';
   game = { mode: cfg.mode, human: cfg.mode === 'ai' ? human : 'w', level: String(cfg.level), ...parseTC(cfg.tc), color: cfg.color,
     rated: cfg.mode === 'ai' && cfg.rated !== '0' && cfg.rated !== false };
+  if (cfg.camp) Object.assign(game, { camp: cfg.camp, help: cfg.help || 0, fen: cfg.fen || null });
   phase = 'play';
   reviewRecord = null; anView = null;
   resetBoardState();
@@ -3169,6 +3371,7 @@ function commit(m, dragged) {
   lastTick = performance.now();
   clearMarks();
   checkGameOver();
+  campCheck();
   if (!over) saveLive();
   render(dragged ? null : m);
   moveFx(h, !dragged);
@@ -3218,6 +3421,7 @@ function endGame(winner, reason) {
   const medals = rec ? giveAwards(rec) : [];
   if (medals.length) saveProfile();
   $('modalAwards').innerHTML = medals.slice(0, 4).map(i => `<div class="won">${medalHTML(i)}${AWARDS[i].t}</div>`).join('');
+  $('modal').classList.remove('camp');
   let title, kind;
   if (!winner) { title = 'Ничья'; kind = 'draw'; }
   else if (game.mode === 'ai') {
@@ -3244,6 +3448,7 @@ function endGame(winner, reason) {
   const sc = vsBot ? scoreWith(game.level) : null;
   $('modalScore').innerHTML = sc ? `Счёт с ним <b>${sc.win} : ${sc.loss}</b>` : '';
   $('modalAnalyse').classList.toggle('hidden', !rec);
+  if (game.camp) kind = campFinish(winner, reason);
   const ended = over; // the king falls first, then the result appears
   setTimeout(() => {
     if (over !== ended || phase !== 'play') return;
@@ -4009,6 +4214,11 @@ const AWARDS = {
   solve50: { t: 'Тактик', d: 'Решить 50 задач', m: 'silver', em: ['icon', 'target'], need: 50 },
   solve500: { t: 'Комбинатор', d: 'Решить 500 задач', m: 'gold', em: ['text', '500'], need: 500 },
   rush15:  { t: 'На одном дыхании', d: 'Решить 15 задач за один спринт', m: 'gold', em: ['icon', 'clock'], need: 15 },
+  camp1:   { t: 'Первый шаг', d: 'Пройти первую главу кампании', m: 'bronze', em: ['piece', 'wP'] },
+  camp4:   { t: 'Полдоски', d: 'Пройти четыре главы кампании', m: 'silver', em: ['icon', 'road'] },
+  camp8:   { t: 'Превращение', d: 'Дойти до восьмой горизонтали', m: 'gold', em: ['piece', 'wQ'] },
+  camp9:   { t: 'За краем доски', d: 'Победить машину в кампании', m: 'teal', em: ['icon', 'cpu'] },
+  stars60: { t: 'Звёздный путь', d: 'Собрать 60 звёзд в кампании', m: 'gold', em: ['icon', 'star'], need: 60 },
   fix10:   { t: 'Работа над ошибками', d: 'Исправить 10 своих ошибок в задачах', m: 'silver', em: ['icon', 'history'], need: 10 },
 };
 for (const lv in BOTS) AWARDS['bot' + lv] = { t: 'Побеждён: ' + BOTS[lv].name, bot: lv };
@@ -4031,7 +4241,7 @@ const botGames = () => profile.games.filter(g => g.mode === 'ai' && !g.imported)
 const fairGame = g => g.undone === false || (g.undone == null && g.rated);
 function winStreak() { let n = 0; for (const g of botGames().filter(fairGame)) { if (g.result !== 'win') break; n++; } return n; }
 const awardHave = id => ({ games10: () => botGames().length, games50: () => botGames().length, streak3: winStreak, streak5: winStreak, puz7: () => puzzleStreak(),
-  solve50: () => pzP().ok, solve500: () => pzP().ok, fix10: () => pzP().fixed, rush15: () => Math.max(0, ...Object.values(pzP().rush)) }[id] || (() => 0))();
+  solve50: () => pzP().ok, solve500: () => pzP().ok, fix10: () => pzP().fixed, stars60: () => campStars(), rush15: () => Math.max(0, ...Object.values(pzP().rush)) }[id] || (() => 0))();
 function grant(ids, at = Date.now()) {
   const have = profile.awards || (profile.awards = {});
   const fresh = [...new Set(ids)].filter(id => AWARDS[id] && !have[id]);
@@ -4085,6 +4295,219 @@ function backfillAwards() {
   grant([n >= 10 && 'games10', n >= 50 && 'games50', best >= 3 && 'streak3', best >= 5 && 'streak5'].filter(Boolean));
   saveProfile();
 }
+// ---------- Campaign: a pawn walks to the eighth rank ----------
+// goal: win | mate n (within n moves) | promo n | take pts n | hold n (floor: material never below) | draw; keepQ: the queen must survive
+// third star: [text, kind, value]; the second one is always "no undone moves"
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+const CAMP = [
+  { t: 'Двор', story: 'В старом дворовом наборе потерялся белый ферзь. Самая маленькая пешка решила дойти до восьмой горизонтали и занять его место.', end: 'Двор позади. Впереди парк, и на лавочке уже расставляют фигуры.', st: [
+    { t: 'Первый шаг', who: 'c1', fen: '8/8/8/8/8/k7/7P/K7 w - -', goal: { k: 'promo', n: 8 }, say: 'Добежишь до конца доски, поверю, что ты не просто пешка.', star: ['Дойти за 5 ходов', 'moves', 5] },
+    { t: 'Две ладьи', who: 'c1', fen: '8/8/8/3k4/8/8/8/RR4K1 w - -', goal: { k: 'mate', n: 20 }, say: 'Поймай короля двумя ладьями. По очереди, как по лесенке!', star: ['Мат за 9 ходов', 'moves', 9] },
+    { t: 'Зоя без ферзя', who: 'c1', fen: 'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -', goal: { k: 'win' }, say: 'Я и без ферзя тебя сделаю!', star: ['Сделать рокировку', 'castle'] },
+    { t: 'Большая добыча', who: '1', goal: { k: 'take', pts: 9, n: 20 }, say: 'Мои фигуры всё время куда-то пропадают…', star: ['Успеть за 14 ходов', 'moves', 14] },
+    { t: 'Хозяин двора', who: '1', goal: { k: 'win' }, say: 'Я выучил, как ходит конь! Теперь держись.', star: ['Победить за 30 ходов', 'moves', 30] }] },
+  { t: 'Парк', story: 'В парке играют взрослые. Пешку пускают за стол, но всерьёз никто не принимает.', end: 'На лавочке теперь знают её по имени. Осенью пешка идёт в школу.', st: [
+    { t: 'Ферзь и король', who: 'c2', fen: '8/8/4k3/8/8/8/8/3QK3 w - -', goal: { k: 'mate', n: 25 }, say: 'С ферзём-то легко. А ну-ка, без пата!', star: ['Мат за 12 ходов', 'moves', 12] },
+    { t: 'Партия на лавочке', who: 'c2', fen: 'rnbqkbn1/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQq -', goal: { k: 'win' }, say: 'Ладья у меня в кармане завалялась. Начнём без неё.', star: ['Сохранить ферзя', 'queen'] },
+    { t: 'Прорыв', who: 'c2', fen: '8/ppp5/8/PPP5/7k/8/8/7K w - -', goal: { k: 'promo', n: 12 }, say: 'Трое на трое. Одна должна пройти, если две не пожалеют себя.', star: ['Пройти за 6 ходов', 'moves', 6] },
+    { t: 'Пять минут', who: 'c2', tc: '5', goal: { k: 'win' }, say: 'Чайник закипит через пять минут. Успеешь?', star: ['Оставить больше двух минут', 'time', 120] },
+    { t: 'Хозяин парка', who: '2', goal: { k: 'win' }, say: 'Все выходные ждал этой партии!', star: ['Сделать рокировку', 'castle'] }] },
+  { t: 'Школа', story: 'Здесь за каждый ход спрашивают: почему? Пешка садится на первую парту.', end: 'Школа окончена. За городом есть додзё, где не разговаривают вовсе.', st: [
+    { t: 'Одна ладья', who: 'c3', fen: '8/8/3k4/8/8/8/8/R3K3 w - -', goal: { k: 'mate', n: 35 }, say: 'Мат ладьёй. Король помогает, это подсказка.', star: ['Мат за 18 ходов', 'moves', 18] },
+    { t: 'Оппозиция', who: 'c3', fen: '4k3/8/4K3/4P3/8/8/8/8 w - -', goal: { k: 'promo', n: 15 }, say: 'Король идёт впереди пешки. Докажите.', star: ['Пройти за 7 ходов', 'moves', 7] },
+    { t: 'Береги ферзя', who: 'c3', goal: { k: 'win' }, keepQ: true, say: 'Условие задачи: ферзь на доске до конца. Размен тоже не засчитаю.', star: ['Победить за 35 ходов', 'moves', 35] },
+    { t: 'Удержать ничью', who: '3', fen: '8/8/8/4k3/4p3/8/4K3/8 w - -', goal: { k: 'hold', n: 15, floor: -3 }, say: 'По учебнику тут ничья. Но учебник надо ещё прочитать.', star: ['Выиграть чёрную пешку', 'mat', 0] },
+    { t: 'Первый ученик', who: '3', goal: { k: 'win' }, say: 'Вилки, связки, двойной удар. Всё в тетради.', star: ['Сохранить пять пешек', 'pawns', 5] }] },
+  { t: 'Додзё', story: 'Тишина, бамбук и деревянная доска. Пешку учат бить первой и не бояться темноты.', end: 'Пешка кланяется и уходит. В городе пахнет кофе и краской.', st: [
+    { t: 'Ладья или пешка', who: 'c4', fen: '1K1k4/1P6/8/8/8/8/r7/2R5 w - -', goal: { k: 'promo', n: 16 }, say: 'Твой король закрывает дорогу своей же пешке. Построй мост.', star: ['Пройти за 9 ходов', 'moves', 9] },
+    { t: 'Из темноты', who: 'c4', side: 'b', goal: { k: 'win' }, say: 'Сегодня ты на чёрной стороне. Как и я.', star: ['Сохранить ферзя', 'queen'] },
+    { t: 'Меньше значит острее', who: 'c3', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKB1R w KQkq -', goal: { k: 'win' }, say: 'Я пришла проверить, чему вас тут учат. Без коня, говорите?', star: ['Победить за 40 ходов', 'moves', 40] },
+    { t: 'Три минуты', who: 'c4', tc: '3+2', goal: { k: 'win' }, say: 'Быстрый ум бьёт раньше руки.', star: ['Оставить больше минуты', 'time', 60] },
+    { t: 'Хозяин додзё', who: '4', goal: { k: 'win' }, say: 'Поклон. Начали.', star: ['Сделать рокировку', 'castle'] }] },
+  { t: 'Кафе', story: 'За круглыми столиками спорят о дебютах и искусстве. Пешке ставят чашку и доску.', end: 'Художник рисует её портрет, почему-то уже с короной. Дальше шахматный клуб.', st: [
+    { t: 'Итальянский завтрак', who: 'c5', fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -', goal: { k: 'win' }, say: 'Итальянская партия, как вы любите. Слоны уже на столе.', star: ['Сделать рокировку', 'castle'] },
+    { t: 'Дальняя пешка', who: 'c5', fen: '8/5pp1/4k2p/8/P7/7P/5PPK/8 w - -', goal: { k: 'promo', n: 40 }, say: 'Одна пешка гуляет далеко, и король бежит за ней. А остальные?', star: ['Пройти за 25 ходов', 'moves', 25] },
+    { t: 'Кофе остывает', who: 'c5', tc: '5+3', goal: { k: 'win' }, say: 'Пять минут, пока чашка тёплая!', star: ['Оставить больше двух минут', 'time', 120] },
+    { t: 'Вечный шах', who: '5', fen: '6k1/6p1/5p2/7Q/8/8/qr4PP/7K w - -', goal: { k: 'draw' }, say: 'У меня лишняя ладья, мой друг. Спасайтесь красиво!', star: ['Спастись за 8 ходов', 'moves', 8] },
+    { t: 'Хозяин мастерской', who: '5', goal: { k: 'win' }, say: 'Эту партию я потом повешу в рамку.', star: ['Победить за 45 ходов', 'moves', 45] }] },
+  { t: 'Клуб', story: 'Кубки на полках, часы на стенах. Здесь записывают каждый ход и ничего не забывают.', end: 'Имя пешки внесли в клубную книгу. Через неделю пришло приглашение на плотной бумаге.', st: [
+    { t: 'Два слона', who: 'c6', fen: '8/8/3k4/8/8/8/8/2B1KB2 w - -', goal: { k: 'mate', n: 40 }, say: 'Мат двумя слонами. Я умею за восемнадцать ходов.', star: ['Мат за 24 хода', 'moves', 24] },
+    { t: 'Третья линия', who: '6', fen: '8/8/8/8/3kp3/R7/7r/4K3 w - -', goal: { k: 'hold', n: 20, floor: -4 }, say: 'Ладья стоит, где надо. Лишь бы не ушла раньше времени.', star: ['Выиграть пешку', 'mat', 0] },
+    { t: 'Вундеркинд', who: 'c6', goal: { k: 'win' }, say: 'Год без поражений. Спорим, не помешаешь?', star: ['Сохранить пять пешек', 'pawns', 5] },
+    { t: 'Лишний конь', who: '6', fen: 'r1bqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -', goal: { k: 'win' }, say: 'Коня даю вперёд. Покажи технику, молодёжь.', star: ['Закончить с перевесом в 5 очков', 'mat', 5] },
+    { t: 'Первый разряд', who: '6', goal: { k: 'win' }, say: 'Вот теперь по-настоящему.', star: ['Сделать рокировку', 'castle'] }] },
+  { t: 'Салон', story: 'Свечи, бархат, негромкие голоса. Гости уверены, что пешка здесь по ошибке.', end: 'Кандидат снял цилиндр. За последней дверью тронный зал.', st: [
+    { t: 'Ферзь против ладьи', who: 'c7', fen: '8/8/8/3k4/3r4/8/8/3QK3 w - -', goal: { k: 'win' }, say: 'Ферзь сильнее ладьи, это знают все. Доказать умеют единицы.', star: ['Победить за 35 ходов', 'moves', 35] },
+    { t: 'Фора от Графини', who: 'c7', fen: 'rn1qkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -', goal: { k: 'win' }, say: 'Слона я оставлю в гардеробе. Не благодарите.', star: ['Сохранить ферзя', 'queen'] },
+    { t: 'Не тот слон', who: '7', fen: '8/8/8/4b3/5k1p/8/6K1/8 w - -', goal: { k: 'hold', n: 20, floor: -5 }, say: 'Слон и пешка против ничего. Элементарно. Или нет?', star: ['Получить ничью раньше срока', 'natural'] },
+    { t: 'Полуночный блиц', who: 'c7', tc: '5+3', goal: { k: 'win' }, say: 'Часы бьют двенадцать. Играем до последнего удара.', star: ['Оставить больше минуты', 'time', 60] },
+    { t: 'Кандидат', who: '7', goal: { k: 'win' }, say: 'Я уже знаю, чем это кончится. А вы?', star: ['Победить за 50 ходов', 'moves', 50] }] },
+  { t: 'Тронный зал', story: 'Седьмая горизонталь пройдена. Остался последний шаг, самый охраняемый на доске.', end: 'Пешка ступила на восьмую горизонталь. Набор снова полный: у белых есть ферзь.', st: [
+    { t: 'Страж дверей', who: 'c8', fen: '1nbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQk -', goal: { k: 'win' }, say: 'Одну башню сняли на ремонт. Хватит и второй.', star: ['Сделать рокировку', 'castle'] },
+    { t: 'Слон и конь', who: 'c8', fen: '8/8/4k3/8/8/8/8/2B1K1N1 w - -', goal: { k: 'mate', n: 50 }, say: 'Самый трудный мат на свете. Пятьдесят ходов, и ни одним больше.', star: ['Мат за 38 ходов', 'moves', 38] },
+    { t: 'Осада', who: '8', goal: { k: 'hold', n: 30 }, say: 'Тридцать ходов. Никто не выстоял и двадцати.', star: ['Не остаться без фигуры', 'mat', -2] },
+    { t: 'Два дела сразу', who: 'c8', fen: '7K/8/k1P5/7p/8/8/8/8 w - -', goal: { k: 'draw' }, say: 'Чужая пешка убегает, своя отстала. Король успеет только к одной.', star: ['Ничья за 40 ходов', 'moves', 40] },
+    { t: 'Король', who: '8', goal: { k: 'win' }, say: 'Пешка у моего трона. Ну что же, докажи.', star: ['Сохранить ферзя', 'queen'] }] },
+  { t: 'За краем доски', story: 'У ферзя остался один вопрос: кто придумал все эти ходы?', end: 'Дальше доски ничего нет. Зато можно вернуться во двор и показать новичкам, как ходит конь.', st: [
+    { t: 'Машина', who: '9', fen: 'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -', goal: { k: 'win' }, say: 'Мой ферзь отдан тебе. Так честнее. Вероятность твоей победы вычисляется.', star: ['Победить за 60 ходов', 'moves', 60] }] },
+];
+const campAll = CAMP.flatMap((C, ch) => C.st.map((S, i) => Object.assign(S, { id: `${ch + 1}.${i + 1}`, ch, i, boss: i === C.st.length - 1, side: S.side || 'w', pos: !!S.fen && S.fen.split(' ')[0].replace(/[^a-z]/gi, '').length < 20 })));
+const campOf = id => campAll.find(S => S.id === id);
+const campMax = campAll.length * 3;
+// st { id: [star bits, lost tries, skipped] }
+const campP = () => { const c = profile.camp || (profile.camp = {}); c.st = c.st || {}; return c; };
+const campBits = id => (campP().st[id] || [0])[0];
+const bitCount = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
+const campStars = (list = campAll) => list.reduce((a, S) => a + bitCount(campBits(S.id)), 0);
+const campPassed = S => !!(campBits(S.id) & 1) || !!(campP().st[S.id] || [])[2];
+const campOpen = S => { const k = campAll.indexOf(S); return k === 0 || campPassed(campAll[k - 1]); };
+const campNext = () => campAll.find(S => !campPassed(S)) || campAll.find(S => !(campBits(S.id) & 1)) || null;
+const movesWord = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'хода' : 'ходов'}`;
+const goalText = S => { const g = S.goal; return { win: S.keepQ ? 'Победите и не отдайте ферзя' : 'Выиграйте партию', mate: `Поставьте мат, не больше ${g.n} ходов`, promo: `Проведите пешку в ферзи, не больше ${g.n} ходов`,
+  take: `Возьмите фигур на ${g.pts} очков за ${movesWord(g.n)}`, hold: `Продержитесь ${movesWord(g.n)}`, draw: 'Спасите ничью' }[g.k]; };
+const goalShort = S => { const g = S.goal; return { win: S.keepQ ? 'Победа с ферзём' : 'Победа', mate: `Мат за ${g.n}`, promo: 'Пешка в ферзи', take: `Взять ${g.pts} очков`, hold: `Выстоять ${g.n}`, draw: 'Ничья' }[g.k]; };
+
+// ----- the odds a stubborn rival gives after lost tries -----
+const ODDS = [null, ['без коня', [1]], ['без ладьи', [0]], ['без ферзя', [3]]];
+function campFen(S, help) {
+  const base = S.fen || START_FEN;
+  if (!help) return S.fen || null;
+  const s = fromFEN(base), row = S.side === 'w' ? 0 : 56;
+  let sq = ODDS[help][1];
+  if (!s.board[row + sq[0]]) sq = help === 1 ? [6] : help === 2 ? [7] : [0, 7]; // that piece is already missing
+  for (const i of sq) s.board[row + i] = null;
+  const cs = S.side === 'w' ? ['q', 'k'] : ['Q', 'K'];
+  let fen = toFEN(s).split(' ');
+  if (sq.includes(0)) fen[2] = fen[2].replace(cs[0], '');
+  if (sq.includes(7)) fen[2] = fen[2].replace(cs[1], '');
+  if (!fen[2]) fen[2] = '-';
+  return fen.join(' ');
+}
+function campStart(id, help = 0) {
+  const S = campOf(id);
+  closeSheet();
+  startGame({ mode: 'ai', color: S.side, level: S.who, tc: S.tc || '0', rated: false, camp: id, help, fen: campFen(S, help) });
+  rival.text = S.say;
+  render();
+}
+
+// ----- what has been done in the running game -----
+const PTS = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+function campFacts() {
+  const me = game.human, mine = history.filter(h => h.move.piece[0] === me), b = current().board;
+  return { n: mine.length, took: mine.reduce((a, h) => a + (h.move.captured ? PTS[h.move.captured[1]] : 0), 0), diff: -matDiff(current()), queen: b.includes(me + 'Q'), pawns: b.filter(x => x === me + 'P').length,
+    castled: mine.some(h => h.san.startsWith('O-O')), promo: history.findIndex(h => h.move.piece[0] === me && h.move.promo), byMe: !!history.length && history[history.length - 1].move.piece[0] === me };
+}
+// after every move: is the task done or already lost?
+function campCheck() {
+  if (!game.camp || over) return;
+  const S = campOf(game.camp), g = S.goal, f = campFacts(), me = game.human;
+  const done = why => endGame(me, why), fail = why => endGame(opp(me), why);
+  if (S.keepQ && !f.queen) return fail('ферзь потерян');
+  if (g.k === 'take') { if (f.took >= g.pts) return done('добыча собрана'); if (f.byMe && f.n >= g.n) return fail('ходы закончились'); }
+  if (g.k === 'mate' && f.byMe && f.n >= g.n) return fail('ходы закончились');
+  if (g.k === 'promo') {
+    if (f.promo >= 0) { if (history.length > f.promo + 1 && 'QRBN'.split('').some(x => current().board.includes(me + x)) && f.diff >= 2) return done('пешка дошла'); if (history.length > f.promo + 1 && !f.pawns && f.diff < 2) return fail('новая фигура потеряна'); }
+    else { if (!f.pawns) return fail('пешек не осталось'); if (f.byMe && f.n >= g.n) return fail('ходы закончились'); }
+  }
+  if (g.k === 'hold') { if (g.floor != null && f.byMe && f.diff < g.floor) return fail('позиция проиграна'); if (!f.byMe && f.n >= g.n) return done('вы выстояли'); }
+}
+const campWon = (S, winner) => winner === game.human || (!winner && (S.goal.k === 'draw' || S.goal.k === 'hold'));
+function campThird(S) {
+  const [, k, v] = S.star, f = campFacts();
+  return k === 'moves' ? f.n <= v : k === 'castle' ? f.castled : k === 'queen' ? f.queen : k === 'pawns' ? f.pawns >= v : k === 'time' ? times[game.human] > v * 1000 : k === 'mat' ? f.diff >= v : !over.winner;
+}
+const starRow = (b, cls = '') => `<span class="cp-stars ${cls}" aria-label="Звёзд: ${bitCount(b)} из 3">${[1, 2, 4].map(x => `<i class="${b & x ? 'on' : ''}">${icon('star')}</i>`).join('')}</span>`;
+const campTerms = S => [goalText(S), 'Без отмены ходов', S.star[0]];
+// the end of a campaign game: called from endGame, fills the result window and returns the sound to play
+function campFinish(winner, reason) {
+  const S = campOf(game.camp), C = CAMP[S.ch], ok = campWon(S, winner), rec = campP().st[S.id] || (campP().st[S.id] = [0, 0, 0]), first = !(rec[0] & 1), before = campStars();
+  let bits = 0;
+  if (ok) { bits = 1; if (!game.help) bits |= (game.undone ? 0 : 2) | (campThird(S) ? 4 : 0); rec[0] |= bits; rec[1] = 0; } else rec[1]++;
+  const ids = [];
+  if (ok && S.boss) ids.push(...[[0, 'camp1'], [3, 'camp4'], [7, 'camp8'], [8, 'camp9']].filter(x => x[0] === S.ch).map(x => x[1]));
+  if (campStars() >= 60) ids.push('stars60');
+  const medals = grant(ids);
+  saveProfile();
+  const next = campAll[campAll.indexOf(S) + 1], gain = campStars() - before, lines = TALK[game.level];
+  $('modal').classList.add('camp');
+  $('modalTitle').textContent = ok ? (S.boss ? `Глава «${C.t}» пройдена` : 'Испытание пройдено') : 'Пока не вышло';
+  $('modalText').textContent = `${S.t} · ${reason}`;
+  $('modalRating').innerHTML = '';
+  $('modalScore').innerHTML = `${starRow(ok ? bits : 0, 'big')}<ul class="cp-terms">${campTerms(S).map((t, i) => `<li class="${ok && bits >> i & 1 ? 'on' : ''}">${icon('star')}<span>${t}</span></li>`).join('')}</ul>` +
+    (ok && game.help ? '<p class="cp-note">С форой засчитывается одна звезда.</p>' : ok && !gain ? '<p class="cp-note">Лучший результат уже записан.</p>' : '') + (ok && S.boss && first ? `<p class="cp-end">${C.end}</p>` : '');
+  $('modalAwards').insertAdjacentHTML('beforeend', medals.map(i => `<div class="won">${medalHTML(i)}${AWARDS[i].t}</div>`).join(''));
+  $('finHero').querySelector('.talk').textContent = lines[!winner ? 'draw' : ok ? 'loss' : 'win'][0];
+  const help = !ok && !S.pos && rec[1] ? Math.min(3, rec[1]) : 0;
+  $('modalCamp').innerHTML = (ok && next ? `<button class="primary" data-camp="next">${icon('play')}${S.boss ? 'Следующая глава' : 'Дальше'}</button>` : `<button class="primary" data-camp="again">${icon('refresh')}Ещё раз</button>`) +
+    (help ? `<button class="secondary" data-camp="help" data-help="${help}">Играть с форой: соперник ${ODDS[help][0]}</button>` : '') +
+    `<div class="row2"><button class="secondary" data-camp="${ok && next ? 'again' : 'map'}">${ok && next ? `${icon('refresh')}Ещё раз` : `${icon('road')}Карта`}</button>${lastRecord ? `<button class="secondary" data-camp="analyse">${icon('search')}Анализ</button>` : ok && next ? `<button class="secondary" data-camp="map">${icon('road')}Карта</button>` : `<button class="secondary" data-camp="sheet">${icon('book')}Условия</button>`}</div>`;
+  return ok ? 'win' : 'loss';
+}
+// the task stays in sight during the game
+function campGoalHTML(brief) {
+  const S = campOf(game.camp), g = S.goal, f = campFacts(), left = g.n ? Math.max(0, g.n - f.n) : 0;
+  const note = over ? esc(over.reason) : g.k === 'take' ? `Взято ${Math.min(f.took, g.pts)} из ${g.pts}, осталось ${movesWord(left)}` : g.n ? `Осталось ${movesWord(left)}` : game.help ? `Соперник ${ODDS[game.help][0]}` : S.star[0];
+  return `${icon(g.k === 'hold' || g.k === 'draw' ? 'half' : 'target')}<div class="tx"><b>${brief ? goalShort(S) : goalText(S)}</b><span>${note}</span></div>${g.n ? `<i class="cp-bar"><i style="width:${Math.min(100, (g.k === 'take' ? f.took / g.pts : f.n / g.n) * 100)}%"></i></i>` : ''}`;
+}
+
+// ----- the map -----
+let campSeen = null;
+function renderCampaign() {
+  const next = campNext(), live = gameInProgress() && game.camp ? campOf(game.camp) : null, S = live || next || campAll[campAll.length - 1], C = CAMP[S.ch], n = campStars();
+  const hero = $('cpHero');
+  hero.className = `scene cp-hero tone-${S.ch + 1}`;
+  hero.innerHTML = sceneHTML(S.who, '', `<div class="vs"><small>${next || live ? `Глава ${S.ch + 1}. ${C.t}` : 'Путь пройден'}</small><h2>${next || live ? S.t : 'Пешка стала ферзём'}</h2>
+    <p>${next || live ? goalText(S) : `Собрано звёзд: ${n} из ${campMax}`}</p><div class="go"><button class="primary big" data-stage="${S.id}" data-live="${live ? 1 : ''}">${icon('play')}${live ? 'Продолжить' : n ? 'Дальше' : 'Начать путь'}</button></div></div><div class="talk">${S.say}</div>`, 'meet');
+  hero.querySelector('.place').outerHTML = PLACE(S.ch + 1, 'meet');
+  $('cpTotal').innerHTML = `<span class="cp-rank">${Array.from({ length: 8 }, (_, i) => `<i class="${campPassed(CAMP[i].st[4]) ? 'on' : i === S.ch ? 'cur' : ''}">${i === Math.min(7, S.ch) ? `<b class="pc p-w${campPassed(CAMP[7].st[4]) ? 'Q' : 'P'} gloss"></b>` : ''}</i>`).join('')}</span><span class="cp-sum">${icon('star')}<b>${n}</b> из ${campMax}</span>`;
+  $('cpMap').innerHTML = CAMP.map((C, ch) => {
+    const open = campOpen(C.st[0]), got = campStars(C.st), boss = C.st[C.st.length - 1];
+    if (!open) return `<section class="cp-ch off"><span class="cp-n">${ch < 8 ? ch + 1 : icon('star')}</span><div class="tx"><b>${C.t}</b><span>${ch < 8 ? `Откроется после главы «${CAMP[ch - 1].t}»` : 'Для тех, кто дошёл до конца'}</span></div>${icon('lock')}</section>`;
+    return `<section class="cp-ch scene tone-${ch + 1}" data-ch="${ch}">${PLACE(ch + 1)}<div class="cp-head"><span class="cp-n">${ch < 8 ? ch + 1 : icon('star')}</span><div class="tx"><b>${C.t}</b><span>${campPassed(boss) && campBits(boss.id) ? C.end : C.story}</span></div><span class="cp-sum">${icon('star')}<b>${got}</b> из ${C.st.length * 3}</span></div>
+      <div class="cp-path${C.st.length === 1 ? ' one' : ''}">${C.st.length > 1 ? '<svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 68C90 68 110 32 150 32S210 68 250 68 310 32 350 32 410 60 450 60" vector-effect="non-scaling-stroke"/></svg>' : ''}${C.st.map(S => {
+        const o = campOpen(S), b = campBits(S.id), cur = next === S;
+        return `<button class="cp-st${o ? '' : ' off'}${b & 1 ? ' done' : ''}${cur ? ' cur' : ''}${S.boss ? ' boss' : ''}" data-stage="${S.id}" ${o ? '' : 'disabled'} aria-label="${S.t}. ${goalText(S)}${o ? '' : '. Закрыто'}">${cur ? '<i class="pc p-wP gloss cp-me"></i>' : ''}<span class="cp-face">${S.pos ? icon({ mate: 'crown', promo: 'pawn', hold: 'half', draw: 'half' }[S.goal.k] || 'target') : MASCOT(S.who)}${o ? '' : `<em>${icon('lock')}</em>`}</span>${starRow(b)}<b>${S.t}</b></button>`;
+      }).join('')}</div></section>`;
+  }).join('');
+  if (campSeen !== S.id) { campSeen = S.id; const el = $('cpMap').querySelector('.cp-ch.scene:last-of-type'); if (el && S.ch > 0) requestAnimationFrame(() => { const t = $('cpMap').querySelector(`[data-ch="${S.ch}"]`); if (t && screen === 'campaign' && t.getBoundingClientRect().top > innerHeight * 1.2) t.scrollIntoView({ block: 'center' }); }); }
+}
+// ----- a task before it starts -----
+function openSheet(id) {
+  const S = campOf(id), rec = campP().st[id] || [0, 0, 0], bot = botOf(S.who), ok = rec[0] & 1, facts = [S.side === 'b' && 'Вы играете чёрными', S.tc && `Часы ${S.tc.includes('+') ? S.tc : S.tc + ' мин'}`, S.fen && !S.pos && 'Неравные силы'].filter(Boolean);
+  const odds = !ok && !S.pos && rec[1] ? Math.min(3, rec[1]) : 0;
+  $('cpSheet').className = 'modal cp-sheet';
+  $('cpSheet').innerHTML = `<div class="cp-card" role="dialog" aria-label="${S.t}"><div class="scene tone-${S.ch + 1}">${PLACE(S.ch + 1)}<div class="hero live">${MASCOT(S.who)}</div><div class="talk">${S.say}</div><button class="cp-x" data-camp="close" aria-label="Закрыть">${icon('x')}</button></div>
+    <div class="cp-in"><small>${bot.name} · ${bot.rating}</small><h2>${S.t}</h2>${facts.length ? `<div class="cp-facts">${facts.map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+    ${S.pos ? `<div class="mini-board cp-mini">${miniBoardHTML(fromFEN(S.fen), null, S.side === 'b')}</div>` : ''}
+    <ul class="cp-terms">${campTerms(S).map((t, i) => `<li class="${rec[0] >> i & 1 ? 'on' : ''}">${icon('star')}<span>${t}</span></li>`).join('')}</ul>
+    <button class="primary big" data-camp="go" data-id="${id}">${icon('play')}Играть</button>
+    ${odds ? `<button class="secondary" data-camp="go" data-id="${id}" data-help="${odds}">С форой: соперник ${ODDS[odds][0]}, одна звезда</button>` : ''}
+    ${!campPassed(S) && rec[1] >= 3 ? `<button class="link" data-camp="skip" data-id="${id}">Пропустить и вернуться позже</button>` : ''}</div></div>`;
+}
+function closeSheet() { $('cpSheet').className = 'modal cp-sheet hidden'; $('cpSheet').innerHTML = ''; }
+async function campAct(b) {
+  const go = b.dataset.camp, help = +b.dataset.help || 0;
+  if (go === 'close') return closeSheet();
+  if (go === 'go') { const id = b.dataset.id; closeSheet(); if (await confirmAbandon()) campStart(id, help); return; }
+  if (go === 'skip') { const st = campP().st[b.dataset.id]; if (st) st[2] = 1; saveProfile(); closeSheet(); renderCampaign(); return; }
+  $('modal').classList.add('hidden');
+  const S = game && game.camp ? campOf(game.camp) : null;
+  if (go === 'analyse') { if (lastRecord) openReview(lastRecord); return; }
+  if (go === 'again') return campStart(S.id, game.help);
+  if (go === 'help') return campStart(S.id, help);
+  showScreen('campaign');
+  if (go === 'next') openSheet(campAll[campAll.indexOf(S) + 1].id);
+  if (go === 'sheet') openSheet(S.id);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-camp]'), s = e.target.closest('[data-stage]');
+  if (a) campAct(a);
+  else if (s && !s.disabled) { if (s.dataset.live) showScreen('game'); else openSheet(s.dataset.stage); }
+  else if (e.target.id === 'cpSheet') closeSheet();
+});
+const playAgain = () => (game.camp ? campStart(game.camp, game.help) : startGame(rematchCfg(game)));
+
 let toastTimer = 0;
 // the unearned medal the player is closest to
 function nextAward() {
@@ -4137,7 +4560,7 @@ function confetti() {
 }
 
 function recordGame(winner, reason) {
-  if (!history.length) return null;
+  if (!history.length || game.fen || (game.camp && /ходы закончились|добыча|пешка дошла|выстояли|ферзь потерян/.test(reason))) return null; // tasks from a set position are not whole games
   const rec = {
     id: Date.now(), date: Date.now(), mode: game.mode, human: game.human, level: game.level, tc: game.tc, inc: game.inc || 0, color: game.color, rated: !!game.rated,
     winner, reason, moves: history.map(h => uci(h.move)), opening: openingName(states.length - 1),
@@ -5136,7 +5559,8 @@ function playerHTML(col) {
   const s = states[viewIndex()];
   const info = playerInfo(col);
   const en = opp(col);
-  const init = { P: 8, N: 2, B: 2, R: 2, Q: 1 };
+  const init = { P: 0, N: 0, B: 0, R: 0, Q: 0 }; // counted from the position the game began with
+  for (const p of states[0].board) if (p && p[0] === en && p[1] !== 'K') init[p[1]]++;
   const cnt = { P: 0, N: 0, B: 0, R: 0, Q: 0 };
   for (const p of s.board) if (p && p[0] === en && p[1] !== 'K') cnt[p[1]]++;
   let cap = '', first = true;
@@ -5225,7 +5649,7 @@ function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
-    : { home: 'Шахматы', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', settings: 'Настройки' }[screen];
+    : { home: 'Шахматы', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
   document.body.classList.toggle('solving', screen === 'solve');
@@ -5263,6 +5687,9 @@ function renderStrip() {
 }
 
 function renderDock() {
+  const goalOn = screen === 'game' && phase === 'play' && !!game && !!game.camp && !!states;
+  $('cpGoal').classList.toggle('on', goalOn);
+  $('cpGoal').innerHTML = goalOn ? campGoalHTML(true) : '';
   const dock = $('mdock');
   const on = screen === 'game' && phase !== 'setup' && !!states;
   dock.classList.toggle('on', on);
@@ -5315,7 +5742,7 @@ function fitBoard() {
   const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
   const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth;
   const dockH = dockPinned ? h($('mdock')) + 12 : 6, review = phase === 'review';
-  const bars = safeTop + h(document.querySelector('.mtop')) + dockH;
+  const bars = safeTop + h(document.querySelector('.mtop')) + dockH + h($('cpGoal'));
   let size;
   if (phase === 'play') { // whatever the board leaves is shared equally by the two player rows
     size = Math.max(220, Math.floor(Math.min(680, W, viewH - bars - 2 * 52)));
@@ -5345,7 +5772,7 @@ $('mdock').addEventListener('click', e => {
   if (go === 'flip') { flipped = !flipped; render(); }
   else if (go === 'undo') undo();
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
-  else if (go === 'rematch') startGame(rematchCfg(game));
+  else if (go === 'rematch') playAgain();
   else navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
 });
 
@@ -5382,7 +5809,9 @@ function renderVenue() {
 function renderPlayPanel() {
   renderRival();
   const on = openingName(viewIndex()), s = current();
-  if (over) {
+  $('openCard').classList.toggle('goal', !!game.camp);
+  if (game.camp) $('openCard').innerHTML = campGoalHTML();
+  else if (over) {
     const score = !over.winner ? '½–½' : over.winner === 'w' ? '1–0' : '0–1';
     const who = !over.winner ? 'Ничья' : over.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
     $('openCard').innerHTML = `${icon(!over.winner ? 'half' : 'trophy')}<div class="tx"><b>${who}, ${score}</b><span>${esc(over.reason)}</span></div>`;
@@ -5567,7 +5996,7 @@ function showScreen(name) {
   const left = screen;
   screen = name;
   if (left === 'solve' && name !== 'solve') pzStop();
-  for (const n of ['home', 'game', 'puzzles', 'solve', 'profile', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
+  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name)));
   if (name === 'home') renderHome();
   if (name === 'game') {
@@ -5578,6 +6007,7 @@ function showScreen(name) {
   }
   if (name === 'puzzles') { renderPuzzles(); loadPZ(); }
   if (name === 'solve') pzRender();
+  if (name === 'campaign') renderCampaign();
   if (name === 'profile') renderProfile();
   if (name === 'settings') renderSettings();
   renderVenue();
@@ -5631,6 +6061,8 @@ function renderHome() {
   $('homeForm').innerHTML = `<div class="form-nums"><div class="w"><b>${wins}</b>Победы</div><div class="d"><b>${draws}</b>Ничьи</div><div class="l"><b>${losses}</b>Поражения</div></div>
     <div class="wld-bar">${part(wins, 'win')}${part(draws, 'draw')}${part(losses, 'loss')}</div>
     ${rated.length ? `<div class="form-graph">${sparkline([800, ...rated.map(g => g.ratingAfter)].slice(-20), 460, 110)}</div>` : '<p class="form-empty">После первой рейтинговой партии здесь появится график рейтинга.</p>'}`;
+  const step = campNext();
+  $('homeCamp').innerHTML = `${icon('road')}<span class="tx"><b>${step ? 'Путь пешки' : 'Путь пройден'}</b><span>${step ? `Глава ${step.ch + 1}. ${step.t}` : `Звёзд: ${campStars()} из ${campMax}`}</span></span>${icon('chevR')}`;
   const goal = nextAward();
   $('homeGoal').classList.toggle('hidden', !goal);
   if (goal) {
@@ -6043,8 +6475,8 @@ document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
 
 const rematchCfg = src => ({ mode: src.mode, color: src.color || src.human, level: src.level, tc: `${src.tc || 0}+${src.inc || 0}`, rated: src.rated !== false });
 $('startBtn').onclick = () => startGame({ mode: setupOpts.mode, color: setupOpts.color, level: setupOpts.level, tc: setupOpts.time, rated: setupOpts.rated });
-$('rematchBtn').onclick = $('modalRematch').onclick = () => startGame(rematchCfg(game));
-$('newBtn').onclick = $('modalNew').onclick = () => enterSetup();
+$('rematchBtn').onclick = $('modalRematch').onclick = playAgain;
+$('newBtn').onclick = $('modalNew').onclick = () => (game && game.camp ? showScreen('campaign') : enterSetup());
 $('analyseBtn').onclick = $('modalAnalyse').onclick = () => { if (lastRecord) openReview(lastRecord); };
 $('modal').addEventListener('click', e => { if (e.target === $('modal') || e.target.id === 'finHero') $('modal').classList.add('hidden'); });
 $('modalBoard').onclick = () => $('modal').classList.add('hidden');
@@ -6073,6 +6505,7 @@ document.addEventListener('keydown', e => {
     if (pendingPromo) { hidePromo(); selected = null; render(); }
     if (premoves.length || hasMarks()) { premoves = []; clearMarks(); renderBoard(); }
     $('modal').classList.add('hidden');
+    closeSheet();
     return;
   }
   if (screen !== 'game' || phase === 'setup') return;
@@ -6087,7 +6520,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.10';
+const APP_VERSION = '2026-12-28.14';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
