@@ -3885,7 +3885,7 @@ const COACH_SUMMARY = {
     ok: 'Хорошая игра, точность {acc}. Есть над чем поработать.',
     meh: 'Точность {acc} — средне, зевков: {bl}. Разберём ошибки.',
     bad: 'Тяжёлая партия: точность {acc}. Пройдёмся по ошибкам вместе.',
-    duo: 'Белые сыграли с точностью {w}, чёрные — {b}. Давайте посмотрим на ключевые моменты.',
+    duo: 'Белые сыграли с точностью {w}, чёрные — {b}. Давайте разберём партию по ходам.',
   },
   rude: {
     top: 'Точность {acc}?! Признавайся, кто за тебя играл?',
@@ -4119,7 +4119,7 @@ const actsHTML = acts => {
   const btn = ([go, label, main]) => `<button class="${main ? 'primary' : 'secondary'}" data-rev="${go}">${label}</button>`;
   return acts.filter(a => a[2]).map(btn).join('') + (acts.some(a => !a[2]) ? `<div class="acts-row">${acts.filter(a => !a[2]).map(btn).join('')}</div>` : '');
 };
-const revActs = () => (!anView ? [] : reviewTab === 'report' ? [keyMoments().length ? ['moments', 'Смотреть моменты', 1] : ['moves', 'Смотреть ходы', 1]] : stepView().acts);
+const revActs = () => (!anView ? [] : reviewTab === 'report' ? [['moves', 'Смотреть ходы', 1], ...(keyMoments().length ? [['moments', 'Смотреть моменты']] : [])] : stepView().acts);
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-rev]');
   if (!b || phase !== 'review') return;
@@ -5374,7 +5374,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.5';
+const APP_VERSION = '2026-12-28.6';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
