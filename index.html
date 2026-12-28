@@ -504,14 +504,14 @@
   @media (max-width: 1100px) { .game { flex-direction: column; align-items: center; gap: 14px; } }
   .board-area { width: var(--bs); flex: none; }
   .with-eval .board-area { width: calc(var(--bs) + 30px); }
-  .with-eval .player { padding-left: 30px; }
+  .game.mode-review :is(.player, .rsay) { display: none; }
   .board-row { display: flex; gap: 8px; }
   .evalbar {
     display: none; width: 22px; height: var(--bs); border-radius: 5px; overflow: hidden; position: relative; flex: none;
     background: #1a1f1d; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
   }
   .with-eval .evalbar { display: block; }
-  .evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; background: #fbf4e2; transition: height .35s ease; }
+  .evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wp, 50%); background: #fbf4e2; transition: height .35s ease, width .35s ease; }
   .evalbar.flipped .fill { bottom: auto; top: 0; }
   .evalbar .lbl {
     position: absolute; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 700; z-index: 1;
@@ -594,11 +594,10 @@
   }
   .hint.cap { width: 100%; height: 100%; background: transparent; border: calc(var(--bs) / 8 * .09) solid rgba(0,0,0,.16); }
   .sqbadge {
-    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .29); height: calc(var(--bs) / 8 * .29); pointer-events: none;
+    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .5); height: calc(var(--bs) / 8 * .5); pointer-events: none;
     transform: translate(-50%, -50%);
   }
-  .sqbadge .cb { width: 100%; height: 100%; font-size: calc(var(--bs) / 8 * .155); box-shadow: 0 0 0 1.5px #fff, 0 2px 5px rgba(0,0,0,.4); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
-  .sqbadge .cb svg.i { width: 62%; height: 62%; }
+  .sqbadge .cb { width: 100%; height: 100%; box-shadow: 0 0 0 max(1.5px, calc(var(--bs) / 8 * .03)) #fff, 0 2px 6px rgba(0,0,0,.45); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
   @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } }
   .arrows { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
   .review-badge {
@@ -734,12 +733,10 @@
   /* classification badges */
   .cb {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
-    width: 20px; height: 20px; border-radius: 50%; color: #fff; font-weight: 900; font-size: 11px; letter-spacing: -1px; line-height: 1;
-    text-shadow: 0 1px 1px rgba(0,0,0,.2);
+    width: 22px; height: 22px; border-radius: 50%; line-height: 0;
   }
-  .cb svg.i { width: 13px; height: 13px; stroke-width: 2.8; }
-  .cb.lg { width: 34px; height: 34px; font-size: 16px; }
-  .cb.lg svg.i { width: 19px; height: 19px; }
+  .cb svg { width: 100%; height: 100%; display: block; }
+  .cb.lg { width: 42px; height: 42px; }
 
   .panel {
     width: var(--panel-w); max-width: 100%; flex: none;
@@ -836,8 +833,7 @@
   .mrow .mv { padding: 3px 7px; border-radius: 6px; font-weight: 700; cursor: pointer; justify-self: start; display: inline-flex; align-items: center; gap: 5px; }
   .mrow .mv:hover { background: var(--hover); }
   .mrow .mv.cur { background: var(--hover); }
-  .mrow .mv .cb { width: 17px; height: 17px; font-size: 9.5px; }
-  .mrow .mv .cb svg.i { width: 11px; height: 11px; }
+  .mrow .mv .cb { width: 20px; height: 20px; }
   .fig { width: 17px; height: 17px; display: inline-block; background-size: 100%; margin-right: -3px; vertical-align: -3px; }
   .fig[class*=" p-b"] { filter: drop-shadow(0 0 .7px #e6ece9) drop-shadow(0 0 .7px #e6ece9); } /* dark pieces on the dark panel */
   .talk .fig[class*=" p-b"] { filter: none; }
@@ -905,7 +901,17 @@
   @media (max-width: 1100px) { .tab-body { max-height: none; } }
   .an-wait { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; }
   .an-wait b { font: 700 17px/1.3 var(--display); } .an-wait span { color: var(--muted); font-size: 13.5px; } .an-wait button { margin-top: 12px; }
-  .an-wait .bar { margin: 12px 0 2px; }
+  .an-wait.busy { gap: 14px; padding: 20px 16px; }
+  .aw-board { position: relative; align-self: center; width: clamp(130px, calc(100vh - 610px), 260px); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 5px var(--card-2), 0 14px 34px rgba(0,0,0,.4); }
+  .aw-board .mini-board { border-radius: 0; }
+  .aw-board > i { position: absolute; inset: 0; z-index: 2; background: linear-gradient(transparent 0 62%, rgba(127,227,208,.42) 97%, #c9fff4 97% 98.5%, transparent 98.5%); animation: awScan 2.2s cubic-bezier(.45,.05,.55,.95) infinite; }
+  @media (max-width: 1100px) { .aw-board { width: clamp(94px, calc(100svh - 485px), 260px); } }
+  @keyframes awScan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+  .aw-now { display: flex; align-items: center; gap: 12px; margin-top: 4px; } .aw-now > div { flex: 1; min-width: 0; }
+  .aw-now b { display: block; min-height: 23px; } .aw-now strong { font: 800 32px/1 var(--display); font-variant-numeric: tabular-nums; color: #7fe3d0; }
+  .aw-graph { position: relative; height: 64px; border-radius: 8px; background: var(--under); } .aw-graph svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
+  .aw-graph > i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #7fe3d0; box-shadow: 0 0 12px 2px rgba(127,227,208,.6); transition: left .3s; }
+  .an-wait .aw-full:empty { display: none; }
   .bar { height: 8px; border-radius: 4px; background: var(--under); overflow: hidden; margin: 14px 0 6px; }
   .bar > div { height: 100%; background: #7fe3d0; border-radius: 4px; transition: width .3s; }
   /* the result page: the rival's room, and the numbers on a card that overlaps it */
@@ -936,10 +942,10 @@
   .moment:hover .mo-b { transform: translateY(-3px); }
   .moment .mini-board { border-radius: 8px; }
   .moment b { display: block; font: 700 15px/1.3 var(--display); } .moment > span:last-child { color: var(--muted); font-size: 13px; font-weight: 600; }
-  .moment .cb { position: absolute; right: -7px; top: -7px; width: 26px; height: 26px; font-size: 13px; box-shadow: 0 0 0 3px var(--card); }
+  .moment .cb { position: absolute; right: -7px; top: -7px; width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--card); }
   .acc-lbl { color: var(--muted); font-size: 13px; font-weight: 600; }
   .cls-bars { margin: 8px 16px 18px; }
-  .cls-bars > div { display: grid; grid-template-columns: 20px 1fr 148px 1fr 20px; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cls-bars > div { display: grid; grid-template-columns: 20px 1fr 152px 1fr 20px; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .cls-bars > div > span { display: flex; align-items: center; gap: 9px; font-size: 14px; } .cls-bars > div > b:last-child { text-align: right; } .cls-bars .nil { color: var(--faint); }
   .cls-bars i { display: flex; height: 8px; border-radius: 4px; background: var(--under); overflow: hidden; } .cls-bars i.w { justify-content: flex-end; }
   .cls-bars u { border-radius: 4px; }
@@ -947,8 +953,9 @@
   /* coach above the board (desktop review) */
   .coachbar { display: none; }
   @media (min-width: 1101px) {
-    .game.with-eval { --bs: calc(var(--bs-base) - 66px); }
-    .with-eval .panel { height: calc(var(--bs) + 184px); }
+    /* the review has no player rows: their place goes to the board */
+    .game.with-eval { --bs: min(1100px, calc(100vh - 92px), calc(100vw - var(--side-w) - var(--panel-w) - 96px)); }
+    .with-eval .panel { height: calc(var(--bs) + 64px); }
     .with-eval .timeline { margin-left: 30px; }
   }
   .coach-art { background: #ffd45e; }
@@ -962,12 +969,12 @@
   .coach-face svg.i:not(.art) { width: 13px; height: 13px; }
   .coach-face:hover { color: var(--text); }
   @media (max-width: 1100px) {
-    .coachbar.on { display: block; height: 118px; } /* room for four lines, so the board stays put */
+    .coachbar.on { display: block; height: var(--cb-h, 118px); } /* room for four lines, so the board stays put */
+    .coachbar .ctxt { -webkit-line-clamp: var(--cb-n, 4); }
     .coachbar .hero { left: -14px; height: 100%; }
-    .coachbar .hero.coach-pic { left: 12px; bottom: 21px; height: 76px; }
+    .coachbar .hero.coach-pic { left: 12px; bottom: calc((100% - 76px) / 2); height: 76px; }
     .coachbar .talk { right: 10px; width: calc(100% - 108px); padding: 7px 11px 8px; font-size: 13px; line-height: 1.32; }
-    .coachbar .ctop .cb { width: 18px; height: 18px; font-size: 9.5px; }
-    .coachbar .ctop .cb svg.i { width: 11px; height: 11px; }
+    .coachbar .ctop .cb { width: 24px; height: 24px; }
   }
   .say { display: flex; gap: 10px; align-items: flex-start; }
   .say .ava { width: 64px; height: 64px; border-radius: 8px; }
@@ -1045,15 +1052,19 @@
     .game { gap: 12px; }
     .board-area, .with-eval .board-area { width: 100vw !important; max-width: 100vw; }
     .board-area > .player { width: var(--bs); margin-left: auto; margin-right: auto; }
-    .with-eval .board-area > .player { width: calc(var(--bs) + 28px); }
     .board-row { width: max-content; margin: 0 auto; }
     .player { padding: 0 12px; height: 48px; margin: 2px 0; }
-    .with-eval .player { padding-left: 42px; }
     #board { border-radius: 0; box-shadow: none; }
     .board-row { box-shadow: 0 18px 40px -14px rgba(0,0,0,.5); }
-    .board-row { gap: 6px; }
-    .with-eval .board-area { width: min(100vw, calc(var(--bs) + 28px)); }
-    .evalbar { width: 22px; border-radius: 0 4px 4px 0; }
+    /* the review: the board takes the whole width, so the evaluation lies above it */
+    .game.with-eval { --bs: var(--bs-base); }
+    .board-row { flex-direction: column; gap: 0; }
+    .evalbar { width: var(--bs); height: 20px; border-radius: 0; box-shadow: none; }
+    .evalbar .fill, .evalbar.flipped .fill { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--wp, 50%); }
+    .evalbar.flipped .fill { left: auto; right: 0; }
+    .evalbar .lbl { font-size: 12px; line-height: 20px; }
+    .evalbar .lbl.bottom { bottom: 0; text-align: left; padding-left: 9px; }
+    .evalbar .lbl.top { top: 0; text-align: right; padding-right: 9px; }
     .panel { align-self: stretch; width: auto !important; margin: 0 12px; height: auto; overflow: visible; }
     .mstrip.on {
       display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none;
@@ -1067,8 +1078,7 @@
       padding: 4px 7px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     .mstrip .ms.cur { background: var(--hover); color: #fff; }
-    .mstrip .ms .cb { width: 15px; height: 15px; font-size: 8.5px; }
-    .mstrip .ms .cb svg.i { width: 10px; height: 10px; }
+    .mstrip .ms .cb { width: 19px; height: 19px; }
     .mstrip .ms-empty { color: var(--muted); font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .mstrip .ms-empty svg.i { width: 15px; height: 15px; color: var(--accent); }
 
@@ -1086,16 +1096,12 @@
     .game.step-report .board-area { display: none; }
     .game.step-report .panel { margin: 0; border-radius: 0; background: none; } .step-report .moment .cb { box-shadow: 0 0 0 3px var(--bg); }
     .game.mode-review:not(.step-report) .panel { display: none; }
-    .game:is(.step-moments, .step-train) .player { display: none; }
     .mdock .rev-acts { padding: 2px 0 0; border: none; }
     .mdock .rev-acts.one { flex-direction: row; } .mdock .rev-acts.one .primary { flex: 1; } .mdock .rev-acts.one .moreBtn { flex: 0 0 56px; }
-    @media (max-height: 740px) { /* short screens: the board comes first */
-      .game.mode-review .player { display: none; }
-      .coachbar.on { height: 110px; }
-      .game:is(.step-moments, .step-train) .timeline { display: none; }
-      .timeline { height: 36px; }
-    }
-    @media (max-height: 600px) { .timeline.on { display: none; } }
+    /* fitBoard() shares out what the board leaves: first the coach's words, then the graph */
+    .timeline { height: var(--tl-h, 56px); }
+    .no-tl .timeline.on { display: none; }
+    .sqbadge { width: calc(var(--bs) / 8 * .56); height: calc(var(--bs) / 8 * .56); }
     /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
@@ -2541,21 +2547,39 @@ function hydrateIcons(root = document) {
 // ---------- Classification meta ----------
 const CLS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 const CLS = {
-  brilliant:  { name: 'Бриллиантовый', short: 'бриллиантовый ход!', sym: '!!', color: '#1fc0b0' },
-  great:      { name: 'Отличный',      short: 'отличный ход!',      sym: '!',  color: '#5d8fd4' },
-  best:       { name: 'Лучший',        short: 'лучший ход',         ic: 'star',  color: '#81b64c' },
-  excellent:  { name: 'Очень хороший', short: 'очень хороший ход',  ic: 'thumb', color: '#81b64c' },
-  good:       { name: 'Хороший',       short: 'хороший ход',        ic: 'check', color: '#77a176' },
-  book:       { name: 'Теоретический', short: 'теоретический ход',  ic: 'bookg',  color: '#a88865' },
-  inaccuracy: { name: 'Неточность',    short: 'неточность',         sym: '?!', color: '#f0b429' },
-  mistake:    { name: 'Ошибка',        short: 'ошибка',             sym: '?',  color: '#f08c3a' },
-  miss:       { name: 'Упущение',      short: 'упущенная возможность', ic: 'x', color: '#ef6a5b' },
-  blunder:    { name: 'Зевок',         short: 'зевок',              sym: '??', color: '#d9362b' },
+  brilliant:  { name: 'Бриллиантовый', short: 'бриллиантовый ход!',    color: '#17b5a6' },
+  great:      { name: 'Отличный',      short: 'отличный ход!',         color: '#4f86d6' },
+  best:       { name: 'Лучший',        short: 'лучший ход',            color: '#6fae3c' },
+  excellent:  { name: 'Очень хороший', short: 'очень хороший ход',     color: '#7fb84e' },
+  good:       { name: 'Хороший',       short: 'хороший ход',           color: '#6f9f74' },
+  book:       { name: 'Теоретический', short: 'теоретический ход',     color: '#a98256' },
+  inaccuracy: { name: 'Неточность',    short: 'неточность',            color: '#eeb01f' },
+  mistake:    { name: 'Ошибка',        short: 'ошибка',                color: '#ee8431' },
+  miss:       { name: 'Упущение',      short: 'упущенная возможность', color: '#ec6457' },
+  blunder:    { name: 'Зевок',         short: 'зевок',                 color: '#d3302a' },
 };
-const clsBadge = (c, cls = '') => {
-  const m = CLS[c];
-  return `<span class="cb ${cls}" style="background:${m.color}" title="${m.name}">${m.ic ? icon(m.ic) : m.sym}</span>`;
-};
+// the badges are pictures drawn for this app: a coin with a thick edge, and a sign with its own shadow
+const badgeSVG = (() => {
+  const bang = '<path d="M-3 -10.600a3 3 0 0 1 6 0L1.900 1.800a1.900 1.900 0 0 1-3.800 0z"/><circle cy="8" r="2.800"/>';
+  const ask = '<path d="M-5.200 -6.300c0-3.300 2.200-5.300 5.300-5.300s5.200 2 5.200 4.800c0 4-5.200 4-5.200 8" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/><circle cx=".100" cy="8" r="2.700"/>';
+  const at = (x, g, k = 1) => `<g transform="translate(${x} 20.600) scale(${k})">${g}</g>`;
+  const line = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const SIGN = {
+    brilliant: at(14.200, bang) + at(25.800, bang), great: at(20, bang, 1.120),
+    best: '<path d="m20 7.200 3.700 7.600 8.300 1.100-6.100 5.800 1.500 8.300-7.400-4-7.400 4 1.500-8.300L8 15.900l8.300-1.100z" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/>',
+    excellent: '<path d="M16 18.200 20.300 9c2.700 0 4 2.100 3.500 4.500l-.8 3.700h5.800c1.900 0 3.100 1.500 2.700 3.300l-1.500 6.700c-.4 1.500-1.500 2.400-3 2.400H16z" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/><rect x="8.600" y="17.600" width="5" height="12.600" rx="1.600"/>',
+    good: line('M11.500 20.200l6 5.900L28.700 13.600'), miss: line('M13.200 12.700l13.600 13.600M26.800 12.700 13.200 26.300'),
+    book: '<path d="M18.800 12.600c-2.900-2-6.200-2.600-10-2.200a1 1 0 0 0-.9 1v14.300c0 .6.500 1 1.100 1 3.700-.3 6.900.3 9.800 2.200zM21.200 12.600c2.900-2 6.200-2.600 10-2.200a1 1 0 0 1 .9 1v14.300c0 .6-.5 1-1.100 1-3.700-.3-6.900.3-9.800 2.200z"/>',
+    inaccuracy: at(13.200, ask, .92) + at(27.200, bang, .96), mistake: at(20, ask, 1.150), blunder: at(12.900, ask, .9) + at(26.700, ask, .9),
+  };
+  return (sign, color) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${color}"/><circle cx="20" cy="20" r="20" opacity=".26"/><circle cx="20" cy="18.600" r="18.600" fill="${color}"/><path d="M3.600 15.400a16.900 16.900 0 0 1 32.800 0C32.400 9.900 27 7.400 20 7.400S7.600 9.900 3.600 15.400z" fill="#fff" opacity=".2"/><g transform="translate(0 1.500)" color="#000" fill="#000" opacity=".26">${SIGN[sign]}</g><g color="#fff" fill="#fff">${SIGN[sign]}</g></svg>`;
+})();
+const clsBadge = (c, cls = '') => `<span class="cb ${cls}" title="${CLS[c].name}">${badgeSVG(c, CLS[c].color)}</span>`;
+// on the board: the top right corner of the square, over the piece; at the edge of the board it stays inside
+function placeBadge(el, d) {
+  const c = d & 7, row = d >> 3;
+  el.style.left = (c + (c === 7 ? .7 : .83)) * 12.5 + '%'; el.style.top = (row + (row ? .17 : .3)) * 12.5 + '%';
+}
 
 // ---------- Pieces: SVG set by Colin M.L. Burnett (CC BY-SA 3.0) ----------
 const PIECE_SVG = {
@@ -4269,8 +4293,8 @@ function pzDraw(slide) {
   el.classList.toggle('locked', !free);
   $('svArrows').innerHTML = want && q.hint > 1 ? arrowSVG(sqIndex(want.slice(0, 2)), sqIndex(want.slice(2, 4)), '#6fbf4a', q.flip) : '';
   const b = $('svMark'), d = q.mark ? at(q.mark[0]) : 0;
-  b.innerHTML = q.mark ? `<span class="cb" style="background:${q.mark[1] ? '#4fae5a' : '#e0503c'}">${icon(q.mark[1] ? 'check' : 'x')}</span>` : '';
-  b.style.left = ((d & 7) === 7 ? 7 : (d & 7) + 1) * 12.5 + '%'; b.style.top = (d >> 3) * 12.5 + '%';
+  b.innerHTML = q.mark ? `<span class="cb">${q.mark[1] ? badgeSVG('good', '#4fae5a') : badgeSVG('miss', '#e0503c')}</span>` : '';
+  placeBadge(b, d);
   if (!slide || !fxOn()) return;
   const pairs = [[slide.from, slide.to]];
   if (slide.flag === 'castleK') pairs.push([slide.from + 3, slide.from + 1]);
@@ -5122,7 +5146,7 @@ async function analyseGame(rec, st, mv, alive, tick) {
         FullNet.state = 'failed'; // the full engine gave up: the light one finishes the game
         await one(Lanes.pick(k), i);
       }
-      if (alive()) tick(++done);
+      if (alive()) tick(++done, ev, i);
     }
   };
   try { await Promise.all(Array.from({ length: LANES }, (_, k) => lane(k))); } finally { Lanes.rest(); }
@@ -5138,8 +5162,8 @@ async function runAnalysis(rec) {
   SF.init();
   render();
   try {
-    if (!(await analyseGame(rec, states, history.map(h => h.move), alive, i => {
-      anState.done = i;
+    if (!(await analyseGame(rec, states, history.map(h => h.move), alive, (i, ev, at) => {
+      Object.assign(anState, { done: i, ev, at });
       if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); renderCoachBar(); }
     }))) return;
   } catch (e) {
@@ -5489,7 +5513,7 @@ const actsHTML = acts => {
   const btn = ([go, label, main]) => `<button class="${main ? 'primary' : 'secondary'}" data-rev="${go}">${label}</button>`;
   return acts.filter(a => a[2]).map(btn).join('') + (acts.some(a => !a[2]) ? `<div class="acts-row">${acts.filter(a => !a[2]).map(btn).join('')}</div>` : '');
 };
-const revActs = () => (!anView ? [] : reviewTab === 'report' ? [['moves', 'Смотреть ходы', 1], ...(keyMoments().length ? [['moments', 'Смотреть моменты']] : [])] : stepView().acts);
+const revActs = () => (!anView ? (reviewTab === 'report' ? [['moves', 'Пока посмотреть ходы']] : []) : reviewTab === 'report' ? [['moves', 'Смотреть ходы', 1], ...(keyMoments().length ? [['moments', 'Смотреть моменты']] : [])] : stepView().acts);
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-rev]');
   if (!b || phase !== 'review') return;
@@ -5538,7 +5562,7 @@ function renderCoachBar() {
   el.classList.toggle('on', on);
   if (!on) return;
   const v = anView ? stepView() : waitView();
-  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
+  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
 }
 function hashPick(seed, n) {
   let h = 2166136261;
@@ -5699,11 +5723,10 @@ function renderBoard(animMove) {
   }
   boardEl.replaceChildren(frag);
   const vb = $('sqBadge'), vk = reviewCls ? [viewIndex(), reviewCls, lastMove.to, flipped].join() : '';
-  if (vb.dataset.key !== vk) { // on the corner where four squares meet: the pieces stay clear
-    const d = reviewCls ? disp(lastMove.to) : 0, c = d & 7;
+  if (vb.dataset.key !== vk) {
     vb.dataset.key = vk;
     vb.innerHTML = reviewCls ? clsBadge(reviewCls) : '';
-    vb.style.left = (c === 7 ? c : c + 1) * 12.5 + '%'; vb.style.top = (d >> 3) * 12.5 + '%';
+    if (reviewCls) placeBadge(vb, disp(lastMove.to));
   }
   boardEl.classList.toggle('locked', !interactive);
   $('reviewBadge').classList.toggle('hidden', !(phase === 'play' && !isLive()));
@@ -5752,7 +5775,7 @@ function renderEval() {
   if (an && an.ev && an.ev[idx] != null) { v = an.ev[idx]; known = true; }
   const wp = known ? winPct(v) : 50;
   bar.classList.toggle('flipped', flipped);
-  $('evalFill').style.height = wp + '%';
+  $('evalFill').style.setProperty('--wp', wp + '%');
   const lbl = $('evalLbl');
   if (!known) { lbl.textContent = ''; return; }
   const x = Math.abs(v) / 100, txt = Math.abs(v) >= MATE - 1000 ? fmtEval(v).replace('−', '') : x < 10 ? x.toFixed(1) : String(Math.round(x));
@@ -5954,10 +5977,13 @@ function renderDock() {
   else if (over) acts = more + act('rematch', 'refresh', 'Реванш') + act('analyse', 'search', 'Анализ', !lastRecord, 'main') + prev + next;
   else acts = more + act('flip', 'flip', 'Повернуть') + (game.rated || game.mode === 'net' ? '' : act('undo', 'undo', 'Отменить', !history.length)) + prev + next;
   const ask = netSay(), stop = ask && (ask.acts || ask.loud); // a question from the rival takes the place of the buttons
-  dock.innerHTML = stop ? `<div class="net-ask"><span>${ask.t}</span>${netActs(ask.acts || [])}</div>` : story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts${review ? '' : ' play'}">${acts}</div>`;
+  const html = stop ? `<div class="net-ask"><span>${ask.t}</span>${netActs(ask.acts || [])}</div>` : story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts${review ? '' : ' play'}">${acts}</div>`;
+  const same = story && dock.dataset.html === html && dock.firstChild;
+  dock.dataset.html = story ? html : '';
+  if (!same) dock.innerHTML = html;
   stripEl.scrollTo({ left: seen, behavior: 'instant' }); // moving it loses the scroll: glide on from where it was
   renderStrip();
-  if (story) { // the menu button closes the last row
+  if (story && !same) { // the menu button closes the last row
     const row = dock.querySelector('.acts-row') || dock.firstChild;
     if (row === dock.firstChild) row.classList.add('one');
     row.insertAdjacentHTML('beforeend', `<button class="secondary moreBtn" aria-label="Ещё" aria-haspopup="menu">${icon('more')}</button>`);
@@ -5971,7 +5997,7 @@ let safeTop = null;
 function fitBoard() {
   const rootStyle = document.documentElement.style;
   const mobile = matchMedia('(max-width: 1100px)').matches;
-  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); return; }
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); $('gameLayout').classList.remove('no-tl'); return; }
   if (safeTop == null) {
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
@@ -5999,10 +6025,20 @@ function fitBoard() {
     $('playerTop').parentElement.classList.toggle('tight', zone < 66);
     rootStyle.setProperty('--pava', Math.max(40, Math.min(64, zone - 16)) + 'px');
   } else {
-    const used = bars + h(stripEl) + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + h($('timeline')) + 10;
-    size = Math.max(220, Math.floor(Math.min(680, W - 28, viewH - used)));
+    // the board gets the whole width; the coach needs three lines on the moves and four where he explains
+    const full = Math.min(680, W), least = reviewTab === 'moves' ? 96 : 110, gap = 8;
+    const left = viewH - bars - h(stripEl) - h($('evalbar')) - full;
+    const tl = left >= 118 + gap + 56 ? Math.min(96, left - 118 - gap) : left >= least + gap + 36 ? Math.min(56, left - least - gap) : 0;
+    const cb = Math.max(least, Math.min(118, left - (tl ? tl + gap : 0)));
+    size = Math.max(220, Math.floor(Math.min(full, dockPinned ? full + left - cb : viewH - safeTop - h(document.querySelector('.mtop')) - 28))); // on its side the page scrolls
+    rootStyle.setProperty('--cb-h', Math.floor(cb) + 'px');
+    rootStyle.setProperty('--cb-n', Math.floor((cb - 41) / 17));
+    const was = $('timeline').clientHeight;
+    rootStyle.setProperty('--tl-h', Math.floor(tl) + 'px');
+    $('gameLayout').classList.toggle('no-tl', !tl);
+    if (review && $('timeline').clientHeight !== was) renderTimeline(); // it is drawn to its height
   }
-  rootStyle.setProperty('--bs-base', (size + (review ? 30 : 0)) + 'px');
+  rootStyle.setProperty('--bs-base', size + 'px');
 }
 let lastFitW = 0, fitTimer = null;
 window.addEventListener('resize', () => {
@@ -6129,19 +6165,47 @@ $('timeline').addEventListener('click', e => {
 function renderSteps() {
   const btn = (k, label) => `<button data-rev="${k}" class="${reviewTab === k ? 'on' : ''}" ${reviewTab === k ? 'aria-current="step"' : ''} ${!anView && k !== 'report' ? 'disabled' : ''}>${label}</button>`;
   const html = phase !== 'review' ? '' : Object.entries(STEPS).map(([k, t]) => btn(k, t)).join('') + `<button data-rev="moves" class="${reviewTab === 'moves' ? 'on' : ''}">Ходы</button>`;
-  $('stepsTop').innerHTML = $('revSteps').innerHTML = html;
+  setHTML($('stepsTop'), html); setHTML($('revSteps'), html); // the same buttons stay while the engine counts
+}
+
+// while the engine reads the game: its board goes through the moves, and the graph of the game grows
+function renderWait(rep) {
+  const failed = anState.status === 'failed', { done, total, ev, at = 0 } = anState, pct = total ? Math.round(done / total * 100) : 0;
+  const kind = failed ? 'failed' : 'busy';
+  if (!rep.querySelector('.an-wait.' + kind)) {
+    rep.innerHTML = '<div class="scene coach-scene"></div>' + (failed
+      ? `<div class="an-wait failed"><b>Stockfish недоступен</b><span>Он загружается из интернета. Проверьте подключение и попробуйте ещё раз.</span><button class="primary" id="anRetry">${icon('refresh')}Повторить</button></div>`
+      : `<div class="an-wait busy"><div class="aw-board"><div class="mini-board"></div><i></i></div>
+        <div class="aw-now"><div><b></b><span></span></div><strong></strong></div>
+        <div class="aw-graph" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Анализ партии"></div><span class="aw-full"></span></div>`);
+    if (failed) $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
+  }
+  renderCoachScene(rep.firstChild, { mood: failed ? 'sad' : '' }, failed ? 'Движок не загрузился. Без него я партию не разберу.'
+    : pct < 40 ? 'Минуту. Смотрю, где вас достали.' : pct < 80 ? 'Половина уже ясна. Проверяю, что было дальше.' : 'Почти всё. Собираю итог.');
+  if (failed) return;
+  const q = c => rep.querySelector(c), ply = done ? at : 0, bd = q('.mini-board'), key = [reviewRecord.id, ply, flipped].join();
+  if (bd.dataset.key !== key) { bd.dataset.key = key; bd.innerHTML = miniBoardHTML(states[ply], ply ? history[ply - 1].move : null, flipped); }
+  q('.aw-now b').innerHTML = !done ? 'Готовлю движок' : ply ? moveNo(ply) : 'Начало партии';
+  q('.aw-now div > span').textContent = done ? `Позиция ${done} из ${total}` : 'Это займёт несколько секунд';
+  q('.aw-now strong').textContent = pct + '%';
+  const g = q('.aw-graph'), X = i => (total > 1 ? i / (total - 1) * 300 : 0), Y = v => 60 - winPct(v) / 100 * 56;
+  g.setAttribute('aria-valuenow', pct);
+  let n = 0, d = '';
+  while (ev && n < total && ev[n] != null) { // two engines may run at once: draw as far as there are no gaps
+    const x = X(n).toFixed(1), y = Y(ev[n]).toFixed(1);
+    if (!n) d = `M0 64V${y}`;
+    else { const m = ((X(n - 1) + X(n)) / 2).toFixed(1); d += `C${m} ${Y(ev[n - 1]).toFixed(1)} ${m} ${y} ${x} ${y}`; }
+    n++;
+  }
+  const end = n ? X(n - 1) : 0;
+  g.innerHTML = `<svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32H300" stroke="#8a8782" stroke-dasharray="3 5" opacity=".5"/>${n ? `<path d="${d}V64z" fill="#f4ecd2"/>` : ''}</svg><i style="left:${(end / 3).toFixed(1)}%"></i>`;
+  q('.aw-full').textContent = wantFull() && FullNet.state === 'loading' && FullNet.pct ? `Полный Stockfish загружается: ${FullNet.pct}%. Это один раз, а пока считает лёгкий.` : '';
 }
 
 function renderReport() {
   const r = reviewRecord, rep = $('tabReport');
   if (!anView) {
-    const failed = anState.status === 'failed', pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
-    const loading = !anState.done, big = wantFull() && FullNet.state === 'loading' && FullNet.pct ? `<span>Полный Stockfish загружается: ${FullNet.pct}%. Это один раз, а пока считает лёгкий.</span>` : '';
-    if (!rep.querySelector('.an-wait')) rep.innerHTML = '<div class="scene coach-scene"></div><div class="an-wait"></div>';
-    renderCoachScene(rep.firstChild, { mood: failed ? 'sad' : '' }, failed ? 'Движок не загрузился. Без него я партию не разберу.' : 'Дайте мне минуту, я смотрю вашу партию.');
-    rep.lastChild.innerHTML = failed ? `<b>Stockfish недоступен</b><span>Он загружается из интернета. Проверьте подключение и попробуйте ещё раз.</span><button class="primary" id="anRetry">${icon('refresh')}Повторить</button>`
-      : `<b>${loading ? 'Загружаем движок…' : `Позиция ${anState.done} из ${anState.total}`}</b><div class="bar"><div style="width:${pct}%"></div></div>${big}<button class="secondary" data-rev="moves">Пока посмотреть ходы</button>`;
-    if (failed) $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
+    renderWait(rep);
     return;
   }
   const acc = anView.acc, cnt = anView.counts, ai = r.mode === 'ai', on = r.opening || openingName(states.length - 1);
@@ -6189,7 +6253,7 @@ function renderReviewPanel() {
     }
   }
   const acts = revActs();
-  $('revActs').innerHTML = actsHTML(acts);
+  if ($('revActs').dataset.html !== actsHTML(acts)) $('revActs').innerHTML = $('revActs').dataset.html = actsHTML(acts);
   $('revActs').classList.toggle('hidden', !acts.length);
 }
 
@@ -7467,7 +7531,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.4';
+const APP_VERSION = '2026-12-29.5';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
