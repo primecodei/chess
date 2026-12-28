@@ -595,6 +595,12 @@
   html[data-board="miami"] :is(.sq.dark.last, .sq.dark.sel) { background-image: linear-gradient(#8ff0c89e, #8ff0c89e), url(themes/miami/board.webp); background-size: auto, 808% 808%; }
   html[data-board="miami"] .sq:nth-child(8n+1) { --tx: 0.07%; }  html[data-board="miami"] .sq:nth-child(8n+2) { --tx: 14.34%; }  html[data-board="miami"] .sq:nth-child(8n+3) { --tx: 28.6%; }  html[data-board="miami"] .sq:nth-child(8n+4) { --tx: 42.87%; }  html[data-board="miami"] .sq:nth-child(8n+5) { --tx: 57.13%; }  html[data-board="miami"] .sq:nth-child(8n+6) { --tx: 71.4%; }  html[data-board="miami"] .sq:nth-child(8n+7) { --tx: 85.66%; }  html[data-board="miami"] .sq:nth-child(8n+8) { --tx: 99.93%; }
   html[data-board="miami"] .sq:nth-child(n+1):nth-child(-n+8) { --ty: 0.07%; }  html[data-board="miami"] .sq:nth-child(n+9):nth-child(-n+16) { --ty: 14.34%; }  html[data-board="miami"] .sq:nth-child(n+17):nth-child(-n+24) { --ty: 28.6%; }  html[data-board="miami"] .sq:nth-child(n+25):nth-child(-n+32) { --ty: 42.87%; }  html[data-board="miami"] .sq:nth-child(n+33):nth-child(-n+40) { --ty: 57.13%; }  html[data-board="miami"] .sq:nth-child(n+41):nth-child(-n+48) { --ty: 71.4%; }  html[data-board="miami"] .sq:nth-child(n+49):nth-child(-n+56) { --ty: 85.66%; }  html[data-board="miami"] .sq:nth-child(n+57):nth-child(-n+64) { --ty: 99.93%; }
+  /* in the review the last move leaves a trail in the colour of its sign, over the board's own square */
+  .sq.trail:not(.sel)::before { content: ''; position: absolute; inset: 0; background: var(--trail); opacity: .5; pointer-events: none; }
+  /* where the sign and the dark square are almost the same colour, the trail is a lighter shade of it */
+  html[data-board="green"] .sq.dark:is(.t-good, .t-brilliant)::before, html[data-board="marble"] .sq.dark.t-good::before, html:is([data-board="blue"], [data-board="miami"]) .sq.dark.t-great::before, html:is([data-board="brown"], [data-board="wood"], [data-board="candy"]) .sq.dark.t-book::before { background: color-mix(in srgb, var(--trail) 50%, #fff); opacity: .6; }
+  /* warm colours turn muddy over blue squares: a little less of the blue comes through */
+  html:is([data-board="blue"], [data-board="miami"]) .sq.dark:is(.t-inaccuracy, .t-mistake, .t-miss, .t-blunder)::before { opacity: .66; }
   .sq.light.pre, .sq.dark.pre { background: color-mix(in srgb, #e0503c 62%, var(--light)); }
   .sq.dark.pre { background: color-mix(in srgb, #d0402e 66%, var(--dark)); }
   .sq.mark::after { content: ''; position: absolute; inset: 0; background: var(--mark); opacity: .55; pointer-events: none; }
@@ -5838,7 +5844,9 @@ function renderBoard(animMove, back) {
     const d = document.createElement('div');
     d.className = 'sq ' + (((r + c) & 1) ? 'dark' : 'light');
     d.dataset.sq = sq;
-    if (last && (sq === last.from || sq === last.to)) d.classList.add('last');
+    if (last && (sq === last.from || sq === last.to)) {
+      if (reviewCls) { d.classList.add('trail', 't-' + reviewCls); d.style.setProperty('--trail', CLS[reviewCls].color); } else d.classList.add('last');
+    }
     if (sq === selected) d.classList.add('sel');
     if (preSq.has(sq)) d.classList.add('pre');
     const mk = marks.squares.find(x => x.from === sq);
@@ -6524,7 +6532,7 @@ function renderReport() {
     <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
     <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
     ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
-      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, sided(r) && r.human === 'b')}</span>${clsBadge(k.cls)}</span>
+      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, sided(r) && r.human === 'b', k.cls)}</span>${clsBadge(k.cls)}</span>
         <b>${moveNo(k.ply)}</b><span>${CLS[k.cls].name}</span></button>`).join('')}</div>` : ''}
     <div class="an-title">Качество ходов</div>
     <div class="cls-bars">${used.map(c => { const w = side(c, 'w'), b = side(c, 'b'); return `<div>${w[0]}${w[1]}<span>${clsBadge(c)}${CLS[c].name}</span>${b[1]}${b[0]}</div>`; }).join('')}</div>`;
@@ -6592,11 +6600,11 @@ function renderSetup() {
 }
 
 // ---------- Mini board ----------
-function miniBoardHTML(s, last, flip) {
+function miniBoardHTML(s, last, flip, cls) {
   let html = '';
   for (let k = 0; k < 64; k++) {
     const i = flip ? 63 - k : k, dark = ((i >> 3) + (i & 7)) & 1, p = s.board[i];
-    const hl = last && (i === last.from || i === last.to) ? ' last' : '';
+    const hl = last && (i === last.from || i === last.to) ? (cls ? ` trail t-${cls}" style="--trail:${CLS[cls].color}` : ' last') : '';
     html += `<div class="sq ${dark ? 'dark' : 'light'}${hl}">${p ? `<div class="piece p-${p}" style="cursor:inherit"></div>` : ''}</div>`;
   }
   return html;
@@ -7837,7 +7845,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.13';
+const APP_VERSION = '2026-12-29.14';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
