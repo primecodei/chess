@@ -4575,7 +4575,12 @@ const ladderHTML = (cur, tag = '') => Object.keys(BOTS).map(lv => {
   return `<button class="step${lv === cur ? ' on' : ''}${won ? ' won' : ''}" data-bot="${lv}" aria-label="${BOTS[lv].name}, ${BOTS[lv].rating}${won ? ', побеждён' : ''}">${botAvatar(lv, '', won ? 'sad' : '')}${won ? `<i class="ok">${icon('check')}</i>` : ''}<b>${BOTS[lv].name}</b><span>${lv === cur && tag ? tag : BOTS[lv].rating}</span></button>`;
 }).join('');
 const centerStep = el => { const s = el.querySelector('.step.on'); if (s && el.scrollWidth > el.clientWidth) el.scrollLeft = s.offsetLeft - el.clientWidth / 2 + s.offsetWidth / 2; };
-const nextRival = () => Object.keys(BOTS).find(lv => !(profile.awards || {})['bot' + lv]) || '9';
+// the step above the strongest beaten bot; once the top is beaten, the strongest one still left
+const nextRival = () => {
+  const all = Object.keys(BOTS), won = lv => !!(profile.awards || {})['bot' + lv];
+  const top = all.filter(won).pop();
+  return all.find(lv => +lv > +(top || 0)) || all.filter(lv => !won(lv)).pop() || '9';
+};
 
 function renderSetup() {
   const lv = setupOpts.level, bot = botOf(lv), ai = setupOpts.mode === 'ai', el = $('arenaScene'), key = ai ? lv : '0';
@@ -5130,7 +5135,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-26.6';
+const APP_VERSION = '2026-12-26.7';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
