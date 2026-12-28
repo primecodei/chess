@@ -1183,7 +1183,7 @@
   .sv-log button:disabled { cursor: default; } .sv-log .ok { background: #35694a; color: #c9f5d5; } .sv-log .no { background: #713c32; color: #ffd3c9; } .sv-log svg.i { width: 14px; height: 14px; stroke-width: 3; }
   .sv-auto { display: flex; align-items: center; gap: 12px; margin-top: auto; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; } .sv-auto > span:first-child { flex: 1; }
   .sv-acts { grid-area: a; background: var(--card); border-radius: 0 0 12px 12px; border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .sv-acts .secondary:disabled { opacity: .45; cursor: default; } .sv-acts .acts-row .ico { flex: 0 0 56px; }
+  .sv-acts .secondary:disabled { opacity: .45; cursor: default; } .sv-acts .acts-row .ico { flex: none; width: 56px; }
   .sv-rush { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--under); flex-wrap: wrap; }
   .rb b { font: 800 46px/1 var(--display); } .rb small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
   .rb-time { font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; margin-left: auto; } .rb-time.low { color: var(--loss); }
@@ -1213,7 +1213,7 @@
     .sv-log { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .sv-log::-webkit-scrollbar { display: none; }
     .sv-auto { margin-top: 2px; }
     .sv-acts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 58; flex-direction: row; border-radius: 0; background: var(--side); padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
-    .sv-acts .primary { flex: 1; min-width: 0; font-size: 16px; padding: 14px 6px 17px; white-space: nowrap; } .sv-acts .primary + .acts-row { flex: none; } .sv-acts .acts-row { flex: 1; min-width: 0; } .sv-acts .primary + .acts-row .secondary:not(.ico) { padding-inline: 12px; } .sv-acts > .secondary { flex: 1; } .sv-acts .acts-row .secondary { min-height: 54px; } .sv-acts .acts-row .ico { flex: 0 0 46px; padding: 0 0 3px; }
+    .sv-acts .primary { flex: 1; min-width: 0; font-size: 16px; padding: 14px 6px 17px; white-space: nowrap; } .sv-acts .primary + .acts-row { flex: none; } .sv-acts .acts-row { flex: 1; min-width: 0; } .sv-acts .primary + .acts-row .secondary:not(.ico) { flex: none; padding-inline: 12px; } .sv-acts > .secondary { flex: 1; } .sv-acts .acts-row .secondary { min-height: 54px; } .sv-acts .acts-row .ico { width: 46px; padding: 0 0 3px; } /* a real width: Safari ignores flex-basis when it sizes the row */
   }
   @media (max-width: 1100px) and (max-height: 640px) { /* short phones: the board keeps its size */
     .solve { --ch: 88px; --dh: 70px; --bs: min(680px, 100vw, calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 52px - var(--ch) - var(--dh) - 2px)); }
@@ -1233,7 +1233,7 @@
     .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 10px; } .th { gap: 8px; padding: 8px 7px; } .th-grid .th-art { width: 40px; } .th .tx b { font-size: 13.5px; } .th .tx span { font-size: 12px; }
     .pz-charts { grid-template-columns: 1fr; gap: 18px; }
   }
-  @media (max-width: 350px) { .th-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 350px) { .th-grid { grid-template-columns: 1fr; } .sv-acts .primary { font-size: 14px; padding-inline: 2px; } .sv-acts .primary + .acts-row .secondary:not(.ico) { padding-inline: 8px; } }
 
   /* ---------- Small-screen polish ---------- */
   @media (max-width: 640px) {
@@ -3906,7 +3906,7 @@ function pzRender(slide) {
   const nav = `<button class="secondary ico" data-pz="prev" aria-label="Ход назад" ${cur === 0 ? 'disabled' : ''}>${icon('chevL')}</button><button class="secondary ico" data-pz="fwd" aria-label="Ход вперёд" ${cur === q.st.length - 1 ? 'disabled' : ''}>${icon('chevR')}</button>`;
   $('svActs').innerHTML = r && !r.over ? '<button class="secondary" data-pz="stop">Закончить</button>'
     : r && !r.seen ? '<button class="primary" data-pz="rushagain">Новый спринт</button><div class="acts-row"><button class="secondary" data-pz="home">К задачам</button></div>'
-    : q.done ? `<button class="primary" data-pz="${r ? 'rushagain' : 'next'}">${r ? 'Новый спринт' : R.held ? 'Вернуться к задаче' : R.mode === 'daily' ? 'Решать ещё' : 'Следующая'}</button><div class="acts-row"><button class="secondary" data-pz="again">${q.look ? 'Решить' : 'Ещё раз'}</button>${nav}</div>`
+    : q.done ? `<button class="primary" data-pz="${r ? 'rushagain' : 'next'}">${r ? 'Новый спринт' : R.held ? 'Вернуться' : R.mode === 'daily' ? 'Решать ещё' : 'Следующая'}</button><div class="acts-row"><button class="secondary" data-pz="again">${q.look ? 'Решить' : 'Ещё раз'}</button>${nav}</div>`
     : `<div class="acts-row"><button class="secondary" data-pz="hint" ${q.hint > 1 || q.busy ? 'disabled' : ''}>${q.hint ? 'Показать ход' : 'Подсказка'}</button><button class="secondary" data-pz="reveal" ${q.busy ? 'disabled' : ''}>Решение</button></div>`;
   const end = $('svEnd'), show = !!r && r.over && !r.seen, miss = show ? R.log.filter(x => !x.ok).length : 0;
   end.classList.toggle('hidden', !show);
@@ -6087,7 +6087,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.9';
+const APP_VERSION = '2026-12-28.10';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
