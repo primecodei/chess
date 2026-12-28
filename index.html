@@ -385,6 +385,14 @@
   .profile-sub { color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 13px; }
   .profile-sub svg.i { width: 15px; height: 15px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .name-wrap.fixed svg.i { display: none; } .name-wrap.fixed .name-input { pointer-events: none; } #nameFlair:empty, .prof-bio:empty, #profMark:empty { display: none; }
+  .flair { width: 1.1em; height: 1.1em; margin-left: 6px; vertical-align: -.15em; } #nameFlair .flair { width: 26px; height: 26px; margin: 0; }
+  .prof-bio { margin: 8px 0 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+  .li-row { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-top: 1px solid var(--line); }
+  .li-tx { flex: 1; min-width: 0; } .li-tx b, .li-tx span { display: block; } .li-tx span { margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+  .li-go { display: flex; gap: 8px; flex: none; } .li-go > * { white-space: nowrap; text-decoration: none; }
+  .me-rt small { display: block; margin-top: 4px; font-family: 'Onest', sans-serif; font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--muted); text-align: right; }
+  @media (max-width: 700px) { .profile-body { align-items: flex-start; } .li-row { flex-direction: column; align-items: stretch; padding: 14px 16px 16px; gap: 12px; } .li-go > * { flex: 1; justify-content: center; } }
   .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; background: var(--card-2); font-weight: 700; font-size: 13px; }
   .chip svg.i { width: 20px; height: 20px; }
   .chip b { font-size: 15px; }
@@ -1617,7 +1625,7 @@
               <div class="row ai-only">
                 <label>Тип партии</label>
                 <div class="opt-grid two" data-group="rated">
-                  <button class="opt" data-value="1"><i data-i="trophy"></i>На рейтинг</button>
+                  <button class="opt" data-value="1"><i data-i="trophy"></i><span id="ratedYes">На рейтинг</span></button>
                   <button class="opt" data-value="0"><i data-i="undo"></i>Тренировка</button>
                 </div>
                 <div class="row-note" id="ratedNote"></div>
@@ -1714,12 +1722,15 @@
           <div class="profile-body">
             <div id="profAva"></div>
             <div class="profile-main">
-              <div class="name-wrap"><input class="name-input" id="nameInput" maxlength="24" aria-label="Имя игрока"><i data-i="edit"></i></div>
+              <div class="name-wrap"><input class="name-input" id="nameInput" maxlength="24" aria-label="Имя игрока"><i data-i="edit"></i><span id="nameFlair"></span></div>
               <div class="profile-sub"><i data-i="calendar"></i><span id="profSince"></span></div>
+              <p class="prof-bio" id="profBio"></p>
               <div class="chips" id="profChips"></div>
+              <div class="row-note" id="profMark"></div>
             </div>
             <div id="profSpark"></div>
           </div>
+          <div class="li-row" id="profLi"></div>
         </div>
         <div class="card awards">
           <div class="card-head"><i data-i="trophy"></i>Награды<span class="spacer"></span><span class="aw-count" id="awCount"></span></div>
@@ -1736,7 +1747,7 @@
             <div class="ava-note" id="avaNote"></div>
           </div>
           <div class="card">
-            <div class="card-head"><i data-i="chart"></i>Статистика против компьютера</div>
+            <div class="card-head"><i data-i="chart"></i><span id="wldTitle"></span></div>
             <div class="wld" id="wld"></div>
           </div>
         </div>
@@ -2989,7 +3000,7 @@ function avatarHTML(id, cls = '') {
     return `<div class="ava ${cls}" style="background:#3a4240 url('${profile.customAvatar}') center/cover no-repeat" role="img" aria-label="Ваше фото"></div>`;
   }
   const a = AVATARS.find(x => x.id === id) || AVATARS[0];
-  if (a.mono) return `<div class="ava g-${a.g} ${cls}"><span class="mono" style="font-size:${cls.includes('xl') ? 46 : 18}px">${esc((profile.name.trim()[0] || 'И').toUpperCase())}</span></div>`;
+  if (a.mono) return `<div class="ava g-${a.g} ${cls}"><span class="mono" style="font-size:${cls.includes('xl') ? 46 : 18}px">${esc((myName().trim()[0] || 'И').toUpperCase())}</span></div>`;
   return `<div class="ava g-${a.g} ${cls}"><span class="sil p-b${a.p}"></span></div>`;
 }
 // ---------- Places: every bot plays at home. Flat scenery in four shades of the bot's own colour ----------
@@ -4460,7 +4471,8 @@ function earned(rec) {
   if (me === 'b') out.push('black');
   if (mv.some(m => m.piece[0] === me && m.promo === 'Q')) out.push('promo');
   if (!end.board.includes(me + 'Q') && end.board.includes(opp(me) + 'Q')) out.push('noqueen');
-  if (rec.delta != null && botOf(rec.level).rating - (rec.ratingAfter - rec.delta) >= 200) out.push('giant');
+  const mine = rec.delta != null ? rec.ratingAfter - rec.delta : rec.mine;
+  if (mine && botOf(rec.level).rating - mine >= 200) out.push('giant');
   if (rec.reason === 'мат') {
     if (last.piece[1] === 'N') out.push('knight');
     if (last.piece[1] === 'P' && !last.promo) out.push('pawn');
@@ -4732,8 +4744,8 @@ function renderAwards() {
 
 // keep the last 100 played and 50 imported games, so imports never push out own games
 function trimGames() {
-  let own = 0, imp = 0;
-  profile.games = profile.games.filter(g => (g.imported ? ++imp <= 50 : ++own <= 100));
+  let own = 0, imp = 0, li = 0;
+  profile.games = profile.games.filter(g => (g.imported ? ++imp <= 50 : g.sync ? ++li <= 50 : ++own <= 100));
 }
 const playedGames = () => profile.games.filter(g => !g.imported);
 
@@ -4766,13 +4778,17 @@ function recordGame(winner, reason) {
   }
   if (game.mode === 'ai' && game.rated) {
     const result = rec.result;
+    if (linked()) rec.mine = (perfOf(mainPerf()) || {}).r; // the player's rating lives on Lichess, bots do not move it
+    else {
     const score = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;
     const exp = 1 / (1 + Math.pow(10, (botOf(game.level).rating - profile.rating) / 400));
     const delta = Math.round(32 * (score - exp));
     profile.rating = Math.max(100, profile.rating + delta);
     rec.delta = delta; rec.ratingAfter = profile.rating;
+    }
     if (result === 'win') profile.wins++; else if (result === 'loss') profile.losses++; else profile.draws++;
   }
+  if (rec.net) profile.games = profile.games.filter(g => g.net !== rec.net);
   profile.games.unshift(rec);
   trimGames();
   saveProfile();
@@ -4866,7 +4882,7 @@ async function confirmAbandon() {
   if (!gameInProgress()) return true;
   if (game.mode === 'net') return netQuit(true);
   const counts = () => game.rated && history.length > 1; // before both sides have moved the game is simply aborted
-  const ok = await ask('Прервать партию?', counts() ? 'Партия на рейтинг: выход засчитается как поражение.' : 'Текущая партия не сохранится.', 'Прервать', 'flag');
+  const ok = await ask('Прервать партию?', counts() ? (linked() ? 'Выход засчитается как поражение.' : 'Партия на рейтинг: выход засчитается как поражение.') : 'Текущая партия не сохранится.', 'Прервать', 'flag');
   if (ok && gameInProgress() && counts()) {
     const winner = opp(game.human), reason = 'партия прервана';
     over = { winner, reason };
@@ -5003,7 +5019,7 @@ function closeMore(focus) {
 }
 function openMore(btn) {
   const el = $('moreMenu'), r = btn.getBoundingClientRect();
-  const head = phase === 'play' ? tcLabel(game) + (game.mode === 'ai' ? (game.rated ? ', на рейтинг' : ', тренировка') : game.mode === 'net' ? (game.rated ? ', на рейтинг' : ', без рейтинга') : '') : '';
+  const head = phase === 'play' ? tcLabel(game) + (game.mode === 'ai' ? (game.rated ? (linked() ? ', без отмены ходов' : ', на рейтинг') : ', тренировка') : game.mode === 'net' ? (game.rated ? ', на рейтинг' : ', без рейтинга') : '') : '';
   el.innerHTML = (head ? `<div class="more-h">${head[0].toUpperCase() + head.slice(1)}</div>` : '') + moreItems().map(k => `<button role="menuitem" data-more="${k}">${icon(MORE[k][0])}${MORE[k][1]}</button>`).join('') +
     (phase === 'review' ? `<div class="more-h">Тон тренера</div>${coachToneSwitch()}` : '');
   el.classList.remove('hidden');
@@ -5770,7 +5786,7 @@ function materialOf(b, col) {
 
 function playerInfo(col) {
   if (game.mode === 'ai') {
-    if (col === game.human) return { name: esc(profile.name), rating: phase === 'review' ? null : profile.rating, ava: avatarHTML(profile.avatar) };
+    if (col === game.human) return { name: esc(myName()), rating: phase === 'review' || myRating() === '—' ? null : myRating(), ava: avatarHTML(profile.avatar) };
     const bot = botOf(game.level);
     return { name: bot.name, rating: bot.rating, ava: botAvatar(game.level), sf: bot.engine === 'sf' };
   }
@@ -6022,7 +6038,8 @@ function ratingStake(lv) {
 }
 const duelCells = (lv, rated) => {
   const s = scoreWith(lv), k = ratingStake(lv);
-  return `<div><span>Счёт с ним</span><b>${s.win} : ${s.loss}</b></div>` + (rated
+  return `<div><span>Счёт с ним</span><b>${s.win} : ${s.loss}</b></div>` + (linked()
+    ? `<div class="wide"><span>${rated ? 'Без отмены ходов' : 'Тренировка'}</span><b class="s">Рейтинг не меняется</b></div>` : rated
     ? `<div><span>Победа</span><b class="w">+${k.win}</b></div><div><span>Поражение</span><b class="l">${k.loss ? '−' + k.loss : 0}</b></div>`
     : '<div class="wide"><span>Тренировка</span><b class="s">Рейтинг не меняется</b></div>');
 };
@@ -6065,7 +6082,7 @@ function renderPlayPanel() {
 
 function playerName(col, r = reviewRecord) {
   if (r.names) return r.names[col];
-  if (r.mode === 'ai') return col === r.human ? profile.name : botOf(r.level).name;
+  if (r.mode === 'ai') return col === r.human ? myName() : botOf(r.level).name;
   return col === 'w' ? 'Белые' : 'Чёрные';
 }
 function playerAva(col) {
@@ -6206,7 +6223,8 @@ function renderSetup() {
     const v = setupOpts[group.dataset.group];
     group.querySelectorAll('button[data-value]').forEach(b => b.classList.toggle('on', b.dataset.value === v));
   });
-  $('ratedNote').textContent = setupOpts.rated === '0' ? 'Ходы можно отменять, рейтинг не меняется.' : 'Без отмены ходов. Выход из партии считается поражением.';
+  $('ratedYes').textContent = linked() ? 'Без отмены' : 'На рейтинг';
+  $('ratedNote').textContent = setupOpts.rated === '0' ? (linked() ? 'Ходы можно отменять.' : 'Ходы можно отменять, рейтинг не меняется.') : (linked() ? 'Выход из партии считается поражением. Рейтинг Lichess боты не меняют.' : 'Без отмены ходов. Выход из партии считается поражением.');
   document.querySelectorAll('.ai-only').forEach(r => r.classList.toggle('hidden', setupOpts.mode !== 'ai'));
   renderNetSetup();
 }
@@ -6254,8 +6272,8 @@ function showScreen(name) {
 function gameInProgress() { return phase === 'play' && !over && (history.length > 0 || game.mode === 'net'); }
 
 function renderSideUser() {
-  $('sideUser').innerHTML = `${avatarHTML(profile.avatar)}<div class="meta"><div class="nm">${esc(profile.name)}</div><div class="rt">${icon('trend')}${profile.rating}</div></div>`;
-  $('mtUser').innerHTML = `${avatarHTML(profile.avatar)}${profile.rating}`;
+  $('sideUser').innerHTML = `${avatarHTML(profile.avatar)}<div class="meta"><div class="nm">${esc(myName())}</div><div class="rt">${icon('trend')}${myRating()}</div></div>`;
+  $('mtUser').innerHTML = `${avatarHTML(profile.avatar)}${myRating()}`;
 }
 
 function onSFStatus() {
@@ -6287,17 +6305,8 @@ function renderHome() {
   $('homePlay').onclick = () => { if (live) { showScreen('game'); return; } setupOpts.level = lv; enterSetup('ai'); };
   $('homePick').onclick = async () => { if (await confirmAbandon()) enterSetup('ai'); };
   if (!live || game.mode === 'net') renderHomeNet(hero, live); // nothing is being played: the banner invites to play people
-  $('homeRecent').innerHTML = gamesTableHTML(profile.games.slice(0, 5), true);
-  bindGameRows($('homeRecent'));
-
-  const rated = profile.games.filter(g => g.ratingAfter != null).reverse();
-  const { wins, draws, losses } = profile, total = wins + draws + losses;
-  const part = (n, c) => (n ? `<div style="width:${n / total * 100}%;background:var(--${c})"></div>` : '');
-  $('homeMe').innerHTML = `${avatarHTML(profile.avatar)}<div class="tx"><b>${esc(profile.name)}</b><span>${gamesWord(total)}</span></div>
-    <div class="me-rt">${icon('trophy')}${profile.rating}</div>`;
-  $('homeForm').innerHTML = `<div class="form-nums"><div class="w"><b>${wins}</b>Победы</div><div class="d"><b>${draws}</b>Ничьи</div><div class="l"><b>${losses}</b>Поражения</div></div>
-    <div class="wld-bar">${part(wins, 'win')}${part(draws, 'draw')}${part(losses, 'loss')}</div>
-    ${rated.length ? `<div class="form-graph">${sparkline([800, ...rated.map(g => g.ratingAfter)].slice(-20), 460, 110)}</div>` : '<p class="form-empty">После первой рейтинговой партии здесь появится график рейтинга.</p>'}`;
+  renderHomeRecent();
+  renderHomeMe();
   const step = campNext();
   $('homeCamp').innerHTML = `${icon('road')}<span class="tx"><b>${step ? 'Путь пешки' : 'Путь пройден'}</b><span>${step ? `Глава ${step.ch + 1}. ${step.t}` : `Звёзд: ${campStars()} из ${campMax}`}</span></span>${icon('chevR')}`;
   const goal = nextAward();
@@ -6340,7 +6349,7 @@ function gamesTableHTML(games, compact) {
     const oppAva = g.mode === 'ai' ? botAvatar(g.level) : g.mode === 'net' ? netAva(g.names[opp(g.human)]) : friendsAvatar();
     const oppName = g.mode === 'ai' ? `${botOf(g.level).name} · ${botOf(g.level).rating}` : g.mode === 'net' ? esc(g.names[opp(g.human)]) + (g.elo[opp(g.human)] ? ` · ${g.elo[opp(g.human)]}` : '') : g.names ? `${esc(g.names.w)} — ${esc(g.names.b)}` : 'Игра вдвоём';
     const side = sided(g) ? (g.human === 'w' ? 'белыми' : 'чёрными') + (g.mode === 'net' ? ' · онлайн' : g.rated === false ? ' · тренировка' : '') : '';
-    const moved = g.mode === 'net' ? g.diff : g.delta;
+    const moved = g.mode === 'net' ? g.diff : linked() ? null : g.delta;
     const date = fmtDate(g.date, 'short');
     const delta = moved != null ? `<span class="delta ${moved >= 0 ? 'pos' : 'neg'}"${g.mode === 'net' ? ' title="Рейтинг Lichess"' : ''}>${moved >= 0 ? '+' : ''}${moved}</span>` : '<span class="muted">—</span>';
     const myAcc = g.analysis && g.analysis.acc ? (sided(g) ? g.analysis.acc[g.human] : null) : null;
@@ -6387,19 +6396,22 @@ function sparkline(values, w = 240, h = 74) {
 
 function renderProfile() {
   $('profAva').innerHTML = avatarHTML(profile.avatar, 'xl');
-  $('nameInput').value = profile.name;
-  $('profSince').textContent = 'В игре с ' + new Date(profile.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-  const rated = profile.games.filter(g => g.ratingAfter != null).reverse();
-  const peak = Math.max(800, profile.rating, ...rated.map(g => g.ratingAfter));
+  const on = linked(), st = myStats();
+  $('nameInput').value = myName();
+  $('nameInput').readOnly = on;
+  $('nameInput').parentElement.classList.toggle('fixed', on);
+  $('nameFlair').innerHTML = flairHTML();
+  $('profSince').textContent = (on ? 'На Lichess с ' : 'В игре с ') + new Date(on && net.auth.since || profile.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('profBio').textContent = on && net.auth.bio || '';
+  renderProfLi();
+  const peak = Math.max(800, profile.rating, ...st.line);
   const accs = profile.games.filter(g => sided(g) && g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
   const avgAcc = accs.length ? (accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1) : '—';
-  $('profChips').innerHTML = `
-    <span class="chip"><span style="color:var(--muted)">${icon('trend')}</span>Рейтинг <b>${profile.rating}</b></span>
-    <span class="chip"><span style="color:var(--muted)">${icon('crown')}</span>Лучший <b>${peak}</b></span>
-    <span class="chip"><span style="color:var(--muted)">${icon('target')}</span>Средняя точность <b>${avgAcc}</b></span>
-    <span class="chip"><span style="color:var(--muted)">${icon('pawn')}</span>Партий <b>${playedGames().length}</b></span>${pzP().r ? `
-    <span class="chip"><span style="color:var(--muted)">${icon('target')}</span>Задачи <b>${pzP().r}</b></span>` : ''}`;
-  $('profSpark').innerHTML = sparkline([800, ...rated.map(g => g.ratingAfter)].slice(-30));
+  const chip = (ic, t, v) => `<span class="chip"><span style="color:var(--muted)">${icon(ic)}</span>${t} <b>${v}</b></span>`;
+  $('profChips').innerHTML = (on ? Object.keys(PERFS).filter(k => perfOf(k) && (perfOf(k).n || k === mainPerf())).map(k => chip('trend', PERFS[k], perfText(k))).join('') : chip('trend', 'Рейтинг', profile.rating) + chip('crown', 'Лучший', peak))
+    + chip('target', 'Средняя точность', avgAcc) + (on ? '' : chip('pawn', 'Партий', playedGames().length) + (pzP().r ? chip('target', 'Задачи', pzP().r) : ''));
+  $('profMark').textContent = on && Object.keys(PERFS).some(k => perfOf(k) && (perfOf(k).n || k === mainPerf()) && perfOf(k).new) ? 'Знак «?» значит, что Lichess ещё уточняет рейтинг: для этого нужны рейтинговые партии.' : '';
+  $('profSpark').innerHTML = sparkline(st.line);
   const tiles = [`<button class="ava-upload" id="avaUploadBtn" aria-label="Загрузить своё фото"><div class="ava">${icon('plus')}<span>Фото</span></div></button>`];
   if (profile.customAvatar) tiles.push(`<button class="${profile.avatar === 'custom' ? 'on' : ''}" data-ava="custom" aria-label="Ваше фото">${avatarHTML('custom')}</button>`);
   tiles.push(...AVATARS.map(a => `<button class="${a.id === profile.avatar ? 'on' : ''}" data-ava="${a.id}" aria-label="Аватар">${avatarHTML(a.id)}</button>`));
@@ -6408,26 +6420,27 @@ function renderProfile() {
     profile.avatar = b.dataset.ava; saveProfile(); renderSideUser(); renderProfile();
   });
   $('avaUploadBtn').onclick = () => $('avaInput').click();
-  $('avaNote').innerHTML = profile.customAvatar
+  $('avaNote').innerHTML = (on ? 'На Lichess нет фотографий, поэтому аватар виден только здесь. ' : '') + (profile.customAvatar
     ? `Своё фото хранится только в этом браузере. <button class="link" id="avaRemove">${icon('trash')}Удалить фото</button>`
-    : 'Нажмите «Фото», чтобы поставить свою картинку. Она останется только в этом браузере.';
+    : 'Нажмите «Фото», чтобы поставить свою картинку. Она останется только в этом браузере.');
   if ($('avaRemove')) $('avaRemove').onclick = () => {
     delete profile.customAvatar;
     if (profile.avatar === 'custom') profile.avatar = 'a0';
     saveProfile(); renderSideUser(); renderProfile();
   };
-  const total = profile.wins + profile.losses + profile.draws;
-  const pc = n => total ? (n / total * 100) : 0;
+  const { wins, draws, losses, total } = st, sum = wins + draws + losses;
+  const pc = n => sum ? (n / sum * 100) : 0;
+  $('wldTitle').textContent = on ? 'Статистика на Lichess' : 'Статистика против компьютера';
   $('wld').innerHTML = `
     <div class="wld-nums">
-      <div><div class="lbl">Победы</div><div class="val" style="color:var(--win)">${profile.wins}</div></div>
-      <div><div class="lbl">Ничьи</div><div class="val" style="color:var(--draw)">${profile.draws}</div></div>
-      <div><div class="lbl">Поражения</div><div class="val" style="color:var(--loss)">${profile.losses}</div></div>
+      <div><div class="lbl">Победы</div><div class="val" style="color:var(--win)">${wins}</div></div>
+      <div><div class="lbl">Ничьи</div><div class="val" style="color:var(--draw)">${draws}</div></div>
+      <div><div class="lbl">Поражения</div><div class="val" style="color:var(--loss)">${losses}</div></div>
     </div>
     <div class="wld-bar">
-      ${total ? `<div style="width:${pc(profile.wins)}%;background:var(--win)"></div><div style="width:${pc(profile.draws)}%;background:var(--draw)"></div><div style="width:${pc(profile.losses)}%;background:var(--loss)"></div>` : ''}
+      ${total ? `<div style="width:${pc(wins)}%;background:var(--win)"></div><div style="width:${pc(draws)}%;background:var(--draw)"></div><div style="width:${pc(losses)}%;background:var(--loss)"></div>` : ''}
     </div>
-    <div class="wld-foot"><span>Всего ${total}</span><span>${total ? Math.round(pc(profile.wins)) + '% побед' : 'Пока без партий'}</span></div>`;
+    <div class="wld-foot"><span>Всего ${total}</span><span>${total ? Math.round(pc(wins)) + '% побед' : 'Пока без партий'}</span></div>`;
   renderAwards();
   $('gamesCount').textContent = profile.games.length ? `${profile.games.length} всего` : '';
   $('gamesTable').innerHTML = gamesTableHTML(profile.games);
@@ -6797,7 +6810,7 @@ async function netApi(path, body, opt = {}) {
   if (Date.now() < net.hold) throw Object.assign(new Error(''), { status: 429 });
   const token = net.auth.token, ctl = opt.signal ? null : new AbortController(), t = ctl && setTimeout(() => ctl.abort(), 12000);
   try {
-    const r = await fetch(LICHESS + path, { method: opt.method || (body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + token },
+    const r = await fetch(LICHESS + path, { method: opt.method || (body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + token, ...(opt.accept ? { Accept: opt.accept } : {}) },
       body: body ? new URLSearchParams(body) : undefined, signal: opt.signal || ctl.signal, cache: 'no-store' });
     if (r.ok) return opt.json ? await r.json() : r;
     let msg = '';
@@ -6866,7 +6879,7 @@ async function netLogin() {
   if (!/^https?:$/.test(location.protocol) || !window.crypto || !crypto.subtle) { netFail('Вход работает только на сайте, а не из файла на диске.'); return; }
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48))), state = b64url(crypto.getRandomValues(new Uint8Array(18)));
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  store.set('chess.oauth', { verifier, state, at: Date.now() });
+  store.set('chess.oauth', { verifier, state, at: Date.now(), to: screen });
   location.assign(`${LICHESS}/oauth?${new URLSearchParams({ response_type: 'code', client_id: NET_APP, redirect_uri: netHome(), scope: 'board:play', state,
     code_challenge_method: 'S256', code_challenge: b64url(hash) })}`);
 }
@@ -6877,10 +6890,11 @@ async function netReturn() {
   const o = store.get('chess.oauth', null);
   try { localStorage.removeItem('chess.oauth'); } catch (e) { /* storage unavailable */ }
   if (!o || o.state !== q.get('state') || Date.now() - o.at > 9e5) { note('Вход не удался. Попробуйте ещё раз.'); return; }
-  if (!gameInProgress()) enterSetup('net');
+  if (o.to === 'profile') showScreen('profile');
+  else if (!gameInProgress()) enterSetup('net');
   if (q.get('error')) { netFail('Вы не разрешили вход. Без него онлайн не работает.'); return; }
   net.signing = true;
-  netShow();
+  renderMe();
   try {
     const r = await fetch(LICHESS + '/api/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code: q.get('code'), code_verifier: o.verifier, redirect_uri: netHome(), client_id: NET_APP }) });
     const d = await r.json();
@@ -6890,22 +6904,129 @@ async function netReturn() {
     net.msg = '';
   } catch (e) { net.auth = net.auth && net.auth.id ? net.auth : null; net.msg = 'Не удалось связаться с Lichess. Попробуйте войти ещё раз.'; }
   net.signing = false;
-  netShow(); netTune();
+  if (net.msg && screen === 'profile') note(net.msg);
+  renderMe(); netTune();
+  liFresh(0);
 }
 async function netAccount() {
   const a = await netApi('/api/account', null, { json: true }), perfs = {};
   if (!net.auth) return;
-  for (const k of ['blitz', 'rapid', 'classical']) if (a.perfs && a.perfs[k]) perfs[k] = { r: a.perfs[k].rating, new: !!a.perfs[k].prov || !a.perfs[k].games };
-  net.auth = { ...net.auth, id: a.id, name: a.username, perfs, at: Date.now() };
+  for (const k of Object.keys(PERFS)) if (a.perfs && a.perfs[k]) perfs[k] = { r: a.perfs[k].rating, n: a.perfs[k].games || 0, new: !!a.perfs[k].prov || !a.perfs[k].games };
+  const c = a.count || {};
+  net.auth = { ...net.auth, id: a.id, name: a.username, perfs, count: { all: c.all || 0, win: c.win || 0, draw: c.draw || 0, loss: c.loss || 0 }, since: a.createdAt || null, flair: a.flair || '', bio: String((a.profile && a.profile.bio) || '').slice(0, 200), at: Date.now() };
+  profile.games = profile.games.filter(g => !g.sync || g.sync === a.id); // games of another account do not belong here
   store.set('chess.lichess', net.auth);
 }
+// ----- one profile: after signing in the name, the ratings and the statistics are the ones from Lichess -----
+const PERFS = { bullet: 'Пуля', blitz: 'Блиц', rapid: 'Рапид', classical: 'Классика' };
+const linked = () => !!(net.auth && net.auth.id);
+const quickTime = () => (NET_QUICK.includes(setupOpts.ntime) ? setupOpts.ntime : '10');
+const mainPerf = () => { const t = parseTC(quickTime()); return netSpeed(t.tc, t.inc); }; // the time picked on the home banner
+const perfOf = k => (net.auth && net.auth.perfs && net.auth.perfs[k]) || null;
+const perfText = k => { const p = perfOf(k); return p ? p.r + (p.new ? '?' : '') : '—'; }; // "1500?": Lichess is not sure of it yet
+const myName = () => (linked() ? net.auth.name : profile.name);
+const myRating = () => (linked() ? perfText(mainPerf()) : profile.rating);
+const flairHTML = () => (linked() && /^[\w.-]+$/.test(net.auth.flair || '') ? `<img class="flair" src="https://lichess1.org/assets/flair/img/${net.auth.flair}.webp" alt="" onerror="this.remove()">` : '');
+const perfLine = k => { const p = perfOf(k), h = (net.auth && net.auth.hist && net.auth.hist[k]) || []; return p && !p.new && h[h.length - 1] !== p.r ? [...h, p.r] : h; };
+// everything that shows the player: a line for the games, the numbers and the graph
+function myStats() {
+  if (linked()) {
+    const c = net.auth.count || { all: 0, win: 0, draw: 0, loss: 0 };
+    return { wins: c.win, draws: c.draw, losses: c.loss, total: c.all, line: perfLine(mainPerf()).slice(-30), empty: 'После рейтинговых партий на Lichess здесь появится график.' };
+  }
+  const rated = profile.games.filter(g => g.ratingAfter != null).reverse(), { wins, draws, losses } = profile;
+  return { wins, draws, losses, total: wins + draws + losses, line: rated.length ? [800, ...rated.map(g => g.ratingAfter)].slice(-30) : [], empty: 'После первой рейтинговой партии здесь появится график рейтинга.' };
+}
+function renderHomeMe() {
+  const { wins, draws, losses, total, line, empty } = myStats(), sum = wins + draws + losses;
+  const part = (n, c) => (n ? `<div style="width:${n / sum * 100}%;background:var(--${c})"></div>` : '');
+  $('homeMe').innerHTML = `${avatarHTML(profile.avatar)}<div class="tx"><b>${esc(myName())}${flairHTML()}</b><span>${gamesWord(total)}${linked() && total ? ' на Lichess' : ''}</span></div>
+    <div class="me-rt">${icon('trophy')}<span>${myRating()}${linked() ? `<small>${PERFS[mainPerf()]}</small>` : ''}</span></div>`;
+  $('homeForm').innerHTML = `<div class="form-nums"><div class="w"><b>${wins}</b>Победы</div><div class="d"><b>${draws}</b>Ничьи</div><div class="l"><b>${losses}</b>Поражения</div></div>
+    <div class="wld-bar">${part(wins, 'win')}${part(draws, 'draw')}${part(losses, 'loss')}</div>
+    ${line.length > 1 ? `<div class="form-graph">${sparkline(line, 460, 110)}</div>` : `<p class="form-empty">${empty}</p>`}`;
+}
+function renderHomeRecent() {
+  $('homeRecent').innerHTML = gamesTableHTML(profile.games.slice(0, 5), true);
+  bindGameRows($('homeRecent'));
+}
+function renderProfLi() {
+  $('profLi').innerHTML = net.signing ? `<div class="li-tx"><b>Входим…</b><span>Получаю профиль с Lichess</span></div>`
+    : linked() ? `<div class="li-tx"><b>Профиль с Lichess</b><span>Ник и описание меняются только на самом Lichess: другим сайтам он этого не разрешает. Когда вернётесь, здесь всё обновится.</span></div>
+      <div class="li-go"><a class="secondary" id="liEdit" href="${LICHESS}/account/profile" target="_blank" rel="noopener">${icon('edit')}Изменить на Lichess</a><button class="secondary" data-net="logout">Выйти</button></div>`
+      : `<div class="li-tx"><b>Есть аккаунт Lichess?</b><span>Войдите, и ник, рейтинг, статистика и партии будут оттуда.</span></div><div class="li-go"><button class="primary" data-net="login">${icon('user')}Войти через Lichess</button></div>`;
+  if ($('liEdit')) $('liEdit').onclick = () => { net.edit = true; };
+}
+// after signing in or out, and when fresh numbers have come
+function renderMe() {
+  renderSideUser();
+  if (screen === 'home') { renderHomeMe(); renderHomeRecent(); if (!gameInProgress()) renderHomeNet($('homeHero'), false); }
+  if (screen === 'profile') renderProfile();
+  netShow();
+}
+const LI_END = { mate: 'мат', stalemate: 'пат', draw: 'ничья', outoftime: 'время вышло', cheat: 'нарушение правил Lichess' };
+function liGame(g) { // a game as Lichess tells it -> a game of our history
+  const w = g.players.white, b = g.players.black, id = p => (p.user && p.user.id) || '', human = id(b) === net.auth.id ? 'b' : 'w', winner = g.winner ? g.winner[0] : null;
+  const name = p => (p.user ? netName(p.user) : p.aiLevel ? netName(p) : p.name || 'Аноним'), lost = winner === 'w' ? 'чёрные' : 'белые', c = g.clock || {}, me = human === 'w' ? w : b;
+  const moves = parsePGN(g.moves).moves;
+  let s = initialState(), opening = '';
+  for (const u of moves) { s = applyMove(s, legalMoves(s).find(m => uci(m) === u)); opening = BOOK_NAMES.get(positionKey(s)) || opening; }
+  return { id: 'li' + g.id, date: g.lastMoveAt || g.createdAt, mode: 'net', human, level: '3', tc: (c.initial || 0) / 60, inc: c.increment || 0, color: human, rated: !!g.rated, sync: net.auth.id,
+    net: g.id, names: { w: name(w), b: name(b) }, elo: { w: w.rating || null, b: b.rating || null }, rival: ((human === 'w' ? b : w).user || {}).name || '',
+    result: !winner ? 'draw' : winner === human ? 'win' : 'loss', diff: g.rated && me.ratingDiff != null ? me.ratingDiff : null,
+    winner, reason: g.status === 'resign' ? `${lost} сдались` : g.status === 'timeout' ? `${lost} покинули партию` : LI_END[g.status] || 'партия завершена', moves, opening };
+}
+function liMerge(list) {
+  let n = 0;
+  for (const g of list) {
+    if (!g.moves || (g.variant && g.variant !== 'standard') || profile.games.some(x => x.net === g.id)) continue;
+    let rec;
+    try { rec = liGame(g); } catch (e) { continue; } // one odd game must not stop the rest
+    const at = profile.games.findIndex(x => !x.imported && x.date < rec.date);
+    profile.games.splice(at < 0 ? profile.games.length : at, 0, rec);
+    n++;
+  }
+  if (n) { trimGames(); saveProfile(); }
+}
+// Lichess wants one request at a time and answers haste with a minute of silence, so nothing is asked during a game or a search
+let liBusy = false;
+async function liFresh(age = 3e5) {
+  if (!linked() || liBusy || netLive() || net.step !== 'idle' || net.signing || Date.now() - (net.auth.at || 0) < age) return;
+  const who = net.auth.id, mine = () => linked() && net.auth.id === who && !netLive() && net.step === 'idle';
+  liBusy = true;
+  net.auth.at = Date.now();
+  try {
+    await netAccount();
+    renderMe();
+    if (mine()) {
+      const all = await netApi(`/api/user/${who}/rating-history`, null, { json: true }), hist = {};
+      if (linked() && net.auth.id === who) {
+        for (const p of Array.isArray(all) ? all : []) { const k = String(p.name).toLowerCase(); if (PERFS[k]) hist[k] = p.points.slice(-30).map(x => x[3]); }
+        net.auth.hist = hist;
+        store.set('chess.lichess', net.auth);
+      }
+    }
+    if (mine()) {
+      const list = [];
+      await netLines(await netApi(`/api/games/user/${who}?max=30&perfType=bullet,blitz,rapid,classical&finished=true`, null, { accept: 'application/x-ndjson' }), g => list.push(g));
+      if (linked() && net.auth.id === who) liMerge(list);
+    }
+  } catch (e) { if (net.auth) net.auth.at = Date.now() - 24e4; } // shown as it was; asked again in a minute
+  liBusy = false;
+  renderMe();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const now = net.edit; net.edit = false; liFresh(now ? 0 : 3e5); } });
+
 function netForget(msg) {
   net.auth = null; net.live = null; net.calls = []; net.msg = msg || '';
   try { localStorage.removeItem('chess.lichess'); } catch (e) { /* storage unavailable */ }
-  netStopRun(); netTune(); netShow();
+  profile.games = profile.games.filter(g => !g.sync || g.analysis); // they come back with the next sign-in
+  saveProfile();
+  netStopRun(); netTune(); renderMe();
+  if (msg && !netSetup()) note(msg);
 }
 async function netLogout() {
-  if (!(await ask('Выйти из Lichess?', 'Чтобы сыграть онлайн, нужно будет войти снова.', 'Выйти', 'user'))) return;
+  if (!(await ask('Выйти из Lichess?', 'Здесь вернётся профиль, который был до входа. Чтобы сыграть онлайн, нужно будет войти снова.', 'Выйти', 'user'))) return;
   netCancel();
   netApi('/api/token', null, { method: 'DELETE' }).catch(() => {}); // the key dies on Lichess too
   netForget();
@@ -6919,7 +7040,7 @@ function netTune() {
   if (want && !net.events) net.events = netStream('/api/stream/event', netEvent, () => {});
   if (want && net.events.wake) net.events.kick();
   if (!want && net.events) { net.events.stop(); net.events = null; net.calls = []; net.live = null; }
-  if (netSetup() && net.auth && net.auth.id && Date.now() - net.auth.at > 3e5) { net.auth.at = Date.now(); netAccount().then(netShow, () => {}); }
+  liFresh(net.auth && !net.auth.count ? 0 : 3e5);
   renderNetCall();
 }
 function netEvent(e) {
@@ -6954,7 +7075,7 @@ function netCancel() {
   if (net.step === 'call' && net.callId) netApi(`/api/challenge/${net.callId}/cancel`, {}).catch(() => {});
   netStopRun();
 }
-function netFail(text) { netStopRun(); net.msg = text; netShow(); }
+function netFail(text) { netStopRun(); net.msg = text; netShow(); if (screen === 'profile') note(text); }
 function netRun(step, cfg) {
   netCancel();
   const run = net.run = new AbortController();
@@ -7153,7 +7274,7 @@ function netEnd(st) {
   const drawn = insufficientMaterial(s.board) ? 'недостаточно материала' : s.half >= 100 ? 'правило 50 ходов' : states.filter(x => positionKey(x) === key).length >= 3 ? 'троекратное повторение' : 'по согласию';
   endGame(w, { mate: 'мат', resign: `${lost} сдались`, stalemate: 'пат', timeout: w ? `${lost} покинули партию` : 'соперник покинул партию', draw: drawn,
     outoftime: w ? 'время вышло' : 'время вышло, мат невозможен', noStart: `${lost} не начали партию`, cheat: 'нарушение правил Lichess' }[st.status] || 'партия завершена');
-  if (game.rated && net.auth) net.auth.at = 0; // the new rating is read next time
+  if (net.auth) { net.auth.at = 0; setTimeout(liFresh, 2500); } // Lichess needs a moment to count the game
 }
 // a game that never began: nothing to keep
 function netVoid(text) {
@@ -7270,15 +7391,15 @@ function homeArtHTML() {
 }
 const NET_QUICK = ['10', '15+10', '30']; // what Lichess allows with a random rival
 function renderHomeNet(hero, live) {
-  const me = net.auth && net.auth.id ? net.auth : null, now = NET_QUICK.includes(setupOpts.ntime) ? setupOpts.ntime : '10', t = parseTC(now), perf = me && me.perfs && me.perfs[netSpeed(t.tc, t.inc)];
+  const me = net.auth && net.auth.id ? net.auth : null, now = quickTime();
   const who = live ? [`Партия с ${esc(game.names[opp(game.human)])}`, `Ход ${Math.floor(history.length / 2) + 1}, ${tcLabel(game)}, ${game.rated ? 'на рейтинг' : 'без рейтинга'}`]
-    : me ? [esc(me.name), perf && !perf.new ? `Рейтинг ${perf.r}` : 'Рейтинга пока нет'] : ['Живые соперники', 'Через бесплатный аккаунт Lichess'];
+    : me ? [esc(me.name) + flairHTML(), `${PERFS[mainPerf()]} ${perfText(mainPerf())}`] : ['Живые соперники', 'Через бесплатный аккаунт Lichess'];
   hero.className = 'scene net-home';
   hero.innerHTML = `${homeArtHTML()}<div class="net-panel${live ? ' live' : ''}"><div class="net-who"><b>${who[0]}</b><small>${who[1]}</small></div>
     ${live ? '' : `<div class="net-quick" role="group" aria-label="Контроль времени">${NET_QUICK.map(v => `<button data-t="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${tcLabel(parseTC(v))}</button>`).join('')}</div>
     ${me ? `<button class="net-opts" id="homePick" title="Настройки партии">${icon('settings')}${setupOpts.nrated === '1' ? 'На рейтинг' : 'Без рейтинга'}</button>` : ''}`}
     <button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть онлайн'}</button></div>`;
-  hero.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setupOpts.ntime = b.dataset.t; store.set('chess.setup', setupOpts); renderHomeNet(hero); });
+  hero.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setupOpts.ntime = b.dataset.t; store.set('chess.setup', setupOpts); renderHomeNet(hero); renderSideUser(); renderHomeMe(); });
   $('homePlay').onclick = () => {
     if (live) { showScreen('game'); return; }
     setupOpts.nwho = 'any'; setupOpts.ntime = now;
@@ -7299,17 +7420,17 @@ function renderNetSetup() {
   $('netMsg').textContent = on ? net.msg : '';
   let go = [icon('play') + 'Начать игру', 'primary big'];
   if (on) {
-    const c = net.cfg, perf = me && me.perfs && me.perfs[netSpeed(netCfg().tc, netCfg().inc)];
+    const c = net.cfg, sp = netSpeed(netCfg().tc, netCfg().inc);
     setHTML($('netWho'), net.signing || net.step === 'open' ? `<div class="net-wait"><i class="net-spin"></i><b>${net.signing ? 'Входим…' : 'Соперник найден'}</b><span>${net.signing ? 'Получаю ответ от Lichess' : 'Открываю партию'}</span></div>`
       : busy ? `<div class="net-wait"><i class="net-spin"></i><b>${net.step === 'seek' ? 'Ищем соперника' : `Ждём ответа: ${esc(c.user)}`}</b><span>${netKind(c)}</span><span class="net-time" id="netTime">${netClock()}</span><span>${net.step === 'seek' ? 'Не закрывайте страницу: поиск остановится.' : 'Друг увидит вызов на Lichess или здесь.'}</span></div>`
       : !me ? `<div class="net-card info">${icon('globe')}<div class="tx"><b>Нужен аккаунт Lichess</b><span>Это бесплатный шахматный сайт, через него идут партии.</span></div></div>
         <div class="row-note">Пароль вводится на сайте Lichess, эта страница его не видит. Нет аккаунта? <a href="${LICHESS}/signup" target="_blank" rel="noopener" style="color:var(--text)">Создать</a></div>`
-      : `<div class="net-card">${netAva(me.name)}<div class="tx"><b>${esc(me.name)}</b><span>${perf && !perf.new ? `Рейтинг Lichess: ${perf.r}` : 'Рейтинг появится после партий'}</span></div><button class="secondary" data-net="logout">Выйти</button></div>
+      : `<div class="net-card">${avatarHTML(profile.avatar)}<div class="tx"><b>${esc(me.name)}${flairHTML()}</b><span>${PERFS[sp]} ${perfText(sp)}</span></div><button class="secondary" data-net="logout">Выйти</button></div>
         ${net.live ? `<div class="net-card">${netAva(net.live.name)}<div class="tx"><b>${esc(net.live.name)}</b><span>Партия ещё идёт</span></div><button class="secondary" data-net="resume">Открыть</button></div>` : ''}`);
     const slow = !friend;
     document.querySelectorAll('[data-group="ntime"] button').forEach(b => { const t = parseTC(b.dataset.value), off = slow && netSpeed(t.tc, t.inc) === 'blitz'; b.classList.toggle('off', off); b.setAttribute('aria-disabled', off); });
     $('netTimeNote').textContent = slow ? 'Со случайным соперником Lichess разрешает партии от 10 минут.' : '';
-    $('netRatedNote').textContent = setupOpts.nrated === '1' ? 'Меняется ваш рейтинг на Lichess. Рейтинг против ботов не затронут.' : 'Рейтинг не меняется.';
+    $('netRatedNote').textContent = setupOpts.nrated === '1' ? 'Меняется ваш рейтинг на Lichess.' : 'Рейтинг не меняется.';
     if (document.activeElement !== $('netNick')) $('netNick').value = setupOpts.nick || '';
     go = net.signing ? null : net.step !== 'idle' ? [icon('x') + 'Отменить', 'secondary big'] : !me ? [icon('user') + 'Войти через Lichess', 'primary big'] : friend ? [icon('users') + 'Вызвать', 'primary big'] : [icon('search') + 'Найти соперника', 'primary big'];
     if (net.step === 'open') go = null;
@@ -7329,7 +7450,7 @@ function renderNetCall() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-net]');
   if (!b || b.disabled) return;
-  const run = { logout: netLogout, resume: () => net.live && netOpen(net.live.id), refuse: () => netAnswer(false), accept: () => netAnswer(true),
+  const run = { login: netLogin, logout: netLogout, resume: () => net.live && netOpen(net.live.id), refuse: () => netAnswer(false), accept: () => netAnswer(true),
     yes: () => netDo('draw/yes'), no: () => netDo('draw/no'), yesback: () => netDo('takeback/yes'), noback: () => netDo('takeback/no'),
     claim: () => netDo('claim-victory', 'Соперник уже вернулся'), quit: () => netQuit(), draw: netOffer }[b.dataset.net];
   if (run) run();
@@ -7343,7 +7464,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.2';
+const APP_VERSION = '2026-12-29.3';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
