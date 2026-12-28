@@ -1667,8 +1667,13 @@
           <div class="card-head"><i data-i="fish"></i>Движок</div>
           <div class="set-row">
             <div class="tile t-teal"><i data-i="fish"></i></div>
-            <div class="txt"><div class="t">Stockfish 10</div><div class="d" id="sfStatusText"></div></div>
+            <div class="txt"><div class="t" id="sfName">Stockfish 19 Lite</div><div class="d" id="sfStatusText"></div></div>
             <button class="secondary hidden" id="sfRetry">Повторить</button>
+          </div>
+          <div class="set-row" id="engineRow">
+            <div class="tile t-violet"><i data-i="fish"></i></div>
+            <div class="txt"><div class="t">Движок для анализа</div><div class="d" id="engineText"></div></div>
+            <div class="mini-seg" id="engineSeg"><button data-v="lite">Лёгкий</button><button data-v="full">Полный</button></div>
           </div>
           <div class="set-row">
             <div class="tile t-violet"><i data-i="search"></i></div>
@@ -2277,19 +2282,19 @@ function see(s, m) {
   return back ? won - Math.max(0, see(ns, back)) : won;
 }
 
-// a piece (N/B/R/Q) moved to a square where the opponent can win it
+// material the opponent can win right after the move, less what the move itself took
+function givenUp(s, m) {
+  const ns = applyMove(s, m);
+  let risk = 0;
+  for (const x of legalMoves(ns)) if (x.captured && x.captured[1] !== 'P') risk = Math.max(risk, see(ns, x));
+  return risk - (m.captured ? VAL[m.captured[1]] : 0) - (m.promo ? VAL[m.promo] - VAL.P : 0);
+}
+// a real sacrifice: at least the exchange is given up, and it did not have to be.
+// Even trades (bishop for knight, rook for rook) and pieces lost anyway do not count.
+const SAC = 150;
 function isSacrifice(s, m) {
-  const movedType = m.promo || m.piece[1];
-  const movedVal = VAL[movedType];
-  if (movedVal < 300) return false;
-  const capVal = m.captured ? VAL[m.captured[1]] : 0;
-  if (capVal >= movedVal) return false;
-  const after = applyMove(s, m);
-  const takers = legalMoves(after).filter(x => x.to === m.to);
-  if (!takers.length) return false;
-  const lowest = Math.min(...takers.map(x => (x.piece[1] === 'K' ? 10000 : VAL[x.piece[1]])));
-  const defended = attacked(after.board, m.to, m.piece[0]);
-  return !defended || lowest < movedVal;
+  const g = givenUp(s, m);
+  return g >= SAC && legalMoves(s).some(x => givenUp(s, x) <= g - SAC);
 }
 
 // states: positions 0..n, moves: n moves, an: { ev[], best[], sec[] } with White-POV scores
@@ -2312,14 +2317,17 @@ function classifyGame(states, moves, an) {
     // second yardstick: material/eval loss in centipawns. Win% alone barely moves once a
     // position is decided, which made every move in a lost game look "best".
     const cpBefore = povCp(an.ev[k], col), cpAfter = povCp(playedEv, col);
-    const cpLoss = Math.max(0, cpBefore - cpAfter);
+    // still crushing, or lost already: there dropping material or walking into a mate is at most an inaccuracy
+    const settled = cpAfter >= 500 || cpBefore <= -900;
+    const cpLoss = Math.min(Math.max(0, cpBefore - cpAfter), settled ? 139 : Infinity);
     const winCat = loss < 2 ? 0 : loss < 5 ? 1 : loss < 10 ? 2 : loss < 20 ? 3 : 4;
-    let cpCat = cpLoss < 30 ? 0 : cpLoss < 70 ? 1 : cpLoss < 140 ? 2 : cpLoss < 280 ? 3 : 4;
-    if (cpAfter >= 500) cpCat = Math.min(cpCat, 2); // still crushing: dropping material is at most an inaccuracy
+    const cpCat = cpLoss < 30 ? 0 : cpLoss < 70 ? 1 : cpLoss < 140 ? 2 : cpLoss < 280 ? 3 : 4;
     const cat = Math.max(winCat, cpCat);
+    const alt = isBest ? an.sec[k] : an.ev[k]; // what the player had without this move
     let cls;
     if (inBook) cls = 'book';
-    else if (cat === 0 && loss <= 2 && after >= 50 && before <= 97 && isSacrifice(s, m)) cls = 'brilliant';
+    // a sound sacrifice, as good as the best move, when nothing else was already winning by a mile
+    else if (cat === 0 && (isBest || loss < 1) && after >= 50 && alt != null && pov(alt) <= 90 && isSacrifice(s, m)) cls = 'brilliant';
     // the only good move, and not an obvious one: no recapture, no free piece, no forced way out of check
     else if (isBest && an.sec[k] != null && before - pov(an.sec[k]) >= 15 && before <= 97 && after >= 35 &&
              !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !inCheck(s) && !(m.captured && see(s, m) >= 100)) cls = 'great';
@@ -2653,37 +2661,86 @@ function coachArt(mood) {
     <path d="M34 ${34 - tilt} 45 ${34 + tilt}M66 ${34 - tilt} 55 ${34 + tilt}" stroke="#9a6420" stroke-width="3.400" stroke-linecap="round"/>${mouth.replace('class="ln"', `fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"`)}</svg>`;
 }
 
-// ---------- Stockfish (Web Worker, loaded from CDN) ----------
-const SF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
-const SF = {
-  w: null, state: 'idle', jobs: [], cur: null, timer: null,
+// ---------- Stockfish in Web Workers ----------
+// lite: 1.8 MB, lies next to the page; plays the strong bots everywhere and analyses on phones.
+// full: 95 MB, fetched once by the browser on a computer and kept there; analysis only.
+// old: Stockfish 10, for browsers that cannot run the new ones (iOS 15 and older).
+const ENGINES = {
+  lite: { name: 'Stockfish 19 Lite', start: () => new Worker('engine/stockfish-19-lite-single.js') },
+  full: { name: 'Stockfish 19', start: () => new Worker('engine/stockfish-19-single.js#' + encodeURIComponent(FullNet.url)) },
+  old: { name: 'Stockfish 10', start: () => new Worker(URL.createObjectURL(new Blob([`importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');`], { type: 'application/javascript' }))) },
+};
+// phones and tablets: little memory, so never the full engine
+const HANDHELD = matchMedia('(pointer: coarse)').matches || Math.min(window.screen.width, window.screen.height) < 700;
+const wantFull = () => !HANDHELD && prefs.engine !== 'lite';
+const FullNet = {
+  URL: 'https://unpkg.com/stockfish@19.0.2/bin/stockfish-19-single.wasm', SIZE: 99169054, SHA: 'mRvt4vJT67CP8B/MSCcPS5yOZrEtW9X41vUus+Ozp0A=',
+  state: 'idle', pct: 0, url: null, job: null,
+  load() {
+    if (this.state === 'ready') return Promise.resolve(true);
+    if (this.job) return this.job;
+    this.state = 'loading'; this.pct = 0; onSFStatus();
+    return this.job = this.get().then(blob => { this.url = URL.createObjectURL(blob); this.state = 'ready'; return true; }, () => { this.state = 'failed'; return false; })
+      .then(ok => { this.job = null; onSFStatus(); return ok; });
+  },
+  async get() {
+    const box = await caches.open('chess-engine').catch(() => null), hit = box && await box.match(this.URL);
+    if (hit) { const b = await hit.blob(); if (b.size === this.SIZE) return new Blob([b], { type: 'application/wasm' }); await box.delete(this.URL); }
+    const res = await fetch(this.URL);
+    if (!res.ok || !res.body) throw new Error('engine ' + res.status);
+    const parts = [], rd = res.body.getReader();
+    for (let got = 0; ;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      const p = Math.min(99, Math.floor(got / this.SIZE * 100));
+      if (p > this.pct) { this.pct = p; onSFStatus(); }
+    }
+    const blob = new Blob(parts, { type: 'application/wasm' });
+    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+    if (btoa(String.fromCharCode(...sum)) !== this.SHA) throw new Error('engine file is damaged');
+    if (box) await box.put(this.URL, new Response(blob)).catch(() => {}); // no room: it still works until the page is closed
+    return blob;
+  },
+};
+// Stockfish picks the weakened move at a depth that depends on the strength; searching further changes nothing
+const eloDepth = e => { const x = (e - 1320) / 1870; return 2 + Math.ceil(Math.min(19, Math.max(0, ((37.2473 * x - 40.8525) * x + 22.2943) * x - 0.311438))); };
+const makeEngine = (kinds, onStatus = () => {}) => ({
+  w: null, state: 'idle', jobs: [], cur: null, timer: null, at: 0,
+  get kind() { return kinds[this.at]; },
   init() {
     if (this.w || this.state === 'loading') return;
-    this.state = 'loading'; onSFStatus();
+    this.state = 'loading'; onStatus();
     try {
-      const blob = new Blob([`importScripts('${SF_URL}');`], { type: 'application/javascript' });
-      this.w = new Worker(URL.createObjectURL(blob));
-      this.w.onmessage = e => this.onLine(String(e.data));
-      this.w.onerror = () => this.fail();
-      this.w.postMessage('uci');
-      this.timer = setTimeout(() => { if (this.state === 'loading') this.fail(); }, 30000);
+      const w = this.w = ENGINES[this.kind].start();
+      w.onmessage = e => { if (this.w === w) this.onLine(String(e.data)); };
+      w.onerror = () => { if (this.w === w) this.fail(); };
+      w.postMessage('uci');
+      this.timer = setTimeout(() => { if (this.w === w && this.state === 'loading') this.fail(); }, 30000);
     } catch (e) { this.fail(); }
   },
-  retry() { if (this.w) { try { this.w.terminate(); } catch (e) {} } this.w = null; this.state = 'idle'; this.init(); },
+  stop() { clearTimeout(this.timer); if (this.w) { try { this.w.terminate(); } catch (e) {} } this.w = null; this.state = 'idle'; },
+  retry() { this.stop(); this.at = 0; this.init(); },
   fail() {
-    clearTimeout(this.timer);
+    this.stop();
+    if (this.at + 1 < kinds.length) { // the next engine takes over, the unfinished job first
+      this.at++;
+      if (this.cur && !this.cur.cancelled) { this.cur.lines = []; this.jobs.unshift(this.cur); }
+      this.cur = null;
+      this.init();
+      return;
+    }
     this.state = 'failed';
-    if (this.w) { try { this.w.terminate(); } catch (e) {} this.w = null; }
     const all = this.jobs.concat(this.cur ? [this.cur] : []);
     this.jobs = []; this.cur = null;
     for (const j of all) j.reject(new Error('stockfish unavailable'));
-    onSFStatus();
+    onStatus();
   },
   post(cmd) { this.w && this.w.postMessage(cmd); },
   onLine(line) {
     if (line === 'uciok') { this.post('setoption name Hash value 32'); this.post('isready'); return; }
     if (line === 'readyok') {
-      if (this.state === 'loading') { clearTimeout(this.timer); this.state = 'ready'; onSFStatus(); }
+      if (this.state === 'loading') { clearTimeout(this.timer); this.state = 'ready'; onStatus(); }
       this.next(); return;
     }
     const j = this.cur;
@@ -2713,14 +2770,28 @@ const SF = {
     const o = j.opts;
     this.post(`setoption name MultiPV value ${o.multipv || 1}`);
     this.post(`setoption name Skill Level value ${o.skill != null ? o.skill : 20}`);
+    if (this.kind !== 'old') this.post(`setoption name UCI_LimitStrength value ${!!o.elo}`);
+    if (o.elo && this.kind !== 'old') this.post(`setoption name UCI_Elo value ${o.elo}`);
     this.post('position fen ' + j.fen);
-    this.post('go' + (o.depth ? ' depth ' + o.depth : '') + (o.movetime ? ' movetime ' + o.movetime : '') + (o.searchmoves ? ' searchmoves ' + o.searchmoves : ''));
+    this.post('go' + (o.elo && this.kind !== 'old' ? ' depth ' + eloDepth(o.elo) : o.depth ? ' depth ' + o.depth : '') + (o.movetime ? ' movetime ' + o.movetime : '') + (o.searchmoves ? ' searchmoves ' + o.searchmoves : ''));
   },
   cancelAll() {
     for (const j of this.jobs) j.reject(new Error('cancelled'));
     this.jobs = [];
     if (this.cur && !this.cur.cancelled) { this.cur.cancelled = true; this.cur.reject(new Error('cancelled')); this.post('stop'); }
   },
+});
+const SF = makeEngine(['lite', 'old'], onSFStatus);
+// analysis runs on several engines at once, each taking the next position
+const LANES = Math.max(1, Math.min(HANDHELD ? 2 : 3, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+const Lanes = {
+  lite: [SF], full: [], timer: null,
+  pick(k) {
+    if (wantFull() && FullNet.state === 'ready' && k < 2) return this.full[k] = this.full[k] || makeEngine(['full']);
+    return this.lite[k] = this.lite[k] || makeEngine(['lite', 'old']);
+  },
+  // the extra engines hold memory: let them go a while after the last analysis
+  rest() { clearTimeout(this.timer); this.timer = setTimeout(() => { for (const e of [...this.lite.slice(1), ...this.full]) if (e) e.stop(); this.lite = [SF]; this.full = []; }, 90000); },
 };
 // ---------- Built-in bots think in their own thread so the page never stutters ----------
 const BOT_SRC = document.currentScript ? document.currentScript.textContent : '';
@@ -2774,28 +2845,28 @@ const savePrefs = () => store.set('chess.prefs', prefs);
 const BOTS = {
   1: { name: 'Новичок',    rating: 400,  engine: 'own', depth: 1, noise: 260, book: false, desc: 'Только учится: часто оставляет фигуры под боем.', greet: 'Привет! Я только выучил, как ходит конь. Сыграем?' },
   2: { name: 'Любитель',   rating: 700,  engine: 'own', depth: 1, noise: 90,  book: true,  desc: 'Знает пару дебютов, но легко зевает тактику.', greet: 'Играю по выходным. Дебюты знаю, а дальше — как пойдёт.' },
-  3: { name: 'Середнячок', rating: 1000, engine: 'own', depth: 2, noise: 25,  book: true,  desc: 'Видит простые удары на ход вперёд.', greet: 'Вилки и связки вижу. Подставишь фигуру — заберу.' },
-  4: { name: 'Опытный',    rating: 1300, engine: 'own', depth: 3, noise: 0,   book: true,  desc: 'Считает на три полухода и не дарит фигуры.', greet: 'Фигуры просто так не отдаю. Придётся постараться.' },
-  5: { name: 'Клубный',    rating: 1600, engine: 'sf', skill: 3,  depth: 5,  movetime: 300,  book: true, desc: 'Stockfish на слабом уровне. Уже наказывает за ошибки.', greet: 'Каждый четверг в шахматном клубе. Ошибки не прощаю.' },
-  6: { name: 'Разрядник',  rating: 1900, engine: 'sf', skill: 8,  depth: 8,  movetime: 500,  book: true, desc: 'Уверенно играет миттельшпиль и эндшпиль.', greet: 'Первый разряд. Эндшпиль — моя любимая часть партии.' },
-  7: { name: 'Кандидат',   rating: 2200, engine: 'sf', skill: 13, depth: 10, movetime: 800,  book: true, desc: 'Сильный практик: глубокий расчёт и мало ошибок.', greet: 'Считаю варианты глубоко. Надеюсь, ты тоже.' },
-  8: { name: 'Мастер',     rating: 2500, engine: 'sf', skill: 17, depth: 13, movetime: 1200, book: true, desc: 'Почти без слабостей. Нужна лучшая игра.', greet: 'Ничья против меня — уже хороший результат.' },
-  9: { name: 'Stockfish',  rating: 3200, engine: 'sf', skill: 20, depth: 22, movetime: 2000, book: true, desc: 'Полная сила движка. Удачи.', greet: 'Я не устаю, не ошибаюсь и не сдаюсь. Удачи.' },
+  3: { name: 'Середнячок', rating: 1000, engine: 'own', depth: 2, noise: 150, book: true,  desc: 'Видит простые удары на ход вперёд.', greet: 'Вилки и связки вижу. Подставишь фигуру — заберу.' },
+  4: { name: 'Опытный',    rating: 1300, engine: 'own', depth: 2, noise: 60,  book: true,  desc: 'Считает на пару ходов и редко дарит фигуры.', greet: 'Фигуры просто так не отдаю. Придётся постараться.' },
+  5: { name: 'Клубный',    rating: 1600, engine: 'sf', elo: 1600, skill: 3,  depth: 5,  movetime: 300,  book: true, desc: 'Stockfish на слабом уровне. Уже наказывает за ошибки.', greet: 'Каждый четверг в шахматном клубе. Ошибки не прощаю.' },
+  6: { name: 'Разрядник',  rating: 1900, engine: 'sf', elo: 1900, skill: 8,  depth: 8,  movetime: 500,  book: true, desc: 'Уверенно играет миттельшпиль и эндшпиль.', greet: 'Первый разряд. Эндшпиль — моя любимая часть партии.' },
+  7: { name: 'Кандидат',   rating: 2200, engine: 'sf', elo: 2200, skill: 13, depth: 10, movetime: 800,  book: true, desc: 'Сильный практик: глубокий расчёт и мало ошибок.', greet: 'Считаю варианты глубоко. Надеюсь, ты тоже.' },
+  8: { name: 'Мастер',     rating: 2500, engine: 'sf', elo: 2500, skill: 17, depth: 13, movetime: 1200, book: true, desc: 'Почти без слабостей. Нужна лучшая игра.', greet: 'Ничья против меня — уже хороший результат.' },
+  9: { name: 'Stockfish',  rating: 3200, engine: 'sf', skill: 20, depth: 30, movetime: 2000, book: true, desc: 'Полная сила движка. Удачи.', greet: 'Я не устаю, не ошибаюсь и не сдаюсь. Удачи.' },
 };
 const BOT_TIERS = [['Начинающие', ['1', '2']], ['Средние', ['3', '4']], ['Сильные', ['5', '6']], ['Мастера', ['7', '8']], ['Движок', ['9']]];
 // people met only in the campaign; one per chapter, a little weaker than the owner of the place
 const CAST = {
   c1: { name: 'Зоя',           rating: 350,  engine: 'own', depth: 1, noise: 320, book: false, desc: 'Королева двора. Ходит быстро, думает потом.', greet: 'Новенькая? Сначала обыграй меня!' },
   c2: { name: 'Дядя Жора',     rating: 600,  engine: 'own', depth: 1, noise: 130, book: false, desc: 'Хозяин лавочки. Любит разменять и поговорить.', greet: 'Садись, пешечка. Фигуры сам расставлю.' },
-  c3: { name: 'Инна Львовна',  rating: 900,  engine: 'own', depth: 2, noise: 60,  book: true,  desc: 'Учитель математики. Проверяет каждый ход.', greet: 'Тетради убрали. Проверочная.' },
-  c4: { name: 'Тень',          rating: 1200, engine: 'own', depth: 2, noise: 0,   book: true,  desc: 'Лица никто не видел. Удары видели все.', greet: 'Ты меня не слышала. Это первая ошибка.' },
-  c5: { name: 'Мадлен',        rating: 1500, engine: 'sf', skill: 2,  depth: 5,  movetime: 250,  book: true, desc: 'Хозяйка кафе. Варит кофе и атаки.', greet: 'Кофе за мой счёт. Партия за твой.' },
-  c6: { name: 'Лёва',          rating: 1750, engine: 'sf', skill: 5,  depth: 7,  movetime: 400,  book: true, desc: 'Двенадцать лет, ни одного поражения за год.', greet: 'Мне к шести домой. Успеем.' },
-  c7: { name: 'Графиня',       rating: 2050, engine: 'sf', skill: 10, depth: 9,  movetime: 600,  book: true, desc: 'Помнит каждую партию с самой юности.', greet: 'Пешка в моём салоне? Как любопытно.' },
-  c8: { name: 'Страж',         rating: 2350, engine: 'sf', skill: 15, depth: 12, movetime: 900,  book: true, desc: 'Стоит у дверей тронного зала. Не пропускает никого.', greet: 'Дальше хода нет.' },
+  c3: { name: 'Инна Львовна',  rating: 900,  engine: 'own', depth: 2, noise: 200, book: true,  desc: 'Учитель математики. Проверяет каждый ход.', greet: 'Тетради убрали. Проверочная.' },
+  c4: { name: 'Тень',          rating: 1200, engine: 'own', depth: 2, noise: 100, book: true,  desc: 'Лица никто не видел. Удары видели все.', greet: 'Ты меня не слышала. Это первая ошибка.' },
+  c5: { name: 'Мадлен',        rating: 1500, engine: 'sf', elo: 1500, skill: 2,  depth: 5,  movetime: 250,  book: true, desc: 'Хозяйка кафе. Варит кофе и атаки.', greet: 'Кофе за мой счёт. Партия за твой.' },
+  c6: { name: 'Лёва',          rating: 1750, engine: 'sf', elo: 1750, skill: 5,  depth: 7,  movetime: 400,  book: true, desc: 'Двенадцать лет, ни одного поражения за год.', greet: 'Мне к шести домой. Успеем.' },
+  c7: { name: 'Графиня',       rating: 2050, engine: 'sf', elo: 2050, skill: 10, depth: 9,  movetime: 600,  book: true, desc: 'Помнит каждую партию с самой юности.', greet: 'Пешка в моём салоне? Как любопытно.' },
+  c8: { name: 'Страж',         rating: 2350, engine: 'sf', elo: 2350, skill: 15, depth: 12, movetime: 900,  book: true, desc: 'Стоит у дверей тронного зала. Не пропускает никого.', greet: 'Дальше хода нет.' },
 };
 const botOf = lv => BOTS[lv] || CAST[lv] || BOTS[3];
-const ANALYSIS_DEPTH = { fast: { depth: 12, movetime: 350 }, normal: { depth: 16, movetime: 800 }, deep: { depth: 20, movetime: 1800 } };
+const ANALYSIS_DEPTH = { fast: { depth: 16, movetime: 300 }, normal: { depth: 22, movetime: 900 }, deep: { depth: 28, movetime: 2500 } };
 const THEMES = { green: 'Сукно', wood: 'Дерево', marble: 'Мрамор', brown: 'Карамель', blue: 'Лёд', gray: 'Графит', plum: 'Слива', candy: 'Леденец' };
 const THEME_COLORS = { green: ['#f4ecd2', '#5b9b72'], wood: ['#ecd0a0', '#a9693d'], marble: ['#eceee9', '#6d8a80'], brown: ['#f8e0ba', '#bd7d4e'], blue: ['#e8f0f4', '#6b9cbd'], gray: ['#dfddd6', '#85898c'], plum: ['#f5e6ee', '#a06c9e'], candy: ['#fff0e4', '#ec8f80'] };
 
@@ -4596,7 +4667,7 @@ async function pickAIMove(s, bot, tok) {
   if (bot.book) { const bm = bookMove(s, legal); if (bm) return bm; }
   if (bot.engine === 'sf' && SF.state !== 'failed') {
     try {
-      const r = await SF.run(toFEN(s), { skill: bot.skill, depth: bot.depth, movetime: botBudget(bot), multipv: 1 });
+      const r = await SF.run(toFEN(s), { elo: bot.elo, skill: bot.skill, depth: bot.depth, movetime: botBudget(bot), multipv: 1 });
       const m = legal.find(x => uci(x) === r.best);
       if (m) return m;
     } catch (e) {
@@ -4716,7 +4787,8 @@ function openReview(rec) {
   anView = null;
   anState = { status: 'idle', done: 0, total: states.length };
   $('modal').classList.add('hidden');
-  if (rec.analysis && rec.analysis.v >= 2 && rec.analysis.ev && rec.analysis.ev.length === states.length) {
+  // games read by the old engine (v2) are read again
+  if (rec.analysis && rec.analysis.v >= 3 && rec.analysis.ev && rec.analysis.ev.length === states.length) {
     anView = classifyGame(states, history.map(h => h.move), rec.analysis);
     anState.status = 'done';
   }
@@ -4859,56 +4931,77 @@ $('pgnImport').onclick = async () => {
   importPGN($('pgnText').value);
 };
 
+// the engine goes through a game; true when it got to the end
+async function analyseGame(rec, st, mv, alive, tick) {
+  const n = st.length, ev = [], best = [], sec = [], pv = [], lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
+  const one = async (sf, i) => {
+    const s = st[i];
+    if (!legalMoves(s).length) {
+      ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0;
+      best[i] = null; sec[i] = null;
+    } else {
+      const fen = toFEN(s);
+      const r = await sf.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 2 });
+      if (!alive()) return;
+      ev[i] = r.lines[0] ? lineScore(r.lines[0], s.turn) : 0;
+      sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
+      best[i] = r.best;
+      if (i === n - 1 && rec.winner == null && !rec.unfinished && rec.reason !== 'пат') ev[i] = 0;
+      // score of the move actually played, measured from this same position so that it is
+      // directly comparable with the best move (separate searches drift by up to a pawn)
+      if (i < n - 1) {
+        const played = uci(mv[i]);
+        if (played === r.best) pv[i] = ev[i];
+        else if (r.lines[1] && r.lines[1].pv[0] === played) pv[i] = sec[i];
+        else {
+          const rp = await sf.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 1, searchmoves: played });
+          if (!alive()) return;
+          pv[i] = rp.lines[0] ? lineScore(rp.lines[0], s.turn) : ev[i + 1];
+        }
+      }
+    }
+  };
+  clearTimeout(Lanes.timer);
+  if (wantFull() && FullNet.state !== 'failed') await Promise.race([FullNet.load(), sleep(1500)]); // from the browser's own store it is there at once
+  let next = 0, done = 0;
+  const lane = async k => {
+    while (next < n && alive()) {
+      const i = next++, sf = Lanes.pick(k);
+      try { await one(sf, i); } catch (e) {
+        if (!alive()) return;
+        if (sf.kind !== 'full') { next = n; throw e; }
+        FullNet.state = 'failed'; // the full engine gave up: the light one finishes the game
+        await one(Lanes.pick(k), i);
+      }
+      if (alive()) tick(++done);
+    }
+  };
+  try { await Promise.all(Array.from({ length: LANES }, (_, k) => lane(k))); } finally { Lanes.rest(); }
+  if (!alive()) return false;
+  const acc = classifyGame(st, mv, { ev, best, sec, pv }).acc;
+  delete rec.facts;
+  rec.analysis = { v: 3, ev, best, sec, pv, acc: { w: +acc.w.toFixed(1), b: +acc.b.toFixed(1) } };
+  return true;
+}
 async function runAnalysis(rec) {
-  const tok = ++anToken;
-  const n = states.length;
+  const tok = ++anToken, n = states.length, alive = () => tok === anToken;
   anState = { status: 'running', done: 0, total: n };
   SF.init();
   render();
-  const ev = [], best = [], sec = [], pv = [];
-  const lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
   try {
-    for (let i = 0; i < n; i++) {
-      if (tok !== anToken) return;
-      const s = states[i];
-      const L = legalMoves(s);
-      if (!L.length) {
-        ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0;
-        best[i] = null; sec[i] = null;
-      } else {
-        const fen = toFEN(s);
-        const r = await SF.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 2 });
-        if (tok !== anToken) return;
-        ev[i] = r.lines[0] ? lineScore(r.lines[0], s.turn) : 0;
-        sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
-        best[i] = r.best;
-        if (i === n - 1 && rec.winner == null && !rec.unfinished && over && over.reason !== 'пат') ev[i] = 0;
-        // score of the move actually played, measured from this same position so that it is
-        // directly comparable with the best move (separate searches drift by up to a pawn)
-        if (i < n - 1) {
-          const played = uci(history[i].move);
-          if (played === r.best) pv[i] = ev[i];
-          else if (r.lines[1] && r.lines[1].pv[0] === played) pv[i] = sec[i];
-          else {
-            const rp = await SF.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 1, searchmoves: played });
-            if (tok !== anToken) return;
-            pv[i] = rp.lines[0] ? lineScore(rp.lines[0], s.turn) : ev[i + 1];
-          }
-        }
-      }
-      anState.done = i + 1;
+    if (!(await analyseGame(rec, states, history.map(h => h.move), alive, i => {
+      anState.done = i;
       if (screen === 'game' && phase === 'review') { renderPanel(); renderEval(); renderCoachBar(); }
-    }
+    }))) return;
   } catch (e) {
-    if (tok !== anToken) return;
-    anState = { status: 'failed', done: 0, total: n };
+    if (!alive()) return;
+    const old = rec.analysis;
+    if (old && old.v >= 2 && old.ev && old.ev.length === n) { anView = classifyGame(states, history.map(h => h.move), old); anState = { status: 'done', done: n, total: n }; } // better than nothing
+    else anState = { status: 'failed', done: 0, total: n };
     render();
     return;
   }
-  if (tok !== anToken) return;
-  rec.analysis = { v: 2, ev, best, sec, pv };
   anView = classifyGame(states, history.map(h => h.move), rec.analysis);
-  rec.analysis.acc = { w: +anView.acc.w.toFixed(1), b: +anView.acc.b.toFixed(1) };
   toastAwards(giveAwards(rec));
   saveProfile();
   anState = { status: 'done', done: n, total: n };
@@ -5155,7 +5248,7 @@ function startTry(k, origin) {
   viewIdx = k;
   legal = legalMoves(states[k]);
   render();
-  if (!SF.cur) SF.run(toFEN(states[k]), { depth: 12 }).catch(() => {}); // warm the engine up while the player thinks
+  if (!SF.cur) SF.run(toFEN(states[k]), { depth: SF.kind === 'old' ? 12 : 16 }).catch(() => {}); // warm the engine up while the player thinks
 }
 async function answerTry(m, dragged) {
   const t = trying, s = states[t.k], an = reviewRecord.analysis, col = s.turn, u = uci(m), show = ok => {
@@ -5169,7 +5262,7 @@ async function answerTry(m, dragged) {
   const same = u === uci(history[t.k].move);
   if (!ok && !same) {
     try { // another move may be just as good: weigh both in one search, to a full depth and not by the clock, or a slow start gives random verdicts
-      const r = await SF.run(toFEN(s), { depth: 12, multipv: 2, searchmoves: `${an.best[t.k]} ${u}` });
+      const r = await SF.run(toFEN(s), { depth: SF.kind === 'old' ? 12 : 16, multipv: 2, searchmoves: `${an.best[t.k]} ${u}` });
       const score = x => lineScore(r.lines.find(l => l && l.pv[0] === x), col), top = score(an.best[t.k]), v = score(u);
       const pov = x => (col === 'w' ? winPct(x) : 100 - winPct(x));
       ok = pov(top) - pov(v) < 4 && povCp(top, col) - povCp(v, col) < 60;
@@ -5883,11 +5976,11 @@ function renderReport() {
   const r = reviewRecord, rep = $('tabReport');
   if (!anView) {
     const failed = anState.status === 'failed', pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
-    const loading = SF.state === 'loading' || SF.state === 'idle';
+    const loading = !anState.done, big = wantFull() && FullNet.state === 'loading' && FullNet.pct ? `<span>Полный Stockfish загружается: ${FullNet.pct}%. Это один раз, а пока считает лёгкий.</span>` : '';
     if (!rep.querySelector('.an-wait')) rep.innerHTML = '<div class="scene coach-scene"></div><div class="an-wait"></div>';
     renderCoachScene(rep.firstChild, { mood: failed ? 'sad' : '' }, failed ? 'Движок не загрузился. Без него я партию не разберу.' : 'Дайте мне минуту, я смотрю вашу партию.');
     rep.lastChild.innerHTML = failed ? `<b>Stockfish недоступен</b><span>Он загружается из интернета. Проверьте подключение и попробуйте ещё раз.</span><button class="primary" id="anRetry">${icon('refresh')}Повторить</button>`
-      : `<b>${loading ? 'Загружаем движок…' : `Позиция ${anState.done} из ${anState.total}`}</b><div class="bar"><div style="width:${pct}%"></div></div><button class="secondary" data-rev="moves">Пока посмотреть ходы</button>`;
+      : `<b>${loading ? 'Загружаем движок…' : `Позиция ${anState.done} из ${anState.total}`}</b><div class="bar"><div style="width:${pct}%"></div></div>${big}<button class="secondary" data-rev="moves">Пока посмотреть ходы</button>`;
     if (failed) $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
     return;
   }
@@ -6270,11 +6363,16 @@ function renderSettings() {
   });
   $('sfStatusText').textContent = {
     idle: 'Загрузится при первой игре с сильным ботом или при анализе.',
-    loading: 'Загружается из интернета (cdnjs)…',
-    ready: 'Загружен и готов: сильные боты и анализ партий работают.',
+    loading: 'Загружается…',
+    ready: SF.kind === 'old' ? 'Этот браузер не запускает новую версию, поэтому работает запасная.' : 'Загружен и готов: сильные боты и анализ партий работают.',
     failed: 'Не удалось загрузить — нужен интернет. Сильные боты временно играют встроенным движком.',
   }[SF.state];
   $('sfRetry').classList.toggle('hidden', SF.state !== 'failed');
+  $('sfName').textContent = ENGINES[SF.kind].name;
+  $('engineRow').classList.toggle('hidden', HANDHELD);
+  $('engineSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'full') === wantFull()));
+  $('engineText').textContent = !wantFull() ? 'Быстро загружается и считает почти так же точно' : { idle: 'Stockfish 19 целиком. Загрузится один раз при первом анализе, около 80 МБ',
+    loading: `Загружается: ${FullNet.pct}%`, ready: 'Stockfish 19 целиком, загружен', failed: 'Не загрузился, поэтому анализирует лёгкий' }[FullNet.state];
   $('depthSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === prefs.depth));
   $('toneSlot').innerHTML = coachToneSwitch();
   $('coachFace').innerHTML = `<button class="coach-face" title="Сменить портрет" aria-label="Портрет тренера: ${prefs.coachPhoto ? 'фото' : 'рисунок'}. Сменить">${coachAvatar()}<span>${prefs.coachPhoto ? 'Фото' : 'Рисунок'}${icon('refresh')}</span></button>`;
@@ -6284,6 +6382,13 @@ $('depthSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
   if (!b) return;
   prefs.depth = b.dataset.v; savePrefs(); renderSettings();
+});
+$('engineSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  prefs.engine = b.dataset.v; savePrefs();
+  if (FullNet.state === 'failed') FullNet.state = 'idle';
+  renderSettings();
 });
 $('sfRetry').onclick = () => SF.retry();
 
@@ -6520,7 +6625,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.14';
+const APP_VERSION = '2026-12-28.15';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
