@@ -16,6 +16,7 @@
     --bg: #242927; --side: #181c1b; --card: #2e3432; --card-2: #3a4240; --hover: #495351; --under: #1a1f1d;
     --line: rgba(255,255,255,.075);
     --text: #ffffff; --text-2: #d5dbd8; --muted: #a5afab; --faint: #7c8783;
+    --sel: #fff1d6; /* chosen things; yellow is kept for the main button and the running clock */
     --accent: #ffc53d; --accent-hi: #ffd466; --accent-dark: #c4841a; --on-accent: #2f1f02;
     --win: #7ed99a; --loss: #ff8571; --draw: #b9cdc3;
     --radius: 10px;
@@ -57,11 +58,13 @@
   /* decorative layers never catch a tap: it always lands on the button or square underneath */
   svg.i, .fig, .cp, .cb, .sil, .mono, .coord, .hint, .sqbadge, .arrows, .ghost, .review-badge,
   .mini-board, .mini-board *, .theme-opt .sw, .theme-opt .sw *, .ktile, .ktile *, .evalbar, .evalbar *,
-  .dots, .graph svg, button .ava, button .ava *, .mt-user *, .side-user > *, .cbub::before,
+  .dots, .timeline svg, button .ava, button .ava *, .mt-user *, .side-user > *, .cbub::before,
   .promo-row .piece, .bot-pick .rt, .ms-n, .mrow .num, .tile, .res, .result-ic, .led { pointer-events: none; }
   .hidden { display: none !important; }
   svg.i { width: 20px; height: 20px; flex: none; display: block; }
   .muted { color: var(--muted); }
+  .san { white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* ---------- Avatars ---------- */
   .ava {
@@ -87,7 +90,6 @@
   .g-rose    { background: #e8708a; }
   .g-slate   { background: #6d8597; }
   .g-friends { background: #4d9fdc; }
-  .g-fish    { background: #178a80; }
   .g-b1 { background: #a5e3c4; }
   .g-b2 { background: #b6d957; }
   .g-b3 { background: #ffd45e; }
@@ -126,7 +128,7 @@
   .nav-item:hover { background: var(--card); color: #fff; }
   .nav-item:hover svg.i { color: var(--text-2); }
   .nav-item.active { background: var(--card-2); color: #fff; }
-  .nav-item.active svg.i { color: var(--accent); }
+  .nav-item.active svg.i { color: var(--sel); }
   .side-sf { margin-top: auto; padding: 10px 12px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .side-sf .led { width: 8px; height: 8px; border-radius: 50%; background: #777; flex: none; }
   .side-sf.ready .led { background: #4fd1c5; box-shadow: 0 0 8px #4fd1c5; }
@@ -237,7 +239,7 @@
   .me-card { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
   .form-empty { margin: auto 0; padding-top: 14px; color: var(--muted); }
   .goal .medal { width: 58px; flex: none; }
-  .tx small { color: var(--accent); font-size: 13px; font-weight: 700; }
+  .tx small { color: var(--muted); font-size: 13px; font-weight: 700; }
   .page { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
   .home-top { display: grid; grid-template-columns: var(--show) minmax(0, 1fr); gap: 32px; align-items: stretch; --show: clamp(340px, min(46vw, calc(100vh - 170px)), 600px); }
   .show { min-width: 0; --bs: var(--show); }
@@ -301,7 +303,7 @@
   .rival .nm { font-weight: 700; font-size: 13px; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rival .rt { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .rival.fit .ava { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent); }
-  .rival.fit .rt { color: var(--accent); font-weight: 700; }
+  .rival.fit .rt { color: var(--sel); font-weight: 700; }
 
   .form-nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; font-size: 13px; color: var(--muted); }
   .form-nums > div { display: flex; flex-direction: column; gap: 1px; }
@@ -390,7 +392,7 @@
   .ava-pick button { border: none; padding: 0; background: none; cursor: pointer; border-radius: 14px; aspect-ratio: 1; position: relative; }
   .ava-pick .ava { width: 100%; height: 100%; border-radius: 12px; transition: transform .12s; }
   .ava-pick button:hover .ava { transform: translateY(-2px); }
-  .ava-pick button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+  .ava-pick button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--sel); }
   .ava-upload .ava {
     flex-direction: column; gap: 2px; background: var(--card-2) !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12);
     color: var(--muted); font-size: 11px; font-weight: 750;
@@ -460,8 +462,7 @@
     content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%;
     background: #fff; transition: transform .18s; box-shadow: 0 1px 3px rgba(0,0,0,.3);
   }
-  .switch input:checked + .slider { background: var(--accent); }
-  .switch input:checked + .slider::after { background: var(--on-accent); }
+  .switch input:checked + .slider { background: #4fae7b; }
   .switch input:checked + .slider::after { transform: translateX(19px); }
   .switch input:focus-visible + .slider { outline: 2px solid #fff; outline-offset: 2px; }
   .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px 16px 16px; }
@@ -470,7 +471,7 @@
   .piece-opt .pp { display: flex; }
   .piece-opt .pp span { width: 38px; height: 38px; background-size: 100%; }
   .piece-opt:hover { background: var(--hover); }
-  .piece-opt.on { box-shadow: inset 0 0 0 2px var(--accent); color: var(--text); }
+  .piece-opt.on { box-shadow: inset 0 0 0 2px var(--sel); color: var(--text); }
   @media (max-width: 600px) { .themes { gap: 6px; padding: 6px 12px 14px; } .theme-opt .lbl { font-size: 11.5px; } .theme-opt .lbl svg.i { display: none; } .piece-opts { gap: 6px; } .piece-opt { padding: 6px 7px 9px; } .piece-opt .pp span { width: 32px; height: 32px; } }
   .theme-opt {
     border: none; border-radius: 12px; padding: 8px 8px 10px; cursor: pointer; background: var(--card-2);
@@ -478,9 +479,9 @@
     box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .12s, background .12s;
   }
   .theme-opt:hover { background: var(--hover); }
-  .theme-opt.on { box-shadow: inset 0 0 0 2px var(--accent); }
+  .theme-opt.on { box-shadow: inset 0 0 0 2px var(--sel); }
   .theme-opt .lbl { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
-  .theme-opt .lbl svg.i { width: 16px; height: 16px; color: var(--accent); }
+  .theme-opt .lbl svg.i { width: 16px; height: 16px; color: var(--sel); }
   .theme-opt .sw { width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 7px; overflow: hidden; }
   .theme-opt .sw > div { position: relative; }
   .mini-seg { display: flex; gap: 4px; background: var(--card-2); padding: 3px; border-radius: 10px; flex: none; }
@@ -503,7 +504,7 @@
   .evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; background: #fbf4e2; transition: height .35s ease; }
   .evalbar.flipped .fill { bottom: auto; top: 0; }
   .evalbar .lbl {
-    position: absolute; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 800; z-index: 1;
+    position: absolute; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 700; z-index: 1;
     font-variant-numeric: tabular-nums; letter-spacing: -.3px;
   }
   .evalbar .lbl.bottom { bottom: 4px; }
@@ -512,6 +513,7 @@
   .pinfo { min-width: 0; flex: 1; }
   .pname { font-weight: 750; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
   .pname .r { color: var(--muted); font-weight: 500; }
+  .turn { margin-left: 4px; padding: 2px 8px; border-radius: 6px; background: var(--card-2); color: var(--text); font-size: 12px; font-weight: 700; }
   .dots { display: inline-flex; gap: 3px; margin-left: 4px; }
   .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: blink 1s infinite ease-in-out; }
   .dots i:nth-child(2) { animation-delay: .15s; }
@@ -556,9 +558,9 @@
     background: radial-gradient(circle, rgba(255,0,0,.95) 0%, rgba(231,0,0,.7) 30%, rgba(169,0,0,0) 72%);
   }
   .sq.hover { box-shadow: inset 0 0 0 calc(var(--bs) / 8 * .05) rgba(255,255,255,.75); }
-  .coord { position: absolute; font-weight: 750; font-size: calc(var(--bs) / 8 * .18); pointer-events: none; z-index: 2; line-height: 1; }
-  .coord.rank { top: 4%; left: 5%; }
-  .coord.file { bottom: 4%; right: 6%; }
+  .coord { position: absolute; font-weight: 750; font-size: calc(var(--bs) / 8 * .155); pointer-events: none; z-index: 2; line-height: 1; }
+  .coord.rank { top: 3%; left: 3%; }
+  .coord.file { bottom: 2.5%; right: 3%; }
   .sq.light .coord { color: var(--dark); }
   .sq.dark .coord { color: var(--light); }
   html.no-coords .coord { display: none; }
@@ -619,7 +621,7 @@
   .scene.tone-9 { color: #fff; --s1: color-mix(in srgb, var(--tone) 78%, #06171c); --s2: color-mix(in srgb, var(--tone) 52%, #06171c); --s3: #38cdb4; }
   .venue { position: fixed; inset: 0 0 0 var(--side-w); z-index: -1; overflow: hidden; opacity: 0; transition: opacity .5s;
     --s0: color-mix(in srgb, var(--tone) 5%, #242927); --s1: color-mix(in srgb, var(--tone) 9%, #282e2b); --s2: color-mix(in srgb, var(--tone) 4%, #1e2321); --s3: color-mix(in srgb, var(--tone) 13%, #2b312e); }
-  .venue.on { opacity: 1; }
+  .venue.on { opacity: .55; }
 
   /* choosing a rival */
   .arena { display: none; }
@@ -641,10 +643,10 @@
   .step { position: relative; border: none; background: none; padding: 4px 0 0; cursor: pointer; text-align: center; min-width: 0; border-radius: 10px; }
   .step .ava { width: 100%; max-width: 76px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 10px; transition: transform .18s cubic-bezier(.2,.9,.3,1.5); }
   .step:hover .ava { transform: translateY(-4px); }
-  .step.on .ava { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent); }
+  .step.on .ava { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--sel); }
   .step b { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .step span { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .step.on span { color: var(--accent); }
+  .step.on span { color: var(--sel); }
   .step .ok { position: absolute; top: 0; left: calc(50% + min(50%, 38px) - 16px); width: 22px; height: 22px; border-radius: 50%; background: var(--win); color: #0f2a1a; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--card); }
   .step .ok svg.i { width: 14px; height: 14px; stroke-width: 3.4; }
   .stake { margin-top: auto; border-radius: 10px; overflow: hidden; background: var(--card-2); }
@@ -677,27 +679,24 @@
   }
 
   /* the rival's portrait and speech */
-  .rival-card { display: none; flex: none; height: clamp(150px, 25vh, 270px); }
+  .rival-card { display: none; flex: none; height: clamp(170px, 34vh, 360px); }
   .rival-card.on { display: block; }
+  .rival-card:not(.duo) .hero { left: -5%; height: auto; width: min(62%, 270px); }
+  .rival-card .talk { top: 9%; max-width: 48%; }
   .hero { position: absolute; left: 3%; bottom: -3%; height: 94%; aspect-ratio: 1; }
   .hero .mascot { width: 100%; height: 100%; display: block; }
   .duo .hero { left: 3%; height: 86%; } .duo .hero.two { left: auto; right: 3%; transform: scaleX(-1); }
   .scene .talk { position: absolute; right: 14px; top: 16%; max-width: 47%; box-shadow: 0 2px 0 rgba(30,16,46,.16); }
-  .open-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--card-2); flex: none; }
+  .open-card { display: flex; align-items: center; gap: 12px; padding: 16px 16px 10px; flex: none; }
   .open-card svg.i { width: 34px; height: 34px; }
   .open-card .tx b { font-size: 16px; }
   .open-card .tx span { font-size: 13px; }
-  .mat { flex: none; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
-  .mat-t { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-  .mat-t b { font: 700 16px/1.2 var(--display); }
-  .mat svg { display: block; width: 100%; height: 44px; }
   .duel { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
   .duel:empty { display: none; }
   .duel > div { background: var(--card); padding: 10px 16px 11px; }
   .duel > .wide { grid-column: span 2; }
   .duel span { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; }
   .duel b { font: 700 19px/1.3 var(--display); } .duel b.w { color: var(--win); } .duel b.l { color: var(--loss); } .duel b.s { font-size: 15px; line-height: 1.65; }
-  @media (min-width: 1101px) and (max-height: 780px) { .mat { display: none; } }
   @media (min-width: 1101px) { .player .ava { width: 44px; height: 44px; } .pname { font-size: 16px; } .board-area .clock { font-size: 24px; } }
   .talk { position: relative; flex: 1; min-width: 0; background: #fff; color: #1f2422; border-radius: 10px; padding: 12px 14px; font-weight: 600; font-size: 15px; line-height: 1.35; }
   .talk::before { content: ""; position: absolute; left: -7px; top: 50%; width: 15px; height: 15px; margin-top: -8px; background: #fff; transform: rotate(45deg); border-radius: 0 0 0 3px; }
@@ -706,6 +705,9 @@
   .talk.fresh { animation: talk .28s cubic-bezier(.2,.9,.3,1.35); transform-origin: 0 50%; }
   @keyframes talk { from { transform: scale(.82); opacity: 0; } }
   .rivalbar { display: none; }
+  .scene > .hero { z-index: 2; } .scene > .talk { z-index: 3; }
+  .rival-card::after, .rivalbar::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff0bd; opacity: 0; transition: opacity .9s, background .9s; pointer-events: none; }
+  .scene.down::after { background: #130d26; opacity: .5; } .scene.up::after { opacity: .24; }
   .live .eyes { animation: wink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes wink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
   .live .scan { animation: scan 1s infinite alternate ease-in-out; }
@@ -735,9 +737,6 @@
   }
   @media (max-width: 1100px) { .panel { width: var(--bs); height: auto; } .with-eval .panel { width: calc(var(--bs) + 30px); } }
   .panel > section { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-  .panel-head { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
-  .panel-head .ava { width: 44px; height: 44px; border-radius: 8px; }
-  .panel-head .ttl { font: 600 15px/1.3 var(--display); letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
   .opening { color: var(--muted); font-size: 12.5px; font-weight: 600; min-height: 18px; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .opening svg.i { width: 14px; height: 14px; color: var(--accent); }
   .setup { padding: 16px; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; flex: 1; }
@@ -754,8 +753,8 @@
   .opt svg.i { width: 20px; height: 20px; color: var(--muted); }
   .opt svg.i.art { width: 28px; height: 28px; }
   .opt:hover { background: var(--hover); }
-  .opt.on { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255,203,82,.08); color: #fff; }
-  .opt.on svg.i { color: var(--accent); }
+  .opt.on { box-shadow: inset 0 0 0 2px var(--sel); background: var(--hover); color: #fff; }
+  .opt.on svg.i { color: var(--sel); }
   @media (max-width: 1280px) { .opt-grid.three .opt { flex-direction: column; gap: 4px; font-size: 12.5px; } }
   .ktile { width: 26px; height: 26px; border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center; font-weight: 850; font-size: 14px; }
   .ktile .pc { position: absolute; inset: 2px; background-size: 100%; }
@@ -792,16 +791,13 @@
   }
   .seg button svg.i { width: 20px; height: 20px; color: var(--muted); }
   .seg button:hover { background: var(--hover); }
-  .seg button.on { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255,203,82,.08); color: #fff; }
-  .seg button.on svg.i { color: var(--accent); }
+  .seg button.on { box-shadow: inset 0 0 0 2px var(--sel); background: var(--hover); color: #fff; }
+  .seg button.on svg.i { color: var(--sel); }
   .seg.seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .seg.seg-grid button { white-space: nowrap; }
   @media (max-width: 420px) { .seg.seg-grid button { font-size: 13px; gap: 5px; } .seg.seg-grid button svg.i { width: 18px; height: 18px; } }
   .row-note { margin-top: 8px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-  .mode-tag { margin-left: auto; color: var(--muted); font: 600 12px/1.3 "Onest", system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
   #playTitle .muted { font: 600 14px/1.3 "Onest", system-ui, sans-serif; letter-spacing: 0; }
-  .pgn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
-  .pgn-row button { font-size: 13px; padding: 9px 8px; }
   .pgn-text { width: 100%; box-sizing: border-box; resize: vertical; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line);
     background: var(--card-2); color: var(--text); font: 500 16px/1.45 ui-monospace, Menlo, monospace; }
   .pgn-text:focus { outline: 2px solid var(--accent); }
@@ -828,13 +824,14 @@
   .mrow .num { color: var(--faint); font-weight: 650; font-variant-numeric: tabular-nums; }
   .mrow .mv { padding: 3px 7px; border-radius: 6px; font-weight: 700; cursor: pointer; justify-self: start; display: inline-flex; align-items: center; gap: 5px; }
   .mrow .mv:hover { background: var(--hover); }
-  .mrow .mv.cur { background: var(--hover); box-shadow: inset 0 -2px 0 var(--accent); }
+  .mrow .mv.cur { background: var(--hover); }
   .mrow .mv .cb { width: 17px; height: 17px; font-size: 9.5px; }
   .mrow .mv .cb svg.i { width: 11px; height: 11px; }
   .fig { width: 17px; height: 17px; display: inline-block; background-size: 100%; margin-right: -3px; vertical-align: -3px; }
   .empty-moves { color: var(--muted); padding: 18px 16px; display: flex; gap: 10px; align-items: flex-start; }
   .empty-moves svg.i { color: var(--faint); margin-top: 1px; }
   .navbar { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .mode-play :is(#navFirst, #navLast) { display: none; }
   .navbar button {
     flex: 1; height: 42px; border: none; border-radius: 10px; cursor: pointer;
     background: var(--card-2); color: var(--text-2); display: flex; align-items: center; justify-content: center;
@@ -854,18 +851,40 @@
   .controls button:hover:not(:disabled) { background: var(--hover); color: #fff; }
   .controls button:hover:not(:disabled) svg.i { color: #fff; }
   .controls button:disabled { opacity: .35; cursor: default; }
-  .controls button.accent, .controls button.accent svg.i { color: var(--accent); }
-  .controls button.teal, .controls button.teal svg.i { color: #7fe3d0; }
 
   /* ---------- Analysis panel ---------- */
-  .tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); }
-  .tabs button {
-    background: none; border: none; cursor: pointer; padding: 9px 14px 11px; font-weight: 750; color: var(--muted);
-    border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 7px;
-  }
-  .tabs button svg.i { width: 17px; height: 17px; }
-  .tabs button:hover { color: #fff; }
-  .tabs button.on { color: #fff; border-color: var(--accent); }
+  .rev-head { padding: 14px 16px 4px; }
+  .rev-head b { display: block; font: 700 17px/1.3 var(--display); }
+  .rev-head span { color: var(--muted); font-size: 13px; }
+  .rev-head b, .rev-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .steps { display: flex; align-items: center; gap: 2px; padding: 6px 8px 10px; border-bottom: 1px solid var(--line); flex: none; }
+  .steps button { border: none; background: none; border-radius: 8px; cursor: pointer; padding: 8px; font-weight: 700; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .steps button:hover:not(:disabled) { color: #fff; }
+  .steps button.on { color: #fff; background: var(--hover); }
+  .steps button:disabled { opacity: .5; cursor: default; }
+  .steps > svg.i { width: 13px; height: 13px; color: var(--faint); }
+  .steps .all { margin-left: auto; }
+  #stepsTop { display: none; }
+  .timeline { display: none; height: 56px; margin-top: 8px; border-radius: 5px; overflow: hidden; cursor: pointer; background: var(--under); }
+  .timeline.on { display: block; }
+  .timeline svg { display: block; }
+  .tl-wait { height: 100%; } .tl-wait > div { height: 100%; background: #3f6f68; transition: width .3s; }
+  .rev-acts { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-top: 1px solid var(--line); flex: none; }
+  .rev-acts .primary { width: 100%; font-size: 17px; }
+  .acts-row { display: flex; gap: 8px; }
+  .acts-row .secondary { flex: 1; padding: 11px 8px 14px; white-space: nowrap; }
+  .acts-row .moreBtn { flex: 0 0 52px; }
+  .kick { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .chance { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--card-2); }
+  .chance span { margin-right: auto; color: var(--text-2); font-weight: 600; font-size: 13.5px; }
+  .chance b { font: 700 18px/1.2 var(--display); font-variant-numeric: tabular-nums; } .chance b.w { color: var(--win); } .chance b.l { color: var(--loss); }
+  .chance svg.i { width: 13px; height: 13px; color: var(--faint); }
+  .rep-say { margin: 16px 14px 0; }
+  .more { position: fixed; z-index: 90; min-width: 230px; max-width: calc(100vw - 16px); background: var(--card-2); border-radius: 12px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  .more button[data-more] { display: flex; align-items: center; gap: 12px; width: 100%; border: none; border-radius: 8px; background: none; cursor: pointer; padding: 11px 12px; font-weight: 700; text-align: left; }
+  .more button[data-more]:hover { background: var(--hover); }
+  .more-h { padding: 8px 12px 6px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .more .mini-seg { margin: 0 6px 6px; background: var(--card); } .more .mini-seg button { flex: 1; }
   .tab-body { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
   @media (max-width: 1100px) { .tab-body { max-height: none; } }
   .an-card { margin: 14px 14px 0; background: var(--card-2); border-radius: 12px; padding: 16px; }
@@ -875,7 +894,7 @@
   .an-progress .t { font-weight: 800; font-size: 16px; }
   .an-progress .d { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .bar { height: 8px; border-radius: 4px; background: var(--under); overflow: hidden; margin: 14px 0 6px; }
-  .bar > div { height: 100%; background: linear-gradient(90deg, #7fe3d0, var(--accent)); border-radius: 4px; transition: width .3s; }
+  .bar > div { height: 100%; background: #7fe3d0; border-radius: 4px; transition: width .3s; }
   .acc-card { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
   .acc-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
   .acc-ring { position: relative; width: 104px; height: 104px; --c: var(--loss); }
@@ -909,21 +928,17 @@
   .cls-table td.lab { display: flex; align-items: center; gap: 9px; justify-content: center; }
   .cls-table td.lab span.t { min-width: 120px; }
   .cls-table tr + tr td { border-top: 1px solid rgba(255,255,255,.04); }
-  .graph { margin: 12px 14px 0; border-radius: 10px; overflow: hidden; cursor: pointer; flex: none; line-height: 0; }
-  .graph svg { display: block; width: 100%; }
-  .coach { margin: 12px 14px 0; background: var(--card-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .coach { padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: none; }
   .coach-top { display: flex; align-items: center; gap: 10px; }
   .coach .txt { flex: 1; min-width: 0; }
-  .coach .head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
+  .coach .head { flex: 1; min-width: 0; font: 700 18px/1.3 var(--display); }
   .g-coach { background: linear-gradient(140deg, #ffd36b, #d9480f); }
   /* coach above the board (desktop review) */
   .coachbar { display: none; }
   @media (min-width: 1101px) {
-    .game.with-eval { --bs: calc(var(--bs-base) - 112px); }
-    .with-eval .panel { height: calc(var(--bs) + 202px); }
-    .coachbar.on { display: flex; align-items: center; gap: 16px; height: 82px; padding-left: 30px; }
-    .game.with-eval .coach .say { display: none; }
-    .game.with-eval .coach:not(:has(.coach-top)) { display: none; }
+    .game.with-eval { --bs: calc(var(--bs-base) - 66px); }
+    .with-eval .panel { height: calc(var(--bs) + 184px); }
+    .with-eval .timeline { margin-left: 30px; }
   }
   .coachbar .ava { width: 76px; height: 76px; border-radius: 10px; flex: none; }
   .coach-art { background: #ffd45e; }
@@ -949,18 +964,15 @@
   .coach-face svg.i:not(.art) { width: 13px; height: 13px; }
   .coach-face:hover { color: var(--text); }
   @media (max-width: 1100px) {
-    .coachbar.on { display: flex; align-items: center; gap: 10px; height: 66px; padding: 6px 12px 4px; }
+    .coachbar.on { display: flex; align-items: center; gap: 10px; min-height: 106px; padding: 6px 12px 4px; } /* room for four lines, so the board stays put */
     .coachbar .ava { width: 52px; height: 52px; border-radius: 8px; }
     .coachbar .cbub { padding: 6px 10px; border-radius: 12px; }
     .coachbar .cbub::before { width: 10px; height: 10px; left: -6px; }
     .coachbar .ctop { font-size: 13px; gap: 6px; }
     .coachbar .ctop .cb { width: 18px; height: 18px; font-size: 9.5px; }
     .coachbar .ctop .cb svg.i { width: 11px; height: 11px; }
-    .coachbar .ctop .who { display: none; }
+    .coachbar .ctxt { -webkit-line-clamp: 4; }
     .coachbar .ctxt { font-size: 12.5px; line-height: 1.35; margin-top: 1px; }
-    /* the panel's own coach bubble would repeat the same comment */
-    .game.with-eval .coach .say { display: none; }
-    .game.with-eval .coach:not(:has(.coach-top)) { display: none; }
   }
   .say { display: flex; gap: 10px; align-items: flex-start; }
   .say .ava { width: 64px; height: 64px; border-radius: 8px; }
@@ -970,9 +982,6 @@
   .bubble b { color: #1f2422; }
   /* figurines on a white bubble need the dark set */
   .cbub .fig, .bubble .fig { filter: brightness(.55) contrast(1.4); }
-  .coach-card { display: flex; flex-direction: column; gap: 10px; }
-  .coach-card .tone-seg { align-self: flex-end; }
-  .mcoach .s.quote { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text-2); }
   .coach .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
   .coach .sub b { color: #fff; }
   .evpill { padding: 3px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; flex: none; }
@@ -1012,17 +1021,9 @@
     .mdock .navbar { display: flex; padding: 0; border: none; }
     .mdock .navbar button { height: 46px; }
   }
-  .mcoach { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 750; font-size: 14.5px; height: 58px; overflow: hidden; }
   .mt-back { display: none; width: 36px; height: 36px; margin-left: -6px; border: none; border-radius: 10px; background: none; color: #fff; align-items: center; justify-content: center; cursor: pointer; flex: none; }
   .mt-back svg.i { width: 24px; height: 24px; stroke-width: 2.4; }
   .mt-back:active { background: var(--hover); }
-  .mcoach > svg.i { color: #7fe3d0; }
-  .mcoach .cb { width: 28px; height: 28px; font-size: 13px; }
-  .mcoach .cb svg.i { width: 16px; height: 16px; }
-  .mcoach .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mcoach .s { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mcoach .s b { color: #fff; }
-  .mcoach .evpill { margin-left: 0; }
   .dock-acts { display: flex; gap: 4px; }
   .dock-acts button {
     flex: 1; min-width: 0; height: 52px; border: none; border-radius: 12px; cursor: pointer; background: none;
@@ -1034,8 +1035,6 @@
   .dock-acts button:disabled { opacity: .35; }
   .dock-acts button.nav { background: var(--card-2); }
   .dock-acts button.nav svg.i { width: 24px; height: 24px; stroke-width: 2.4; }
-  .dock-acts button.accent, .dock-acts button.accent svg.i { color: var(--accent); }
-  .dock-acts button.teal, .dock-acts button.teal svg.i { color: #7fe3d0; }
 
   /* ---------- Phone app layout ---------- */
   .mtop, .mstrip { display: none; }
@@ -1054,7 +1053,7 @@
     .screen { animation: none; }
 
     /* game screen: board edge to edge, like a chess app */
-    #screen-game { padding-left: 0; padding-right: 0; padding-top: 0; }
+    #screen-game { padding: 0; }
     :root { --bs-base: min(680px, 100vw); }
     .game { gap: 12px; }
     .board-area, .with-eval .board-area { width: 100vw !important; max-width: 100vw; }
@@ -1093,9 +1092,27 @@
       position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5;
       background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
     }
+    /* the review on a phone: the result is a page of its own, every other step is the board with the coach above it */
+    .steps { padding: 6px 8px; }
+    #stepsTop.on { display: flex; align-self: stretch; margin-bottom: -12px; background: var(--side); height: 48px; }
+    #revSteps, .game.mode-review .panel #revActs, .game.mode-review #panelFoot { display: none; }
+    .game.step-report .board-area { display: none; }
+    .game.step-report .panel { margin-top: 12px; }
+    .game.mode-review:not(.step-report) .panel { display: none; }
+    .game:is(.step-moments, .step-train) .player { display: none; }
+    .game:is(.step-moments, .step-train) .board-row { margin-top: 6px; }
+    .mdock .rev-acts { padding: 2px 0 0; border: none; }
+    .mdock .rev-acts.one { flex-direction: row; } .mdock .rev-acts.one .primary { flex: 1; } .mdock .rev-acts.one .moreBtn { flex: 0 0 56px; }
+    @media (max-height: 740px) { /* short screens: the board comes first */
+      .game.mode-review .player { display: none; }
+      .coachbar.on { min-height: 88px; }
+      .coachbar .ctxt { -webkit-line-clamp: 3; }
+      .game:is(.step-moments, .step-train) .timeline { display: none; }
+      .timeline { height: 36px; }
+    }
     /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
     .game.mode-play .panel { display: none; }
-    #controlsPlay, #controlsOver { display: none !important; }
+    #controlsOver { display: none !important; }
     .review-badge { top: 8px; font-size: 11.5px; }
     .rivalbar.on.fits { display: block; height: var(--rb-h, 92px); }
     .rivalbar .hero { left: 8px; height: 96%; }
@@ -1121,8 +1138,6 @@
     .tiers > div, .tier-row { display: contents; }
     .tier-lbl { display: none; }
     .bot-pick { width: auto; }
-    .coach-card .tone-seg { align-self: stretch; }
-    .coach-card .tone-seg button { flex: 1; }
     .ava-pick { grid-template-columns: repeat(5, 1fr); }
     .card-head { padding: 16px 16px 10px; }
   }
@@ -1159,6 +1174,7 @@
   .modal-top p { margin: 4px 0 0; color: var(--muted); font-weight: 600; }
   .modal-rating { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: 11px; background: var(--card-2); font-weight: 750; }
   .modal-rating:empty { display: none; }
+  .modal-score { margin-top: 10px; color: var(--muted); font-weight: 600; } .modal-score b { color: var(--text); font-family: var(--display); } .modal-score:empty { display: none; }
   .modal-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin-top: 16px; }
   .modal-awards:empty { display: none; }
   .modal-awards .won { display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 700; font-size: 13px; max-width: 110px; line-height: 1.25; }
@@ -1166,6 +1182,7 @@
   @keyframes medal { from { transform: scale(0) rotate(-40deg); } }
   .toast { position: fixed; z-index: 60; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -160%); display: flex; align-items: center; gap: 14px; background: #fff; color: #1f2422; border-radius: 12px; padding: 10px 20px 10px 12px; box-shadow: 0 10px 34px rgba(0,0,0,.45); font-weight: 700; transition: transform .35s cubic-bezier(.2,.9,.3,1.1), visibility 0s .35s; pointer-events: none; max-width: calc(100vw - 24px); visibility: hidden; }
   .toast.on { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
+  .toast.plain { padding: 12px 20px; }
   .toast .medal { width: 50px; flex: none; }
   .toast span.k { display: block; color: #66706c; font-size: 12.5px; font-weight: 600; }
   .modal-rating svg.i { width: 17px; height: 17px; color: var(--muted); }
@@ -1197,10 +1214,7 @@
   }
   .modal-body { padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
   .modal-body .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn-teal { background: #6fdcc5; color: #06302a; box-shadow: inset 0 -4px 0 #35a08d; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  .btn-teal:hover { background: #8be8d4; }
-  .btn-teal:active { box-shadow: inset 0 -2px 0 #35a08d; }
   :is(button, .side-user, tr):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -1257,6 +1271,7 @@
     <!-- GAME -->
     <section class="screen hidden" id="screen-game">
       <div class="game" id="gameLayout">
+        <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
           <div class="coachbar" id="coachbar"></div>
@@ -1274,6 +1289,7 @@
             </div>
           </div>
           <div class="player" id="playerBottom"></div>
+          <div class="timeline" id="timeline"></div>
         </main>
 
         <aside class="card panel">
@@ -1320,57 +1336,34 @@
           <section id="panelPlay" class="hidden">
             <div class="rival-card" id="rivalCard"></div>
             <div class="open-card" id="openCard"></div>
-            <div class="status" id="status"></div>
+            <div class="sr" id="status" role="status"></div>
             <div class="moves" id="moves"></div>
-            <div class="mat" id="mat"></div>
-            <div class="duel" id="duel"></div>
           </section>
 
           <section id="panelReview" class="hidden">
-            <div class="panel-head">
-              <div class="ava g-fish"><i data-i="search"></i></div>
-              <div style="min-width:0">
-                <div class="ttl">Анализ партии <span class="sf-tag"><i data-i="fish"></i>Stockfish</span></div>
-                <div class="opening" id="revSub"></div>
-              </div>
-            </div>
-            <div class="tabs">
-              <button data-tab="report" class="on"><i data-i="chart"></i>Отчёт</button>
-              <button data-tab="moves"><i data-i="list"></i>Ходы</button>
-            </div>
+            <div class="rev-head" id="revSub"></div>
+            <nav class="steps" id="revSteps" aria-label="Шаги разбора"></nav>
             <div class="tab-body" id="tabReport"></div>
             <div class="tab-body hidden" id="tabMoves">
               <div class="coach" id="coach"></div>
-              <div class="graph" id="graphMoves"></div>
               <div class="moves an-moves" id="revMoves"></div>
             </div>
-            <div class="pgn-row">
-              <button class="secondary" id="pgnCopy"><i data-i="list"></i><span>Копировать PGN</span></button>
-              <button class="secondary" id="pgnSave"><i data-i="download"></i><span>Скачать PGN</span></button>
-            </div>
+            <div class="rev-acts" id="revActs"></div>
           </section>
 
           <div id="panelFoot" class="hidden">
+            <div class="controls hidden" id="controlsOver">
+              <button id="analyseBtn"><i data-i="search"></i>Анализ</button>
+              <button id="rematchBtn"><i data-i="refresh"></i>Реванш</button>
+              <button id="newBtn"><i data-i="plus"></i>Новая игра</button>
+            </div>
             <div class="navbar">
+              <button id="undoBtn" title="Отменить ход" aria-label="Отменить ход"><i data-i="undo"></i></button>
               <button id="navFirst" title="К началу (↑)" aria-label="К началу"><i data-i="first"></i></button>
               <button id="navPrev" title="Назад (←)" aria-label="Назад"><i data-i="chevL"></i></button>
               <button id="navNext" title="Вперёд (→)" aria-label="Вперёд"><i data-i="chevR"></i></button>
               <button id="navLast" title="К последнему ходу (↓)" aria-label="К последнему ходу"><i data-i="last"></i></button>
-            </div>
-            <div class="controls" id="controlsPlay">
-              <button id="undoBtn"><i data-i="undo"></i>Отменить</button>
-              <button class="flipBtn"><i data-i="flip"></i>Перевернуть</button>
-              <button id="resignBtn"><i data-i="flag"></i>Сдаться</button>
-            </div>
-            <div class="controls hidden" id="controlsOver">
-              <button id="rematchBtn" class="accent"><i data-i="refresh"></i>Реванш</button>
-              <button id="analyseBtn" class="teal"><i data-i="search"></i>Анализ</button>
-              <button id="newBtn"><i data-i="plus"></i>Новая игра</button>
-            </div>
-            <div class="controls hidden" id="controlsReview">
-              <button id="revRematchBtn" class="accent"><i data-i="refresh"></i>Реванш</button>
-              <button id="reviewNewBtn"><i data-i="plus"></i>Новая игра</button>
-              <button class="flipBtn"><i data-i="flip"></i>Перевернуть</button>
+              <button class="moreBtn" title="Ещё" aria-label="Ещё" aria-haspopup="menu" aria-expanded="false"><i data-i="more"></i></button>
             </div>
           </div>
         </aside>
@@ -1469,6 +1462,7 @@
 </div>
 
 <div class="mdock" id="mdock"></div>
+<div class="more hidden" id="moreMenu" role="menu"></div>
 
 <div id="askModal" class="modal hidden">
   <div class="modal-card">
@@ -1513,10 +1507,11 @@
       <h2 id="modalTitle"></h2>
       <p id="modalText"></p>
       <div class="modal-rating" id="modalRating"></div>
+      <div class="modal-score" id="modalScore"></div>
       <div class="modal-awards" id="modalAwards"></div>
     </div>
     <div class="modal-body">
-      <button class="primary btn-teal" id="modalAnalyse"><i data-i="search"></i>Анализ партии</button>
+      <button class="primary" id="modalAnalyse"><i data-i="search"></i>Анализ партии</button>
       <div class="row2">
         <button class="secondary" id="modalRematch"><i data-i="refresh"></i>Реванш</button>
         <button class="secondary" id="modalNew"><i data-i="plus"></i>Новая игра</button>
@@ -2042,6 +2037,14 @@ function povCp(v, col) {
 }
 const moveAccuracy = loss => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
 
+// what a move wins on its square once every sensible recapture has been played
+function see(s, m) {
+  const won = (m.captured ? VAL[m.captured[1]] : 0) + (m.promo ? VAL[m.promo] - VAL.P : 0);
+  const ns = applyMove(s, m), worth = x => (x.piece[1] === 'K' ? 10000 : VAL[x.piece[1]]);
+  const back = legalMoves(ns).filter(x => x.to === m.to).sort((a, b) => worth(a) - worth(b))[0];
+  return back ? won - Math.max(0, see(ns, back)) : won;
+}
+
 // a piece (N/B/R/Q) moved to a square where the opponent can win it
 function isSacrifice(s, m) {
   const movedType = m.promo || m.piece[1];
@@ -2085,8 +2088,9 @@ function classifyGame(states, moves, an) {
     let cls;
     if (inBook) cls = 'book';
     else if (cat === 0 && loss <= 2 && after >= 50 && before <= 97 && isSacrifice(s, m)) cls = 'brilliant';
-    else if (isBest && an.sec[k] != null && before - pov(an.sec[k]) >= 10 && before <= 97 &&
-             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to)) cls = 'great';
+    // the only good move, and not an obvious one: no recapture, no free piece, no forced way out of check
+    else if (isBest && an.sec[k] != null && before - pov(an.sec[k]) >= 15 && before <= 97 && after >= 35 &&
+             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !inCheck(s) && !(m.captured && see(s, m) >= 100)) cls = 'great';
     else if (isBest || (cat === 0 && cpLoss <= 8 && loss < 0.3)) cls = 'best';
     else if (cat === 0) cls = 'excellent';
     else if (cat === 1) cls = 'good';
@@ -2150,6 +2154,7 @@ const GLYPH = {
   undo: '<path d="M8.500 4 3.500 9l5 5M4.500 9H14a5.500 5.500 0 0 1 0 11H9"/>',
   flip: '<path d="M7.500 20V5M3.500 9l4-4 4 4M16.500 4v15M12.500 15l4 4 4-4"/>',
   plus: '<path d="M12 4.500v15M4.500 12h15"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4.500"/>',
   play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>',
   refresh: '<path d="M19.500 12A7.500 7.500 0 1 1 17 6.400l2.500 2.100M19.700 3.500v5.200h-5.200"/>',
   eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/>',
@@ -2661,8 +2666,9 @@ function rivalMood() {
 const sceneHTML = (lv, mood = '', extra = '', fit) => `${PLACE(lv, fit)}<div class="hero live ${mood || 'calm'}">${MASCOT(lv, mood)}</div>${extra}`;
 function renderRival() {
   const on = phase === 'play' && !!game && !!states, ai = on && game.mode === 'ai';
-  $('rivalCard').className = `rival-card scene${on ? ' on' : ''} tone-${ai ? game.level : 0}${ai ? '' : ' duo'}`;
-  $('rivalBar').className = `rivalbar scene${ai ? ' on' : ''}${$('rivalBar').classList.contains('fits') ? ' fits' : ''} tone-${ai ? game.level : 0}`;
+  const d = ai ? matDiff(current()) : 0, light = d <= -3 ? ' down' : d >= 3 ? ' up' : ''; // the room follows the rival's luck
+  $('rivalCard').className = `rival-card scene${light}${on ? ' on' : ''} tone-${ai ? game.level : 0}${ai ? '' : ' duo'}`;
+  $('rivalBar').className = `rivalbar scene${light}${ai ? ' on' : ''}${$('rivalBar').classList.contains('fits') ? ' fits' : ''} tone-${ai ? game.level : 0}`;
   for (const id of ['rivalCard', 'rivalBar']) {
     const el = $(id);
     if (!ai) {
@@ -2773,7 +2779,7 @@ const current = () => states[states.length - 1];
 const viewIndex = () => (viewIdx == null ? states.length - 1 : viewIdx);
 const isLive = () => viewIdx == null;
 const isHumanTurn = () => game.mode === '2p' || current().turn === game.human;
-const canInteract = () => phase === 'play' && !over && !thinking && !pendingPromo && isLive() && isHumanTurn();
+const canInteract = () => (phase === 'play' && !over && !thinking && !pendingPromo && isLive() && isHumanTurn()) || canTry();
 const disp = sq => (flipped ? 63 - sq : sq);
 
 // ----- premoves: moves queued while the bot is thinking -----
@@ -2900,6 +2906,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveL
 
 function stopBackground() {
   aiToken++; anToken++;
+  trying = null;
   clearLive(); // every caller replaces the current game
   if (anState.status === 'running') anState = { status: 'idle', done: 0, total: 0 };
   SF.cancelAll();
@@ -2967,6 +2974,7 @@ function hidePromo() { pendingPromo = null; $('promo').classList.add('hidden'); 
 $('promo').addEventListener('click', () => { hidePromo(); selected = null; render(); });
 
 function commit(m, dragged) {
+  if (trying) { answerTry(m, dragged); return; } // looking for a better move in the review
   const s = current();
   if (game.tc && history.length) { // the clock starts after the very first move
     times[s.turn] -= performance.now() - lastTick;
@@ -3056,6 +3064,8 @@ function endGame(winner, reason) {
     const d = rec.delta;
     $('modalRating').innerHTML = `${icon('trend')}Рейтинг ${rec.ratingAfter} <span class="delta ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '+' : ''}${d}</span>`;
   } else $('modalRating').innerHTML = '';
+  const sc = vsBot ? scoreWith(game.level) : null;
+  $('modalScore').innerHTML = sc ? `Счёт с ним <b>${sc.win} : ${sc.loss}</b>` : '';
   $('modalAnalyse').classList.toggle('hidden', !rec);
   const ended = over; // the king falls first, then the result appears
   setTimeout(() => {
@@ -3567,6 +3577,7 @@ function openReview(rec) {
   flipped = rec.mode === 'ai' && rec.human === 'b';
   viewIdx = null;
   reviewTab = 'report';
+  trying = null; momentIdx = 0; momentMode = 'look';
   anView = null;
   anState = { status: 'idle', done: 0, total: states.length };
   $('modal').classList.add('hidden');
@@ -3614,19 +3625,63 @@ async function copyText(text) {
   ta.remove();
   return ok;
 }
-$('pgnCopy').onclick = async () => {
-  const ok = await copyText(recordPGN(reviewRecord));
-  const lbl = $('pgnCopy').querySelector('span');
-  lbl.textContent = ok ? 'Скопировано' : 'Не удалось';
-  setTimeout(() => { lbl.textContent = 'Копировать PGN'; }, 1600);
-};
-$('pgnSave').onclick = () => {
+// ----- rare actions live behind one button -----
+let noteTimer = 0;
+function note(text) {
+  const el = $('toast');
+  el.innerHTML = `<div>${esc(text)}</div>`;
+  el.classList.add('on', 'plain');
+  clearTimeout(toastTimer); clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => el.classList.remove('on', 'plain'), 1800);
+}
+async function copyPGN() { note(await copyText(recordPGN(reviewRecord)) ? 'PGN скопирован' : 'Не удалось скопировать'); }
+function savePGN() {
   const url = URL.createObjectURL(new Blob([recordPGN(reviewRecord)], { type: 'application/x-chess-pgn' }));
   const a = document.createElement('a');
   a.href = url; a.download = `chess-${reviewRecord.id}.pgn`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const MORE = {
+  flip: ['flip', 'Перевернуть доску', () => { flipped = !flipped; render(); }],
+  first: ['first', 'К началу партии', () => navTo(0)],
+  last: ['last', 'К последнему ходу', () => navTo(states.length - 1)],
+  resign: ['flag', 'Сдаться', () => resign()],
+  rematch: ['refresh', 'Реванш', () => startGame(rematchCfg(reviewRecord))],
+  fresh: ['plus', 'Новая игра', () => enterSetup()],
+  copy: ['list', 'Копировать PGN', copyPGN],
+  save: ['download', 'Скачать PGN', savePGN],
 };
+function moreItems() {
+  if (phase === 'review') return ['flip', ...(reviewRecord.imported ? [] : ['rematch']), 'fresh', 'copy', 'save'];
+  return history.length ? ['flip', 'first', 'last', ...(over ? [] : ['resign'])] : ['flip'];
+}
+let moreFrom = null;
+function closeMore(focus) {
+  if (!moreFrom) return;
+  $('moreMenu').classList.add('hidden');
+  const b = moreFrom; moreFrom = null;
+  b.setAttribute('aria-expanded', 'false');
+  if (focus && b.isConnected) b.focus();
+}
+function openMore(btn) {
+  const el = $('moreMenu'), r = btn.getBoundingClientRect();
+  const head = phase === 'play' ? tcLabel(game) + (game.mode === 'ai' ? (game.rated ? ', на рейтинг' : ', тренировка') : '') : '';
+  el.innerHTML = (head ? `<div class="more-h">${head[0].toUpperCase() + head.slice(1)}</div>` : '') + moreItems().map(k => `<button role="menuitem" data-more="${k}">${icon(MORE[k][0])}${MORE[k][1]}</button>`).join('') +
+    (phase === 'review' ? `<div class="more-h">Тон тренера</div>${coachToneSwitch()}` : '');
+  el.classList.remove('hidden');
+  el.style.bottom = window.innerHeight - r.top + 8 + 'px';
+  el.style.left = Math.max(8, Math.min(r.right, window.innerWidth - 8) - el.offsetWidth) + 'px';
+  moreFrom = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  el.querySelector('button').focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.moreBtn'), item = e.target.closest('#moreMenu [data-more]');
+  if (item) { const run = MORE[item.dataset.more][2]; closeMore(); run(); return; }
+  if (b) { if (moreFrom) closeMore(); else openMore(b); return; }
+  closeMore();
+});
 
 function importPGN(text) {
   const g = parsePGN(text);
@@ -3858,25 +3913,240 @@ const COACH_START = {
   uncensored: 'Листай ходы стрелками. Посмотрим, какую хуйню ты тут натворил.',
 };
 
-// desktop: the coach sits above the board and talks about the current move, like a commentator
+// ----- why a move was good or bad, read off the board -----
+const PIECE_NOM = { P: 'пешка', N: 'конь', B: 'слон', R: 'ладья', Q: 'ферзь', K: 'король' };
+const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
+const mateIn = v => MATE - Math.abs(v);
+// valuable pieces the moved piece attacks from its new square, if it can stay there
+function hits(s, m) {
+  const ns = applyMove(s, m), me = m.piece[0];
+  if (legalMoves(ns).some(x => x.to === m.to && see(ns, x) > 0)) return [];
+  const mine = { ...ns, turn: me, ep: -1 }, seen = new Map();
+  for (const x of legalMoves(mine)) {
+    if (x.from === m.to && x.captured && !seen.has(x.to) && (x.captured[1] === 'K' || see(mine, x) >= 200)) seen.set(x.to, x.captured[1]);
+  }
+  return [...seen].map(([sq, t]) => ({ sq, t })).sort((a, b) => 'KQRBN'.indexOf(a.t) - 'KQRBN'.indexOf(b.t));
+}
+const listAcc = h => h.map(x => PIECE_ACC[x.t]).join(' и ');
+const forkText = (m, h) => `${PIECE_NOM[m.promo || m.piece[1]]} нападает сразу на ${listAcc(h.slice(0, 2))}. Это вилка.`;
+// the opponent's strongest answer to ply k + 1 and what it threatens; arrows are [from, to] pairs
+function whyBad(k) {
+  const an = reviewRecord.analysis, col = states[k].turn, s = states[k + 1], v = an.ev[k + 1];
+  const L = legalMoves(s), r = L.find(x => uci(x) === an.best[k + 1]);
+  if (!r) return { text: '', arrows: [], reply: null };
+  const san = `<b class="san">${figurine(toSAN(s, r, L))}</b>`, arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
+  if (mateFor(v, opp(col))) return out(mateIn(v) === 1 ? `Теперь ${san} ставит мат.` : `Теперь есть мат в ${mateIn(v)}, он начинается с ${san}.`, true);
+  if (mateFor(an.ev[k], col)) return { text: `Здесь был мат в ${mateIn(an.ev[k])}.`, arrows: [], reply: null };
+  const h = hits(s, r), win = r.captured ? see(s, r) : 0;
+  if (h.length > 1) { h.slice(0, 2).forEach(x => arrows.push([r.to, x.sq])); return out(`Дальше ${san}: ${forkText(r, h)}`, true); }
+  if (win >= 200) return out(`Теперь можно забрать ${PIECE_ACC[r.captured[1]]}: ${san}.`, true);
+  if (h.length && h[0].t !== 'K') { arrows.push([r.to, h[0].sq]); return out(`Дальше ${san}, и ${PIECE_NOM[r.promo || r.piece[1]]} нападает на ${listAcc(h)}.`, true); }
+  const b = bestMoveSAN(k);
+  if (b && b.move.captured && see(states[k], b.move) >= 200) return { text: `Здесь можно было выиграть ${PIECE_ACC[b.move.captured[1]]}.`, arrows: [], reply: null };
+  if (win >= 100) return out(`Теперь можно забрать пешку: ${san}.`, true);
+  return out(`Самый сильный ответ: ${san}.`, false);
+}
+// why the engine's move at ply k + 1 is better
+function whyGood(k) {
+  const an = reviewRecord.analysis, s = states[k], col = s.turn, b = bestMoveSAN(k);
+  if (!b) return '';
+  if (mateFor(an.ev[k], col)) return mateIn(an.ev[k]) === 1 ? 'Это мат.' : `Это начало мата в ${mateIn(an.ev[k])}.`;
+  const bad = whyBad(k), ns = applyMove(s, b.move), h = hits(s, b.move);
+  if (b.move.captured && see(s, b.move) >= 200) return `Выигрывает ${PIECE_ACC[b.move.captured[1]]}.`;
+  if (h.length > 1) { const t = forkText(b.move, h); return t[0].toUpperCase() + t.slice(1); }
+  if (bad.reply) {
+    const same = legalMoves(ns).find(x => uci(x) === uci(bad.reply));
+    if (!same) return `Теперь ${bad.san} сыграть нельзя.`;
+    if (see(ns, same) < 0) return `Теперь ${bad.san} не работает: фигуру просто заберут.`;
+  }
+  return 'Так позиция остаётся крепкой.';
+}
+
+// ----- the review as a story: result, key moments, practice -----
+const STEPS = { report: 'Итог', moments: 'Моменты', train: 'Тренировка' };
+let momentIdx = 0, momentMode = 'look'; // look: the move and its punishment, answer: the better move
+let trying = null;  // { k, origin, busy, done, wrong, hint, shown, text } while the player looks for a better move
+let trainIdx = 0;
+const ERR = ['blunder', 'mistake', 'miss'];
+const ownMoves = () => anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => reviewRecord.mode !== 'ai' || m.col === reviewRecord.human);
+const byCost = (a, b) => ERR.indexOf(a.cls) - ERR.indexOf(b.cls) || b.loss - a.loss;
+const fixable = m => { const b = bestMoveSAN(m.ply - 1); return !!b && b.san !== history[m.ply - 1].san; };
+// the best move and the costliest mistakes; in a game against a bot only the player's own
+function keyMoments() {
+  const own = ownMoves(), best = own.find(m => m.cls === 'brilliant') || own.find(m => m.cls === 'great');
+  const bad = own.filter(m => ERR.includes(m.cls) && fixable(m)).sort(byCost).slice(0, best ? 2 : 3);
+  return bad.concat(best || []).sort((a, b) => a.ply - b.ply);
+}
+function trainList() {
+  const own = ownMoves().filter(fixable), big = own.filter(m => ERR.includes(m.cls)).sort(byCost);
+  const small = own.filter(m => m.cls === 'inaccuracy').sort((a, b) => b.loss - a.loss);
+  return big.concat(small).slice(0, 6).sort((a, b) => a.ply - b.ply);
+}
+const solvedPlies = () => reviewRecord.solved || [];
+const canTry = () => phase === 'review' && !!trying && !trying.busy && !trying.done && !trying.shown && !pendingPromo;
+const moveNo = ply => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${figurine(history[ply - 1].san)}`;
+
+function leaveTry() { if (pendingPromo) hidePromo(); trying = null; selected = null; clearMarks(); }
+function lookAt(ply, animated) {
+  viewIdx = ply === states.length - 1 ? null : ply;
+  render(animated ? history[ply - 1].move : null);
+}
+function setStep(name) {
+  if (!anView && name !== 'report') name = 'moves';
+  leaveTry();
+  reviewTab = name;
+  if (name === 'moments' && keyMoments().length) { showMoment(Math.min(momentIdx, keyMoments().length - 1)); return; }
+  if (name === 'train' && trainList().length) {
+    const i = trainList().findIndex(m => !solvedPlies().includes(m.ply));
+    trainIdx = i < 0 ? trainList().length : i;
+    showTask(); return;
+  }
+  render();
+}
+function showMoment(i) {
+  leaveTry();
+  reviewTab = 'moments'; momentIdx = i; momentMode = 'look';
+  lookAt(keyMoments()[i].ply, true);
+}
+function showTask() {
+  const m = trainList()[trainIdx];
+  if (m) startTry(m.ply - 1, 'train');
+  else { leaveTry(); render(); }
+}
+function startTry(k, origin) {
+  leaveTry();
+  trying = { k, origin, busy: false, done: false, wrong: 0, hint: false, shown: null, text: '' };
+  viewIdx = k;
+  legal = legalMoves(states[k]);
+  render();
+  if (!SF.cur) SF.run(toFEN(states[k]), { depth: 12 }).catch(() => {}); // warm the engine up while the player thinks
+}
+async function answerTry(m, dragged) {
+  const t = trying, s = states[t.k], an = reviewRecord.analysis, col = s.turn, u = uci(m), show = ok => {
+    t.shown = { state: applyMove(s, m), move: m, cls: ok == null ? null : ok ? 'best' : 'mistake' };
+  };
+  selected = null; t.hint = false; clearMarks();
+  show(null); t.busy = true;
+  render(dragged ? null : m);
+  moveSound({ move: m, san: toSAN(s, m, legal) });
+  let ok = u === an.best[t.k];
+  const same = u === uci(history[t.k].move);
+  if (!ok && !same) {
+    try { // another move may be just as good: weigh both in one search, to a full depth and not by the clock, or a slow start gives random verdicts
+      const r = await SF.run(toFEN(s), { depth: 12, multipv: 2, searchmoves: `${an.best[t.k]} ${u}` });
+      const score = x => lineScore(r.lines.find(l => l && l.pv[0] === x), col), top = score(an.best[t.k]), v = score(u);
+      const pov = x => (col === 'w' ? winPct(x) : 100 - winPct(x));
+      ok = pov(top) - pov(v) < 4 && povCp(top, col) - povCp(v, col) < 60;
+    } catch (e) { /* no engine: only its own move counts */ }
+    if (trying !== t) return;
+  }
+  t.busy = false; show(ok);
+  if (ok) {
+    const b = bestMoveSAN(t.k);
+    t.done = true; t.good = true;
+    t.text = u === an.best[t.k] ? whyGood(t.k) : `Этот ход тоже хорош. Движок выбрал бы <b class="san">${figurine(b.san)}</b>.`;
+    reviewRecord.solved = [...new Set([...solvedPlies(), t.k + 1])];
+    saveProfile();
+    sound('done', .15);
+    render();
+    return;
+  }
+  t.wrong++;
+  t.text = same ? 'Так и было в партии. Поищите другой ход.' : t.wrong > 1 ? 'Опять не то. Можно взять подсказку.' : 'Есть ход сильнее. Попробуйте ещё раз.';
+  render();
+  await sleep(900);
+  if (trying !== t) return;
+  t.shown = null;
+  render();
+}
+function revealTry() {
+  const t = trying, b = bestMoveSAN(t.k);
+  leaveTry();
+  trying = { ...t, busy: false, done: true, good: false, hint: false, text: whyGood(t.k), shown: { state: applyMove(states[t.k], b.move), move: b.move, cls: 'best' } };
+  render(b.move);
+  moveSound({ move: b.move, san: b.san });
+}
+
+const COACH_HOOK = {
+  polite: ['Здесь партия повернула не туда.', 'Обратите внимание на этот ход.', 'Вот что здесь упущено.'],
+  rude: ['Ну и зачем?', 'Вот тут голова отключилась.', 'Полюбуйся.'],
+  uncensored: ['Ну ёпта, зачем?', 'Вот тут ты, блять, уснул.', 'Полюбуйся на эту херню.'],
+};
+const hookLine = k => { const h = COACH_HOOK[coachTone()]; return h[hashPick(reviewRecord.id + ':' + k, h.length)]; };
+const chance = m => [Math.round(m.before), Math.round(m.after)];
+// everything a step says about the current position: one source for the side panel and for the phone
+function stepView() {
+  if (reviewTab === 'moves') {
+    const vi = viewIndex();
+    if (!vi) return { title: 'Начальная позиция', text: COACH_START[coachTone()], acts: [] };
+    const k = vi - 1, m = anView.moves[k], b = bestMoveSAN(k), own = reviewRecord.mode !== 'ai' || m.col === reviewRecord.human;
+    const text = own && ERR.includes(m.cls) && b ? `${hookLine(k)} ${whyBad(k).text} Сильнее было <b class="san">${figurine(b.san)}</b>.` : coachLine(k);
+    return { cls: m.cls, title: CLS[m.cls].name, text, acts: [] };
+  }
+  const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
+  if (!list.length) {
+    return { mood: 'happy', title: train ? 'Тренировать нечего' : 'Ровная партия', text: train ? 'В этой партии нет ошибок, которые стоит переиграть.' : 'Ни одной серьёзной ошибки. Можно спокойно пролистать все ходы.', acts: [['moves', 'Все ходы', 1]] };
+  }
+  if (train && trainIdx >= list.length) {
+    const n = list.filter(m => solvedPlies().includes(m.ply)).length;
+    return { mood: n === list.length ? 'happy' : '', title: `Решено ${n} из ${list.length}`, text: n === list.length ? 'Все ошибки этой партии исправлены.' : 'Остальные позиции можно попробовать ещё раз.',
+      acts: [reviewRecord.imported ? ['moves', 'Все ходы', 1] : ['rematch', 'Реванш', 1], ['again', 'Пройти заново']] };
+  }
+  const i = train ? trainIdx : momentIdx, m = list[i], k = m.ply - 1, last = i === list.length - 1;
+  const kicker = `${train ? 'Задача' : 'Момент'} ${i + 1} из ${list.length}`;
+  const next = train ? ['tnext', last ? 'Закончить' : 'Дальше'] : ['next', !last ? 'Дальше' : trainList().length ? 'К тренировке' : 'Все ходы'];
+  if (trying) {
+    const t = trying, side = states[k].turn === 'w' ? 'белых' : 'чёрных';
+    if (t.done) return { kicker, cls: 'best', mood: t.good ? 'happy' : '', title: t.good ? 'Верно!' : `Лучше было ${figurine(bestMoveSAN(k).san)}`, text: t.text, acts: [[...next, 1]] };
+    return { kicker, mood: t.busy ? '' : t.shown ? 'sad' : '', title: `Найдите ход ${side}`, text: t.busy ? 'Проверяю…' : t.text || `В партии было <b class="san">${figurine(history[k].san)}</b>. ${whyBad(k).text}`,
+      acts: [['hint', 'Подсказка'], ['reveal', 'Показать ответ']] };
+  }
+  if (!ERR.includes(m.cls)) return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: coachLine(k), acts: [[...next, 1]] };
+  if (momentMode === 'answer') return { kicker, cls: 'best', title: `Лучше было ${figurine(bestMoveSAN(k).san)}`, text: whyGood(k), chance: [Math.round(m.after), Math.round(m.before)], acts: [[...next, 1], ['look', 'Назад к ошибке']] };
+  return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: `${hookLine(k)} ${whyBad(k).text}`, chance: chance(m),
+    acts: [['try', 'Найти ход лучше', 1], ['answer', 'Показать ответ'], next] };
+}
+const stepMood = v => v.mood ?? COACH_MOOD[v.cls] ?? '';
+const actsHTML = acts => {
+  const btn = ([go, label, main]) => `<button class="${main ? 'primary' : 'secondary'}" data-rev="${go}">${label}</button>`;
+  return acts.filter(a => a[2]).map(btn).join('') + (acts.some(a => !a[2]) ? `<div class="acts-row">${acts.filter(a => !a[2]).map(btn).join('')}</div>` : '');
+};
+const revActs = () => (!anView ? [] : reviewTab === 'report' ? [keyMoments().length ? ['moments', 'Смотреть моменты', 1] : ['moves', 'Смотреть ходы', 1]] : stepView().acts);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-rev]');
+  if (!b || phase !== 'review') return;
+  const go = b.dataset.rev;
+  if (STEPS[go] || go === 'moves') setStep(go);
+  else if (go === 'moment') showMoment(+b.dataset.i);
+  else if (go === 'try') startTry(keyMoments()[momentIdx].ply - 1, 'moment');
+  else if (go === 'answer') { leaveTry(); momentMode = 'answer'; viewIdx = keyMoments()[momentIdx].ply - 1; render(); }
+  else if (go === 'look') showMoment(momentIdx);
+  else if (go === 'next') { if (momentIdx < keyMoments().length - 1) showMoment(momentIdx + 1); else setStep(trainList().length ? 'train' : 'moves'); }
+  else if (go === 'tnext') { trainIdx++; showTask(); }
+  else if (go === 'again') { reviewRecord.solved = []; saveProfile(); trainIdx = 0; showTask(); }
+  else if (go === 'rematch') startGame(rematchCfg(reviewRecord));
+  else if (!trying || trying.busy || trying.done) return;
+  else if (go === 'reveal') revealTry();
+  else if (go === 'hint') {
+    const from = bestMoveSAN(trying.k).move.from;
+    trying.hint = true; trying.text = 'Ходите этой фигурой.'; trying.shown = null;
+    clearMarks(); toggleMark(from, from, '#6fbf4a');
+    render();
+  }
+});
+
+const waitView = () => ({ acts: [], ...(anState.status === 'failed'
+  ? { title: 'Нет движка', text: 'Stockfish не загрузился, без него мне нечего сказать. Проверьте интернет.' }
+  : { title: 'Смотрю партию…', text: `Жду, пока Stockfish досчитает: ${anState.done} из ${anState.total}.` }) });
+// phone: the coach stands above the board, because the side panel is not on the screen
 function renderCoachBar() {
-  const el = $('coachbar');
-  const on = phase === 'review' && !!states;
+  const el = $('coachbar'), on = phase === 'review' && !!states && reviewTab !== 'report';
   el.classList.toggle('on', on);
   if (!on) return;
-  const vi = viewIndex();
-  let top, txt, mood = '';
-  if (anState.status === 'failed') { top = 'Нет движка'; txt = 'Stockfish не загрузился, без него мне нечего сказать. Проверь интернет.'; }
-  else if (!anView) { top = 'Смотрю партию…'; txt = `Жду, пока Stockfish досчитает: ${anState.done} из ${anState.total}.`; }
-  else if (vi === 0) { top = 'Начальная позиция'; txt = COACH_START[coachTone()]; }
-  else {
-    const mv = anView.moves[vi - 1];
-    top = `${clsBadge(mv.cls)}<span>${figurine(history[vi - 1].san)} — ${CLS[mv.cls].short}</span>`;
-    txt = coachLine(vi - 1);
-    mood = COACH_MOOD[mv.cls];
-  }
-  el.innerHTML = `${coachAvatar(mood)}<div class="cbub"><div class="ctop">${top}<span class="who">${COACH_NAME}</span></div><div class="ctxt">${txt}</div></div>`;
+  const v = anView ? stepView() : waitView();
+  el.innerHTML = `${coachAvatar(stepMood(v))}<div class="cbub"><div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div></div>`;
 }
+
 function hashPick(seed, n) {
   let h = 2166136261;
   for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -3893,12 +4163,11 @@ function coachLine(k) {
   const b = bestMoveSAN(k);
   const bestUseful = b && b.san !== h.san;
   const vars = {
-    move: `<b>${figurine(h.san)}</b>`,
-    best: bestUseful ? `<b>${figurine(b.san)}</b>` : '',
+    move: `<b class="san">${figurine(h.san)}</b>`,
+    best: bestUseful ? `<b class="san">${figurine(b.san)}</b>` : '',
     piece: PIECE_ACC[h.move.piece[1]],
     drop: Math.round(mv.loss) + '%',
   };
-  const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
   let pool;
   if (h.san.endsWith('#')) {
     pool = COACH_LINES[tone][mine ? 'mateGiven' : 'mateTaken'];
@@ -3938,6 +4207,7 @@ document.addEventListener('click', e => {
 
 // ----- navigation through moves -----
 function goTo(idx) {
+  if (trying) leaveTry();
   idx = Math.max(0, Math.min(states.length - 1, idx));
   const prev = viewIndex();
   if (idx === prev) return;
@@ -3974,6 +4244,7 @@ function render(animMove) {
   gl.classList.toggle('mode-setup', phase === 'setup');
   gl.classList.toggle('mode-play', phase === 'play');
   gl.classList.toggle('mode-review', phase === 'review');
+  for (const k of ['report', 'moments', 'train', 'moves']) gl.classList.toggle('step-' + k, phase === 'review' && reviewTab === k);
   setTopTitle();
   renderVenue();
   renderBoard(animMove);
@@ -3985,7 +4256,8 @@ function render(animMove) {
 
 function renderBoard(animMove) {
   const idx = viewIndex();
-  const real = states[idx];
+  const shown = trying && trying.shown; // the move just tried in the review
+  const real = shown ? shown.state : states[idx];
   const pre = premoves.length > 0 && phase === 'play' && isLive();
   const s = pre ? { ...real, board: premoveBoard() } : real;
   const preSq = new Set(pre ? premoves.flatMap(m => [m.from, m.to]) : []);
@@ -3996,10 +4268,12 @@ function renderBoard(animMove) {
     if (premoving) targets = new Map(premoveTargets(selected).filter(q => !s.board[q] || s.board[q][0] !== game.human).map(q => [q, {}]));
     else targets = new Map(legal.filter(m => m.from === selected).map(m => [m.to, m]));
   }
-  const last = idx > 0 && prefs.highlight ? history[idx - 1].move : null;
+  const lastMove = shown ? shown.move : idx > 0 ? history[idx - 1].move : null;
+  const last = prefs.highlight ? lastMove : null;
   const checkSq = inCheck(real) ? kingSq(real.board, real.turn) : -1;
   const fallen = lostKing(idx);
-  const reviewCls = phase === 'review' && anView && idx > 0 ? anView.moves[idx - 1].cls : null;
+  const before = trying || (reviewTab === 'moments' && momentMode === 'answer'); // the position before the mistake has no verdict
+  const reviewCls = phase !== 'review' ? null : shown ? shown.cls : anView && idx > 0 && !before ? anView.moves[idx - 1].cls : null;
   const frag = document.createDocumentFragment();
   for (let i = 0; i < 64; i++) {
     const sq = flipped ? 63 - i : i;
@@ -4028,7 +4302,7 @@ function renderBoard(animMove) {
       h.className = (p || targets.get(sq).flag === 'ep') ? 'hint cap' : 'hint';
       d.appendChild(h);
     }
-    if (reviewCls && sq === history[idx - 1].move.to) {
+    if (reviewCls && sq === lastMove.to) {
       d.insertAdjacentHTML('beforeend', `<div class="sqbadge">${clsBadge(reviewCls)}</div>`);
     }
     frag.appendChild(d);
@@ -4059,9 +4333,12 @@ function arrowSVG(from, to, color) {
 function renderArrows() {
   let svg = '';
   const idx = viewIndex();
-  if (phase === 'review' && anView && idx > 0) {
-    const c = anView.moves[idx - 1].cls;
-    if (!['best', 'brilliant', 'great', 'book'].includes(c)) {
+  if (phase === 'review' && anView && !trying) {
+    if (reviewTab === 'moments' && keyMoments().length) {
+      const m = keyMoments()[momentIdx], b = bestMoveSAN(m.ply - 1);
+      if (momentMode === 'answer') svg = arrowSVG(b.move.from, b.move.to, '#6fbf4a');
+      else if (ERR.includes(m.cls)) svg = whyBad(m.ply - 1).arrows.map(([a, z]) => arrowSVG(a, z, '#e0503c')).join('');
+    } else if (reviewTab === 'moves' && idx > 0 && !['best', 'brilliant', 'great', 'book'].includes(anView.moves[idx - 1].cls)) {
       const b = bestMoveSAN(idx - 1);
       if (b) svg = arrowSVG(b.move.from, b.move.to, '#6fbf4a');
     }
@@ -4076,13 +4353,12 @@ function renderEval() {
   const idx = viewIndex();
   let v = 0, known = false;
   if (an && an.ev && an.ev[idx] != null) { v = an.ev[idx]; known = true; }
-  else if (anState.status === 'running' && reviewRecord.__partial) { /* not used */ }
   const wp = known ? winPct(v) : 50;
   bar.classList.toggle('flipped', flipped);
   $('evalFill').style.height = wp + '%';
   const lbl = $('evalLbl');
   if (!known) { lbl.textContent = ''; return; }
-  const txt = fmtEval(v).replace('+', '').replace('−', '');
+  const x = Math.abs(v) / 100, txt = Math.abs(v) >= MATE - 1000 ? fmtEval(v).replace('−', '') : x < 10 ? x.toFixed(1) : String(Math.round(x));
   const whiteAhead = v >= 0;
   lbl.textContent = txt;
   lbl.style.color = whiteAhead ? '#1b1a18' : '#f1f0ec';
@@ -4147,8 +4423,9 @@ function playerHTML(col) {
   if (times[col] < 20000) cls.push('low');
   const showClock = phase === 'play' && game.tc;
   const thinkingHere = thinking && current().turn === col;
+  const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active); // a running clock says it already
   return `${info.ava}
-    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
+    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
     ${showClock ? `<div class="${cls.join(' ')}">${active ? icon('clock') : ''}${fmtTime(times[col])}</div>` : ''}`;
 }
 
@@ -4195,25 +4472,22 @@ function renderPanel() {
   $('panelPlay').classList.toggle('hidden', phase !== 'play');
   $('panelReview').classList.toggle('hidden', phase !== 'review');
   $('panelFoot').classList.toggle('hidden', phase === 'setup');
-  if (phase === 'setup') { renderSetup(); return; }
+  renderSteps();
+  renderTimeline();
+  if (phase === 'setup') { fitBoard(); renderSetup(); return; } // fitBoard drops a size left from the phone layout
   if (phase === 'play') renderPlayPanel();
   else renderReviewPanel();
 
   const vi = viewIndex(), last = states.length - 1;
   $('navFirst').disabled = $('navPrev').disabled = vi === 0;
   $('navNext').disabled = $('navLast').disabled = vi === last;
-  $('controlsPlay').classList.toggle('hidden', !(phase === 'play' && !over));
   $('controlsOver').classList.toggle('hidden', !(phase === 'play' && over));
-  $('controlsReview').classList.toggle('hidden', phase !== 'review');
-  $('revRematchBtn').classList.toggle('hidden', !!(reviewRecord && reviewRecord.imported));
-  $('undoBtn').classList.toggle('hidden', !!game.rated);
-  $('undoBtn').disabled = !history.length || !!over;
-  $('resignBtn').disabled = !history.length || !!over;
+  $('undoBtn').classList.toggle('hidden', phase !== 'play' || !!game.rated || !!over);
+  $('undoBtn').disabled = !history.length;
   $('analyseBtn').disabled = !lastRecord;
   renderDock();
 }
 
-// phone layout: arrows and a one-line move verdict stay pinned at the bottom of the screen
 function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
@@ -4225,7 +4499,7 @@ function setTopTitle() {
 // phone: horizontal move list above the board
 function renderStrip() {
   const el = $('mstrip');
-  const show = screen === 'game' && phase !== 'setup' && !!states;
+  const show = screen === 'game' && !!states && (phase === 'play' || (phase === 'review' && reviewTab === 'moves'));
   el.classList.toggle('on', show);
   if (!show) return;
   const cur = viewIndex() - 1;
@@ -4258,29 +4532,20 @@ function renderDock() {
   renderStrip();
   if (!on) return;
   const vi = viewIndex(), last = states.length - 1;
-  let coach = '';
-  if (phase === 'review') {
-    if (anState.status === 'running') {
-      coach = `<div class="mcoach">${icon('fish')}<div class="t">Stockfish анализирует… ${anState.done} / ${anState.total}</div></div>`;
-    } else if (anView) {
-      const ev = reviewRecord.analysis.ev[vi];
-      const pill = `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>`;
-      if (vi === 0) {
-        coach = `<div class="mcoach">${icon('fish')}<div class="t">Начальная позиция<div class="s">Листайте ходы стрелками ниже</div></div>${pill}</div>`;
-      } else {
-        const mv = anView.moves[vi - 1];
-        coach = `<div class="mcoach">${clsBadge(mv.cls)}<div class="t">${figurine(history[vi - 1].san)} — ${CLS[mv.cls].short}<div class="s quote">${coachLine(vi - 1)}</div></div>${pill}</div>`;
-      }
-    }
-  }
   const act = (go, ic, label, dis, cls = '') => `<button data-go="${go}" class="${cls}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
   const prev = act('prev', 'chevL', 'Назад', vi === 0, 'nav'), next = act('next', 'chevR', 'Вперёд', vi === last, 'nav');
   let acts;
-  if (phase === 'review') acts = act('flip', 'flip', 'Доска') + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
+  const more = `<button class="moreBtn" aria-label="Ещё" aria-haspopup="menu">${icon('more')}<span>Ещё</span></button>`;
+  if (phase === 'review') acts = reviewTab !== 'moves' ? '' : more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
   else if (!over) acts = act('flip', 'flip', 'Доска') + (game.rated ? '' : act('undo', 'undo', 'Отменить', !history.length)) + act('resign', 'flag', 'Сдаться', !history.length) + prev + next;
-  else acts = act('analyse', 'search', 'Анализ', !lastRecord, 'teal') + act('rematch', 'refresh', 'Реванш', false, 'accent') + act('new', 'plus', 'Новая') + prev + next;
-  // the coach's comment now lives above the board (#coachbar) on every screen size
-  dock.innerHTML = `<div class="dock-acts">${acts}</div>`;
+  else acts = act('analyse', 'search', 'Анализ', !lastRecord) + act('rematch', 'refresh', 'Реванш') + act('new', 'plus', 'Новая') + prev + next;
+  const story = phase === 'review' && reviewTab !== 'moves';
+  dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts">${acts}</div>`;
+  if (story) { // the menu button closes the last row
+    const row = dock.querySelector('.acts-row') || dock.firstChild;
+    if (row === dock.firstChild) row.classList.add('one');
+    row.insertAdjacentHTML('beforeend', `<button class="secondary moreBtn" aria-label="Ещё" aria-haspopup="menu">${icon('more')}</button>`);
+  }
   document.body.style.setProperty('--dock-h', dock.offsetHeight + 'px');
   fitBoard();
 }
@@ -4310,7 +4575,7 @@ function fitBoard() {
   const rb = $('rivalBar');
   rb.classList.remove('fits');
   const dockPinned = getComputedStyle($('mdock')).position === 'fixed';
-  const used = safeTop + h(document.querySelector('.mtop')) + h($('mstrip')) + h($('coachbar')) + 2 * 52 + (dockPinned ? h($('mdock')) : 0) + 6;
+  const used = safeTop + h(document.querySelector('.mtop')) + h($('stepsTop')) + h($('mstrip')) + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + (phase === 'review' ? h($('timeline')) + 10 : 0) + (dockPinned ? h($('mdock')) + 12 : 6);
   const evalW = phase === 'review' ? 28 : 0;
   const spare = viewH - used - Math.min(680, window.innerWidth);
   rb.classList.toggle('fits', phase === 'play' && spare >= 92);
@@ -4350,17 +4615,6 @@ const OPENING_NOTES = {
   'Шотландская партия': 'Белые вскрывают центр сразу', 'Лондонская система': 'Простая и прочная расстановка', 'Защита Бенони': 'Чёрные бьют по центру с фланга', 'Защита двух коней': 'Острая игра вокруг поля f7', 'Защита Нимцовича': 'Слон связывает коня c3',
 };
 const openingNote = n => OPENING_NOTES[n] || OPENING_NOTES[n.split(':')[0]] || (OPENING_NOTES[n.split(' ')[0]] || '');
-// who is ahead in pieces, move by move, from the side at the bottom of the board
-function renderMaterial() {
-  const me = game.mode === 'ai' ? game.human : 'w', d = states.map(s => Math.round((materialOf(s.board, me) - materialOf(s.board, opp(me))) / 100));
-  const W = 400, H = 44, n = Math.max(20, d.length - 1), top = Math.max(5, ...d.map(Math.abs)), x = i => (i / n * W).toFixed(1), y = v => (H / 2 - v / top * (H / 2 - 4)).toFixed(1);
-  let line = `M0 ${y(d[0])}`;
-  for (let i = 1; i < d.length; i++) line += `H${x(i)}V${y(d[i])}`;
-  const end = x(d.length - 1), v = d[viewIndex()], col = v > 0 ? 'var(--win)' : v < 0 ? 'var(--loss)' : 'var(--muted)';
-  $('mat').innerHTML = `<div class="mat-t"><span>Перевес в фигурах</span><b style="color:${col}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b></div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Перевес в фигурах по ходам"><path d="M0 ${H / 2}H${W}" stroke="rgba(255,255,255,.12)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-    <path d="${line}V${H / 2}H0z" fill="${col}" opacity=".16"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M${x(viewIndex())} 0V${H}" stroke="rgba(255,255,255,.35)" vector-effect="non-scaling-stroke"/></svg>`;
-}
 const scoreWith = lv => botGames().filter(g => g.level === lv).reduce((a, g) => (a[g.result]++, a), { win: 0, loss: 0, draw: 0 });
 function ratingStake(lv) {
   const exp = 1 / (1 + Math.pow(10, (botOf(lv).rating - profile.rating) / 400));
@@ -4372,11 +4626,8 @@ const duelCells = (lv, rated) => {
     ? `<div><span>Победа</span><b class="w">+${k.win}</b></div><div><span>Поражение</span><b class="l">${k.loss ? '−' + k.loss : 0}</b></div>`
     : '<div class="wide"><span>Тренировка</span><b class="s">Рейтинг не меняется</b></div>');
 };
-function renderDuel() {
-  $('duel').innerHTML = game.mode === 'ai' ? duelCells(game.level, game.rated) : '';
-}
 function renderVenue() {
-  const el = $('venue'), on = screen === 'game' && !!game, ai = on && game.mode === 'ai', key = ai ? game.level : '0';
+  const el = $('venue'), on = screen === 'game' && !!game && phase !== 'review', ai = on && game.mode === 'ai', key = ai ? game.level : '0';
   el.classList.toggle('on', on);
   if (!on || el.dataset.key === key) return;
   el.dataset.key = key;
@@ -4386,27 +4637,17 @@ function renderVenue() {
 
 function renderPlayPanel() {
   renderRival();
-  const on = openingName(viewIndex());
-  $('openCard').innerHTML = `${icon('book')}<div class="tx"><b>${on ? esc(on) : 'Начальная позиция'}</b><span>${on ? openingNote(on) : 'Займите центр и выведите фигуры'}</span></div>`;
-  renderMaterial();
-  renderDuel();
-
-  const el = $('status');
-  const s = current();
-  el.className = 'status';
+  const on = openingName(viewIndex()), s = current();
   if (over) {
     const score = !over.winner ? '½–½' : over.winner === 'w' ? '1–0' : '0–1';
     const who = !over.winner ? 'Ничья' : over.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
-    el.innerHTML = `${icon(!over.winner ? 'half' : 'trophy')}${who} (${score}) — ${esc(over.reason)}`;
+    $('openCard').innerHTML = `${icon(!over.winner ? 'half' : 'trophy')}<div class="tx"><b>${who}, ${score}</b><span>${esc(over.reason)}</span></div>`;
   } else {
-    let txt;
-    if (thinking) txt = `${esc(botOf(game.level).name)} думает…`;
-    else if (game.mode === 'ai') txt = s.turn === game.human ? 'Ваш ход' : 'Ход компьютера';
-    else txt = `Ход ${s.turn === 'w' ? 'белых' : 'чёрных'}`;
-    if (inCheck(s)) { txt += ' — шах!'; el.classList.add('check'); }
-    el.innerHTML = `<span class="dot ${s.turn}"></span>${txt}`;
+    $('openCard').innerHTML = `${icon('book')}<div class="tx"><b>${on ? esc(on) : 'Начальная позиция'}</b><span>${on ? openingNote(on) : 'Займите центр и выведите фигуры'}</span></div>`;
   }
-  el.insertAdjacentHTML('beforeend', `<span class="mode-tag">${tcLabel(game)}${game.mode === 'ai' ? (game.rated ? ', рейтинг' : ', тренировка') : ''}</span>`);
+  // whose move it is: shown on the player bars, spoken here
+  const say = over ? '' : (game.mode === 'ai' ? (s.turn === game.human ? 'Ваш ход' : `${botOf(game.level).name} думает`) : `Ход ${s.turn === 'w' ? 'белых' : 'чёрных'}`) + (inCheck(s) ? ', шах' : '');
+  if ($('status').textContent !== say) $('status').textContent = say;
 
   const mv = $('moves');
   if (!history.length) {
@@ -4428,64 +4669,44 @@ function playerAva(col) {
   return pieceAvatar(col);
 }
 
-function evalGraphSVG(width, height) {
-  const an = reviewRecord.analysis;
-  const n = states.length - 1;
-  const W = width, H = height;
-  const xs = i => (n ? i / n * W : 0);
-  const ys = v => H - winPct(v) / 100 * H;
-  let d = `M0,${H} `;
-  for (let i = 0; i <= n; i++) d += `L${xs(i).toFixed(1)},${ys(an.ev[i]).toFixed(1)} `;
-  d += `L${W},${H} Z`;
-  let marks = '';
-  if (anView) {
-    anView.moves.forEach((m, k) => {
-      if (['brilliant', 'great', 'mistake', 'miss', 'blunder'].includes(m.cls)) {
-        marks += `<circle cx="${xs(k + 1).toFixed(1)}" cy="${ys(an.ev[k + 1]).toFixed(1)}" r="3.6" fill="${CLS[m.cls].color}" stroke="#2e3432" stroke-width="1.5"/>`;
-      }
-    });
+// the whole game as one line under the board; only the key moments are marked
+function renderTimeline() {
+  const el = $('timeline'), on = phase === 'review' && !!states;
+  el.classList.toggle('on', on);
+  if (!on) return;
+  if (!anView) {
+    const pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
+    el.innerHTML = `<div class="tl-wait"><div style="width:${pct}%"></div></div>`;
+    return;
   }
-  const cx = xs(viewIndex());
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График оценки">
-    <rect width="${W}" height="${H}" fill="#1a1f1d"/>
-    <path d="${d}" fill="#f4ecd2"/>
-    <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#8a8782" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>
-    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#ffcb52" stroke-width="2"/>
-    ${marks}</svg>`;
+  const an = reviewRecord.analysis, n = states.length - 1, W = el.clientWidth || 600, H = el.clientHeight || 56;
+  const xs = i => (n ? 8 + i / n * (W - 16) : 8), ys = v => H - 5 - winPct(v) / 100 * (H - 10);
+  let d = `M0 ${H}V${ys(an.ev[0]).toFixed(1)}`;
+  for (let i = 0; i <= n; i++) d += `L${xs(i).toFixed(1)} ${ys(an.ev[i]).toFixed(1)}`;
+  d += `H${W}V${H}z`;
+  const cx = xs(viewIndex()).toFixed(1);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График оценки по ходам">
+    <rect width="${W}" height="${H}" fill="#1a1f1d"/><path d="${d}" fill="#f4ecd2"/><path d="M0 ${H / 2}H${W}" stroke="#8a8782" stroke-dasharray="3 3" opacity=".6"/>
+    <path d="M${cx} 0V${H}" stroke="#e0503c" stroke-width="2"/>${keyMoments().map(m =>
+    `<circle cx="${xs(m.ply).toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, ys(an.ev[m.ply]))).toFixed(1)}" r="6" fill="${CLS[m.cls].color}" stroke="#1a1f1d" stroke-width="2"/>`).join('')}</svg>`;
+}
+$('timeline').addEventListener('click', e => {
+  if (!anView) return;
+  const r = $('timeline').getBoundingClientRect(), n = states.length - 1, at = (e.clientX - r.left - 8) / (r.width - 16) * n, near = r.width ? 12 / (r.width - 16) * n : 0;
+  const i = keyMoments().findIndex(m => Math.abs(m.ply - at) <= near);
+  if (i >= 0) showMoment(i); else navTo(Math.round(at));
+});
+
+function renderSteps() {
+  const btn = (k, label) => `<button data-rev="${k}" class="${reviewTab === k ? 'on' : ''}" ${reviewTab === k ? 'aria-current="step"' : ''} ${!anView && k !== 'report' ? 'disabled' : ''}>${label}</button>`;
+  const html = phase !== 'review' ? '' : Object.entries(STEPS).map(([k, t]) => btn(k, t)).join(icon('chevR')) +
+    `<button data-rev="moves" class="all${reviewTab === 'moves' ? ' on' : ''}">Все ходы</button>`;
+  $('stepsTop').innerHTML = $('revSteps').innerHTML = html;
+  $('stepsTop').classList.toggle('on', phase === 'review');
 }
 
-function bindGraph(el) {
-  el.onclick = e => {
-    const r = el.getBoundingClientRect();
-    const n = states.length - 1;
-    goTo(Math.round((e.clientX - r.left) / r.width * n));
-  };
-}
-
-// the best move and the costliest mistakes; in a game against a bot only the player's own
-function keyMoments() {
-  const r = reviewRecord, own = anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => r.mode !== 'ai' || m.col === r.human), out = [];
-  const best = own.find(m => m.cls === 'brilliant') || own.find(m => m.cls === 'great');
-  if (best) out.push({ ...best, text: best.cls === 'brilliant' ? 'Жертва, которая работает' : 'Единственный сильный ход' });
-  const bad = own.filter(m => ['blunder', 'mistake', 'miss'].includes(m.cls)).sort((a, b) => b.loss - a.loss).slice(0, 2);
-  for (const m of bad) {
-    const b = bestMoveSAN(m.ply - 1);
-    out.push({ ...m, text: b ? `Сильнее было ${figurine(b.san)}` : CLS[m.cls].name });
-  }
-  return out.sort((a, b) => a.ply - b.ply);
-}
-
-function renderReviewPanel() {
-  const r = reviewRecord;
-  const d = fmtDate(r.date, 'long');
-  const on = openingName(viewIndex()) || r.opening;
-  $('revSub').innerHTML = `${d} · ${esc(playerName('w'))} — ${esc(playerName('b'))}${on ? ' · ' + esc(on) : ''}`;
-  document.querySelectorAll('#panelReview .tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === reviewTab));
-  $('tabReport').classList.toggle('hidden', reviewTab !== 'report');
-  $('tabMoves').classList.toggle('hidden', reviewTab !== 'moves');
-
-  // ----- report tab -----
-  const rep = $('tabReport');
+function renderReport() {
+  const r = reviewRecord, rep = $('tabReport');
   if (anState.status === 'failed') {
     rep.innerHTML = `<div class="an-card an-progress">
       <div class="big-ic t-rose">${icon('alert')}</div>
@@ -4493,7 +4714,9 @@ function renderReviewPanel() {
       <div class="d">Движок загружается из интернета (cdnjs). Проверьте подключение и попробуйте ещё раз.</div>
       <div style="margin-top:14px"><button class="primary" id="anRetry">${icon('refresh')}Повторить</button></div></div>`;
     $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
-  } else if (anState.status === 'running' || (!anView && anState.status !== 'done')) {
+    return;
+  }
+  if (!anView) {
     const pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
     const loading = SF.state === 'loading' || SF.state === 'idle';
     rep.innerHTML = `<div class="an-card an-progress">
@@ -4502,71 +4725,58 @@ function renderReviewPanel() {
       <div class="d">${loading ? 'Это займёт несколько секунд' : `Позиция ${anState.done} из ${anState.total}`}</div>
       <div class="bar"><div style="width:${pct}%"></div></div>
       <div class="d">${pct}%</div></div>
-      <div class="an-actions"><button class="secondary" id="anToMoves">${icon('list')}Смотреть ходы, пока идёт анализ</button></div>`;
-    $('anToMoves').onclick = () => { reviewTab = 'moves'; render(); };
-  } else {
-    const acc = anView.acc, cnt = anView.counts;
-    let rows = '';
-    for (const c of CLS_ORDER) {
-      const a = cnt.w[c] || 0, b = cnt.b[c] || 0;
-      if (!a && !b) continue;
-      rows += `<tr><td class="n" style="color:${a ? CLS[c].color : 'var(--faint)'}">${a}</td>
-        <td class="lab">${clsBadge(c)}<span class="t">${CLS[c].name}</span></td>
-        <td class="n" style="color:${b ? CLS[c].color : 'var(--faint)'}">${b}</td></tr>`;
-    }
-    const ring = col => {
-      const v = acc[col], L = 2 * Math.PI * 44;
-      return `<div class="acc-side"><div class="acc-ring ${v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'low'}">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" stroke-dasharray="${(v / 100 * L).toFixed(1)} ${L.toFixed(1)}" style="--len:${L.toFixed(1)}"/></svg>${playerAva(col)}</div>
-        <div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div>`;
-    };
-    const keys = keyMoments();
-    rep.innerHTML = `
-      <div class="an-card coach-card">
-        <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="bubble"><span class="who">${COACH_NAME} · тренер</span>${coachSummary()}</div></div>
-        ${coachToneSwitch()}
-      </div>
-      <div class="an-card acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
-      <div class="graph" id="graphReport"></div>
-      ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments">${keys.map(k => `
-        <button class="moment" data-ply="${k.ply}"><div class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, r.mode === 'ai' && r.human === 'b')}</div>
-          <span class="tx"><span class="mo-t">${clsBadge(k.cls)}<b>${Math.ceil(k.ply / 2)}${k.ply % 2 ? '.' : '…'} ${figurine(history[k.ply - 1].san)}</b></span><span>${k.text}</span></span></button>`).join('')}</div>` : ''}
-      <div class="an-title">Все ходы</div>
-      <div class="an-card" style="padding:8px 10px;margin-top:8px"><table class="cls-table">${rows}</table></div>
-      <div class="an-actions"><button class="primary" id="startReview">${icon('play')}Начать разбор</button></div>`;
-    rep.querySelectorAll('.moment').forEach(b => b.onclick = () => { reviewTab = 'moves'; const p = +b.dataset.ply; if (viewIndex() === p) render(); else goTo(p); });
-    const g = $('graphReport');
-    g.innerHTML = evalGraphSVG(g.clientWidth || 380, 80);
-    bindGraph(g);
-    $('startReview').onclick = () => { reviewTab = 'moves'; viewIdx = 0; goTo(1); };
+      <div class="an-actions"><button class="secondary" data-rev="moves">${icon('list')}Смотреть ходы, пока идёт анализ</button></div>`;
+    return;
   }
+  const acc = anView.acc, cnt = anView.counts;
+  let rows = '';
+  for (const c of CLS_ORDER) {
+    const a = cnt.w[c] || 0, b = cnt.b[c] || 0;
+    if (!a && !b) continue;
+    rows += `<tr><td class="n" style="color:${a ? CLS[c].color : 'var(--faint)'}">${a}</td>
+      <td class="lab">${clsBadge(c)}<span class="t">${CLS[c].name}</span></td>
+      <td class="n" style="color:${b ? CLS[c].color : 'var(--faint)'}">${b}</td></tr>`;
+  }
+  const ring = col => {
+    const v = acc[col], L = 2 * Math.PI * 44;
+    return `<div class="acc-side"><div class="acc-ring ${v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'low'}">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" stroke-dasharray="${(v / 100 * L).toFixed(1)} ${L.toFixed(1)}" style="--len:${L.toFixed(1)}"/></svg>${playerAva(col)}</div>
+      <div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div>`;
+  };
+  const keys = keyMoments(), kind = m => (m.cls === 'brilliant' ? 'Жертва, которая работает' : m.cls === 'great' ? 'Единственный сильный ход' : CLS[m.cls].name);
+  rep.innerHTML = `
+    <div class="say rep-say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="bubble">${coachSummary()}</div></div>
+    <div class="an-card acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
+    ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments">${keys.map((k, i) => `
+      <button class="moment" data-rev="moment" data-i="${i}"><div class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, r.mode === 'ai' && r.human === 'b')}</div>
+        <span class="tx"><span class="mo-t">${clsBadge(k.cls)}<b>${moveNo(k.ply)}</b></span><span>${kind(k)}</span></span></button>`).join('')}</div>` : ''}
+    <div class="an-title">Все ходы</div>
+    <div class="an-card" style="padding:8px 10px;margin-top:8px;margin-bottom:14px"><table class="cls-table">${rows}</table></div>`;
+}
 
-  // ----- moves tab -----
-  const coach = $('coach');
-  const vi = viewIndex();
-  const say = text => `<div class="say">${coachAvatar()}<div class="bubble"><span class="who">${COACH_NAME}</span>${text}</div></div>`;
-  if (!anView) {
-    coach.innerHTML = say('Жду, пока Stockfish досчитает. Потом поговорим о твоих ходах.');
-    $('graphMoves').innerHTML = '';
-  } else {
-    const an = reviewRecord.analysis;
-    const ev = an.ev[vi];
-    const pill = `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>`;
-    if (vi === 0) {
-      coach.innerHTML = `<div class="coach-top"><div class="head">Начальная позиция</div>${pill}</div>` +
-        say(COACH_START[coachTone()]);
-    } else {
-      const mv = anView.moves[vi - 1], c = CLS[mv.cls];
-      const san = history[vi - 1].san;
-      coach.innerHTML = `<div class="coach-top">${clsBadge(mv.cls, 'lg')}<div class="head">${figurine(san)} — ${c.short}</div>${pill}</div>` + say(coachLine(vi - 1));
+function renderReviewPanel() {
+  const r = reviewRecord, on = r.opening || openingName(states.length - 1);
+  $('revSub').innerHTML = `<b>${esc(playerName('w'))} — ${esc(playerName('b'))}</b><span>${fmtDate(r.date, 'long')}${on ? ' · ' + esc(on) : ''}</span>`;
+  $('tabReport').classList.toggle('hidden', reviewTab !== 'report');
+  $('tabMoves').classList.toggle('hidden', reviewTab === 'report');
+  if (reviewTab === 'report') renderReport();
+  else {
+    const v = anView ? stepView() : waitView();
+    const ev = anView && reviewTab === 'moves' ? r.analysis.ev[viewIndex()] : null;
+    $('coach').innerHTML = `${v.kicker ? `<div class="kick">${v.kicker}</div>` : ''}
+      <div class="coach-top">${v.cls ? clsBadge(v.cls, 'lg') : ''}<div class="head" aria-live="polite">${v.title}</div>${ev != null ? `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>` : ''}</div>
+      <div class="say">${coachAvatar(stepMood(v))}<div class="bubble">${v.text}</div></div>
+      ${v.chance ? `<div class="chance"><span>Шансы на победу</span><b>${v.chance[0]}%</b>${icon('chevR')}<b class="${v.chance[1] < v.chance[0] ? 'l' : 'w'}">${v.chance[1]}%</b></div>` : ''}`;
+    const rm = $('revMoves');
+    rm.classList.toggle('hidden', reviewTab !== 'moves');
+    if (reviewTab === 'moves') {
+      rm.innerHTML = history.length ? movesListHTML(true) : '<div class="empty-moves">В этой партии нет ходов.</div>';
+      scrollMoves(rm);
     }
-    const g = $('graphMoves');
-    g.innerHTML = evalGraphSVG(g.clientWidth || 380, 56);
-    bindGraph(g);
   }
-  const rm = $('revMoves');
-  rm.innerHTML = history.length ? movesListHTML(true) : '<div class="empty-moves">В этой партии нет ходов.</div>';
-  scrollMoves(rm);
+  const acts = revActs();
+  $('revActs').innerHTML = actsHTML(acts);
+  $('revActs').classList.toggle('hidden', !acts.length);
 }
 
 // nine steps from the weakest bot to the engine
@@ -5000,7 +5210,7 @@ boardEl.addEventListener('pointerdown', e => {
   if (!canInteract()) return;
   e.preventDefault();
   premoves = [];
-  const s = current();
+  const s = trying ? states[trying.k] : current();
   const p = s.board[sq];
   if (selected != null && selected !== sq && legal.some(m => m.from === selected && m.to === sq)) {
     tryMove(selected, sq, false);
@@ -5092,20 +5302,22 @@ document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
   });
 });
 
-document.querySelectorAll('#panelReview .tabs button').forEach(b => b.onclick = () => { reviewTab = b.dataset.tab; render(); });
-
 const rematchCfg = src => ({ mode: src.mode, color: src.color || src.human, level: src.level, tc: `${src.tc || 0}+${src.inc || 0}`, rated: src.rated !== false });
 $('startBtn').onclick = () => startGame({ mode: setupOpts.mode, color: setupOpts.color, level: setupOpts.level, tc: setupOpts.time, rated: setupOpts.rated });
 $('rematchBtn').onclick = $('modalRematch').onclick = () => startGame(rematchCfg(game));
-$('revRematchBtn').onclick = () => startGame(rematchCfg(reviewRecord));
-$('newBtn').onclick = $('modalNew').onclick = $('reviewNewBtn').onclick = () => enterSetup();
+$('newBtn').onclick = $('modalNew').onclick = () => enterSetup();
 $('analyseBtn').onclick = $('modalAnalyse').onclick = () => { if (lastRecord) openReview(lastRecord); };
 $('modal').addEventListener('click', e => { if (e.target === $('modal') || e.target.id === 'finHero') $('modal').classList.add('hidden'); });
 $('modalBoard').onclick = () => $('modal').classList.add('hidden');
 $('undoBtn').onclick = undo;
-$('resignBtn').onclick = resign;
-document.querySelectorAll('.flipBtn').forEach(b => b.onclick = () => { flipped = !flipped; render(); });
-const navTo = idx => { if (phase === 'review' && reviewTab === 'report') reviewTab = 'moves'; goTo(idx); };
+const navTo = idx => {
+  if (phase === 'review' && reviewTab !== 'moves') { // browsing leaves the story for the full list
+    leaveTry();
+    reviewTab = 'moves'; momentMode = 'look';
+    if (Math.max(0, Math.min(states.length - 1, idx)) === viewIndex()) { render(); return; }
+  }
+  goTo(idx);
+};
 $('navFirst').onclick = () => navTo(0);
 $('navPrev').onclick = () => navTo(viewIndex() - 1);
 $('navNext').onclick = () => navTo(viewIndex() + 1);
@@ -5118,6 +5330,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
   if (e.key === 'Escape') {
+    if (moreFrom) { closeMore(true); return; }
     if (pendingPromo) { hidePromo(); selected = null; render(); }
     if (premoves.length || hasMarks()) { premoves = []; clearMarks(); renderBoard(); }
     $('modal').classList.add('hidden');
@@ -5129,13 +5342,13 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); navTo(0); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); navTo(states.length - 1); }
   else if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
-  else if (e.key === 'f' && !e.metaKey && !e.ctrlKey) { flipped = !flipped; render(); }
+  else if ((e.key === 'f' || e.code === 'KeyF') && !e.metaKey && !e.ctrlKey) { flipped = !flipped; render(); }
 });
 
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-26.7';
+const APP_VERSION = '2026-12-28.1';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
