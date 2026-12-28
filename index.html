@@ -617,6 +617,13 @@
     transform: translate(-50%, -50%);
   }
   .sqbadge .cb { width: 100%; height: 100%; box-shadow: 0 0 0 max(1.5px, calc(var(--bs) / 8 * .03)) #fff, 0 2px 6px rgba(0,0,0,.45); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
+  /* a brilliant move: its square lights up, then the sign flies into the corner and becomes the usual badge */
+  .brflash { position: absolute; z-index: 7; width: 12.5%; height: 12.5%; pointer-events: none; }
+  .brflash .bg { position: absolute; inset: 0; background: #3cc79f; opacity: .87; }
+  .brflash svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .brflash b { position: absolute; left: 50%; top: 4%; padding: .42em .85em .46em; border-radius: 99px; background: #fff; color: #14a98c; white-space: nowrap;
+    font: 800 max(12px, calc(var(--bs) / 8 * .2))/1 var(--display); box-shadow: 0 2px 7px rgba(14,40,52,.35); transform: translate(-50%, -50%); }
+  .brflash.up b { top: 98%; }
   @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } }
   .arrows { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
   .review-badge {
@@ -856,6 +863,10 @@
   .fig { width: 17px; height: 17px; display: inline-block; background-size: 100%; margin-right: -3px; vertical-align: -3px; }
   .fig[class*=" p-b"] { filter: drop-shadow(0 0 .7px #e6ece9) drop-shadow(0 0 .7px #e6ece9); } /* dark pieces on the dark panel */
   .talk .fig[class*=" p-b"] { filter: none; }
+  html[data-pieces="miami"] .fig { width: 22px; height: 22px; margin-right: -1px; vertical-align: -5px; }
+  html[data-pieces="miami"] .cp { width: 23px; height: 23px; }
+  html[data-pieces="miami"] :is(.fig, .cp)[class*=" p-b"] { filter: brightness(1.5) saturate(.9) drop-shadow(0 0 .6px #dfe6ff) drop-shadow(0 0 .6px #dfe6ff); }
+  html[data-pieces="miami"] .talk .fig { filter: none; }
   .empty-moves { color: var(--muted); padding: 18px 16px; display: flex; gap: 10px; align-items: flex-start; }
   .empty-moves svg.i { color: var(--faint); margin-top: 1px; }
   .navbar { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
@@ -2674,7 +2685,8 @@ function flatPiece(k, small) {
     css += `.p-${k}.classic,html[data-pieces="classic"] .p-${k}:not(.gloss,.flat){background-image:${classic}}\n`;
     css += `.p-${k}.flat,html[data-pieces="flat"] .p-${k}:not(.gloss,.classic){background-image:${url(flatPiece(k), '-3 -6 106 106')}}\n`;
     css += `html[data-pieces="flat"] :is(.fig,.cp).p-${k}.p-${k}{background-image:${url(flatPiece(k, true), NB)}}\n`;
-    css += `.p-${k}.miami,html[data-pieces="miami"] .p-${k}:not(.gloss,.flat,.classic,.fig,.cp,.sil){background-image:url(themes/miami/${k.toLowerCase()}.webp)}\n`; // small signs in the text stay ours: these pictures are too fine for that size
+    css += `.p-${k}.miami,html[data-pieces="miami"] .p-${k}:not(.gloss,.flat,.classic,.sil){background-image:url(themes/miami/${k.toLowerCase()}.webp)}\n`;
+    css += `html[data-pieces="miami"] :is(.fig,.cp).p-${k}.p-${k}{background:url(themes/miami/${k.toLowerCase()}.webp) 50% 54%/132%}\n`;
     css += `.sil.p-${k}.p-${k}.p-${k}{background-image:${url(neoPiece(k, 'badge'), NB)}}\n`;
   }
   css += `.ava.piece-dark .sil.p-bK.p-bK.p-bK{background-image:${url(neoPiece('bK', 'board'), NB)}}\n`; // the black side's own king
@@ -5767,12 +5779,42 @@ function renderBoard(animMove, back) {
     vb.dataset.key = vk;
     vb.innerHTML = reviewCls ? clsBadge(reviewCls) : '';
     if (reviewCls) placeBadge(vb, disp(lastMove.to));
+    const fk = reviewCls === 'brilliant' ? [viewIndex(), lastMove.from, lastMove.to].join() : '';
+    if (brFlash.key !== fk || brFlash.flip !== flipped) {
+      const fresh = brFlash.key !== fk;
+      brFlash.stop();
+      Object.assign(brFlash, { key: fk, flip: flipped });
+      if (fk && fresh && !(animMove && back) && screen === 'game' && fxOn()) brFlash.play(lastMove.to, animMove ? LAND : 0);
+    }
   }
   boardEl.classList.toggle('locked', !interactive);
   $('reviewBadge').classList.toggle('hidden', !(phase === 'play' && !isLive()));
   renderArrows();
   if (animMove && fxOn()) animate(animMove, back);
 }
+
+const brFlash = { key: '', flip: false, el: null,
+  stop() { if (this.el) this.el.remove(); this.el = null; },
+  play(sq, delay) {
+    const d = disp(sq), el = document.createElement('div'), board = boardEl.offsetWidth, HOLD = 1150;
+    el.className = 'brflash' + (d < 8 ? ' up' : '');
+    el.style.left = (d & 7) * 12.5 + '%'; el.style.top = (d >> 3) * 12.5 + '%';
+    const y = d < 8 ? 37 : 64, bang = x => `<path transform="translate(${x} ${y})" d="M-9-28H9L6.500 6h-13zM-7 15H7v13H-7z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+    el.innerHTML = `<div class="bg"></div><svg viewBox="0 0 100 100" aria-hidden="true">${bang(36)}${bang(64)}</svg><b>${CLS.brilliant.name}</b>`;
+    $('sqBadge').after(el);
+    this.el = el;
+    const [bg, sign, name] = el.children, half = name.offsetWidth / 2 + 4, mid = ((d & 7) + .5) * board / 8;
+    name.style.marginLeft = Math.max(half, Math.min(board - half, mid)) - mid + 'px'; // the label never leaves the board
+    const all = HOLD + 330, at = t => t / all, o = { duration: all, delay, fill: 'both' };
+    bg.animate([{ opacity: 0, transform: 'scale(.55)', easing: 'cubic-bezier(.2,.9,.3,1.3)' }, { opacity: .87, transform: 'none', offset: at(170) }, { opacity: .87, transform: 'none', offset: at(HOLD), easing: 'ease-out' }, { opacity: 0, transform: 'none' }], o);
+    sign.animate([{ opacity: 0, transform: 'scale(.2)', easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'scale(1.22)', offset: at(190) }, { opacity: 1, transform: 'none', offset: at(320) },
+      { opacity: 1, transform: 'none', offset: at(HOLD - 60), easing: 'cubic-bezier(.5,0,.3,1)' }, { opacity: 0, transform: `translate(${(d & 7) === 7 ? 20 : 33}%, ${d < 8 ? -10 : -45}%) scale(.4)` }], o);
+    name.animate([{ opacity: 0, transform: 'translate(-50%, -10%) scale(.6)', offset: 0 }, { opacity: 0, transform: 'translate(-50%, -10%) scale(.6)', offset: at(110), easing: 'cubic-bezier(.2,.9,.3,1.3)' }, { opacity: 1, transform: 'translate(-50%, -50%)', offset: at(330) },
+      { opacity: 1, transform: 'translate(-50%, -50%)', offset: at(HOLD - 40), easing: 'ease-in' }, { opacity: 0, transform: 'translate(-50%, -85%) scale(.92)' }], o);
+    setTimeout(() => { if (this.el === el) this.stop(); }, delay + all);
+    dust(sq, ['#ffffff', '#8ff0cf', '#2fc39a'], delay + 40, 12);
+    $('sqBadge').firstChild.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: delay + HOLD + 90, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.4)' });
+  } };
 
 function arrowSVG(from, to, color, flip = flipped) {
   const a = flip ? 63 - from : from, b = flip ? 63 - to : to;
@@ -7705,7 +7747,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.9';
+const APP_VERSION = '2026-12-29.10';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
