@@ -1230,9 +1230,10 @@
     .pz-hero .mini-seg { margin-top: auto; width: 100%; } .pz-hero .mini-seg button { flex: 1; }
     .pz-hero .hero { height: min(66%, 60vw); right: -4%; bottom: 0; } .pz-hero .talk { display: none; }
     .pz-hero .hero.coach-pic { height: 110px; right: 18px; bottom: 18px; } .pz-lv { width: 215px; }
-    .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px; } .th { gap: 9px; padding: 8px; } .th-grid .th-art { width: 46px; } .th .tx b { font-size: 13.5px; } .th .tx span { font-size: 12px; }
+    .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 10px; } .th { gap: 8px; padding: 8px 7px; } .th-grid .th-art { width: 40px; } .th .tx b { font-size: 13.5px; } .th .tx span { font-size: 12px; }
     .pz-charts { grid-template-columns: 1fr; gap: 18px; }
   }
+  @media (max-width: 350px) { .th-grid { grid-template-columns: 1fr; } }
 
   /* ---------- Small-screen polish ---------- */
   @media (max-width: 640px) {
@@ -3561,7 +3562,7 @@ function renderPuzzles() {
     ${tip ? `<button class="act" data-pz="theme" data-t="${tip[0]}">${themeArt(tip[0])}<span class="tx"><small>Совет тренера</small><b>${THEME[tip[0]][0]}</b><span>${tip[1]}</span></span>${icon('chevR')}</button>` : ''}`;
   $('pzThemes').innerHTML = THEME_GROUPS.map(([name, ks]) => `<div class="aw-sub">${name}</div><div class="th-grid">${[...ks].map(k => {
     const h = P.th[k];
-    return `<button class="th" data-pz="theme" data-t="${k}">${themeArt(k)}<span class="tx"><b>${THEME[k][0]}</b><span>${h ? `${h[0]} из ${h[1]}` : 'Новая тема'}</span></span></button>`;
+    return `<button class="th" data-pz="theme" data-t="${k}">${themeArt(k)}<span class="tx"><b>${THEME[k][0].replace('Промежуточный', 'Промежу&shy;точный').replace('Превращение', 'Превра&shy;щение')}</b><span>${h ? `${h[0]} из ${h[1]}` : 'Новая тема'}</span></span></button>`;
   }).join('')}</div>`).join('');
   const today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
   $('pzStats').innerHTML = `<div class="form-nums"><div><b>${P.ok}</b>Решено</div><div><b>${P.all ? Math.round(P.ok / P.all * 100) + '%' : '—'}</b>С первой попытки</div><div><b>${P.best || '—'}</b>Лучший рейтинг</div></div>
@@ -6086,7 +6087,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.8';
+const APP_VERSION = '2026-12-28.9';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
