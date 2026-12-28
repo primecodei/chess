@@ -1398,30 +1398,14 @@
   .bots-head svg.i { width: 28px; height: 28px; flex: none; }
   .bots-head span { margin-left: auto; color: var(--muted); font: 600 14px/1.3 "Onest", system-ui, sans-serif; white-space: nowrap; }
   .bots-head + .ladder { padding-top: 14px; }
-  .net-quick { display: flex; gap: 8px; margin-top: 18px; }
-  .net-quick button { border: none; border-radius: 10px; cursor: pointer; padding: 11px 16px; background: rgba(255,255,255,.42); color: #1d1830; font: 700 16px/1.2 "Onest", system-ui, sans-serif; white-space: nowrap; transition: background .12s; }
-  .net-quick button:hover { background: rgba(255,255,255,.66); }
-  .net-quick button.on { background: #1d1830; color: #fff; }
-  .net-scene .vs, #homeHero.duo .vs { z-index: 3; }
-  .net-scene .vs .go { margin-top: 14px; flex-wrap: nowrap; }
-  .net-scene .vs .go .primary { padding-left: 26px; padding-right: 28px; white-space: nowrap; }
-  .net-scene .vs .go .secondary { white-space: nowrap; }
-  #homeHero.net-scene .vs { max-width: 56%; }
-  #homeHero.net-scene .hero { right: 21%; height: 84%; } #homeHero.net-scene .hero.two { right: 1%; }
-  @media (max-width: 820px) {
-    #homeHero.net-scene .vs { max-width: none; right: 18px; }
-    #homeHero.net-scene .go { flex-direction: row; align-items: stretch; margin-top: 12px; }
-    #homeHero.net-scene .go .primary { flex: 1; padding-left: 12px; padding-right: 12px; }
-    #homeHero.net-scene .go .secondary { flex: none; padding-left: 14px; padding-right: 14px; } #homeHero.net-scene .go .secondary span { display: none; }
-    #homeHero.net-scene .go .secondary svg.i { width: 26px; height: 26px; }
-    #homeHero.net-scene .net-quick { margin-top: 12px; } #homeHero.net-scene .net-quick button { flex: 1; padding: 11px 4px; }
-    #homeHero.net-scene .vs p { max-width: none; }
-    #homeHero.net-scene { height: 344px; } #homeHero.net-scene .hero { left: 6%; right: auto; height: 136px; } #homeHero.net-scene .hero.two { left: auto; right: 6%; }
-    .bots-head { padding: 14px 16px 0; font-size: 17px; gap: 9px; }
-  }
+  #homeHero.duo .vs { z-index: 3; }
+  .home-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .net-go { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 22px; display: flex; justify-content: center; }
+  .net-rival { position: absolute; z-index: 3; left: 16px; right: 16px; top: 18px; display: flex; justify-content: center; }
+  .net-go .primary { white-space: nowrap; padding-left: 38px; padding-right: 42px; box-shadow: inset 0 -4px 0 var(--accent-dark), 0 10px 26px rgba(24,10,40,.45); }
+  .net-rival span { max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 14px; border-radius: 8px; background: rgba(28,18,46,.82); color: #fff; font-size: 14px; font-weight: 700; }
+  @media (max-width: 820px) { #homeHero.net-home { height: 330px; } .bots-head { padding: 14px 16px 0; font-size: 17px; gap: 9px; } }
   @media (max-width: 640px) { .bots-head span { display: none; } }
-  @media (max-width: 380px) { #homeHero.net-scene .go .primary { font-size: 17px; gap: 7px; } #homeHero.net-scene .go .primary:not(:only-child) svg.i { display: none; } }
-  #homeHero.net-scene h2 { overflow-wrap: anywhere; } @media (max-width: 640px) { #homeHero.net-scene h2.long { font-size: 24px; } }
   .setup.online { justify-content: flex-start; }
   .net-card { display: flex; align-items: center; gap: 14px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
   .net-card .ava { width: 46px; height: 46px; flex: none; }
@@ -6281,14 +6265,14 @@ function renderHome() {
   const all = !live && !!(profile.awards || {})['bot' + lv];
   const hero = $('homeHero');
   $('homeNext').textContent = all ? 'Все побеждены' : live ? '' : `Следующий: ${bot.name}`;
-  hero.className = `scene tone-${ai ? lv : 0}${ai ? '' : ' duo'}${live && game.mode === 'net' ? ' net-scene' : ''}`;
-  const who = `<div class="vs"><small>${live ? `Партия идёт, ход ${Math.ceil((history.length + 1) / 2)}` : all ? 'Все соперники побеждены' : 'Ваш следующий соперник'}</small><h2 class="${live && game.mode === 'net' && game.names[opp(game.human)].length > 12 ? 'long' : ''}">${ai ? bot.name : game.mode === 'net' ? esc(game.names[opp(game.human)]) : 'Игра вдвоём'}</h2>${ai ? `<div class="rt">${icon('trophy')}${bot.rating}</div>` : ''}
-    <div class="go"><button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть'}</button><button class="secondary${live && game.mode === 'net' ? ' hidden' : ''}" id="homePick">Все соперники</button></div></div>`;
+  hero.className = `scene tone-${ai ? lv : 0}${ai ? '' : ' duo'}`;
+  const who = `<div class="vs"><small>${live ? `Партия идёт, ход ${Math.ceil((history.length + 1) / 2)}` : all ? 'Все соперники побеждены' : 'Ваш следующий соперник'}</small><h2>${ai ? bot.name : 'Игра вдвоём'}</h2>${ai ? `<div class="rt">${icon('trophy')}${bot.rating}</div>` : ''}
+    <div class="go"><button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть'}</button><button class="secondary" id="homePick">Все соперники</button></div></div>`;
   hero.innerHTML = ai ? sceneHTML(lv, '', `${who}<div class="talk">${live ? 'Твой ход? Я подожду.' : bot.greet}</div>`, 'meet')
     : `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div>${who}`;
   $('homePlay').onclick = () => { if (live) { showScreen('game'); return; } setupOpts.level = lv; enterSetup('ai'); };
   $('homePick').onclick = async () => { if (await confirmAbandon()) enterSetup('ai'); };
-  if (!live) renderHomeNet(hero); // nothing is being played: the banner invites to play people
+  if (!live || game.mode === 'net') renderHomeNet(hero, live); // nothing is being played: the banner invites to play people
   $('homeRecent').innerHTML = gamesTableHTML(profile.games.slice(0, 5), true);
   bindGameRows($('homeRecent'));
 
@@ -7229,22 +7213,51 @@ setInterval(() => { // countdowns
 }, 1000);
 
 // ----- screens -----
-const NET_QUICK = ['10', '15+10', '30']; // what Lichess allows with a random rival
-function renderHomeNet(hero) {
-  const me = net.auth && net.auth.id ? net.auth : null, now = NET_QUICK.includes(setupOpts.ntime) ? setupOpts.ntime : '10', t = parseTC(now), perf = me && me.perfs && me.perfs[netSpeed(t.tc, t.inc)];
-  hero.className = 'scene duo net-scene';
-  hero.innerHTML = `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div><div class="vs">
-    <small>${me ? `${esc(me.name)}${perf && !perf.new ? `, рейтинг ${perf.r}` : ''}` : 'С живыми соперниками'}</small><h2>Игра онлайн</h2>
-    ${me ? `<div class="net-quick" role="group" aria-label="Контроль времени">${NET_QUICK.map(v => `<button data-t="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${tcLabel(parseTC(v))}</button>`).join('')}</div>`
-      : '<p>Нужен бесплатный аккаунт Lichess. Вход занимает минуту.</p>'}
-    <div class="go"><button class="primary big" id="homePlay">${icon(me ? 'search' : 'user')}${me ? 'Найти соперника' : 'Войти и играть'}</button>${me ? `<button class="secondary" id="homePick" aria-label="Настройки партии" title="Настройки партии">${icon('settings')}<span>${setupOpts.nrated === '1' ? 'На рейтинг' : 'Без рейтинга'}</span></button>` : ''}</div></div>`;
-  hero.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setupOpts.ntime = b.dataset.t; store.set('chess.setup', setupOpts); renderHomeNet(hero); });
-  $('homePlay').onclick = () => {
-    setupOpts.nwho = 'any'; setupOpts.ntime = now;
-    enterSetup('net');
-    netStart(); // searches at once, or leads to the sign-in
+// the home banner: two armies face each other on a board that runs to the horizon
+let homeArt = '';
+function homeArtHTML() {
+  if (homeArt) return homeArt;
+  const H = 214, X = 620, f = n => +n.toFixed(1);
+  let board = '', shadows = '', n = 0;
+  const rows = [0]; // rows get taller towards the viewer
+  for (let d = 5; rows[rows.length - 1] < 190; d *= 1.34) rows.push(rows[rows.length - 1] + d);
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const a = rows[r] + 5, b = rows[r + 1] + 5;
+    for (let c = -26; c < 26; c++) if ((c + r) & 1) {
+      const x = (k, d) => f(X + k * d * .82);
+      board += `M${x(c, a)} ${f(H + rows[r])}H${x(c + 1, a)}L${x(c + 1, b)} ${f(H + rows[r + 1])}H${x(c, b)}z`;
+    }
+  }
+  const piece = (k, x, size, y, flip) => { // the light side always looks at the sun
+    const id = 'ha' + n++, body = neoPiece(k, 'art').replace('id="g"', `id="${id}"`).replace(/url\(#g\)/g, `url(#${id})`), s = size / 100;
+    shadows += `<ellipse cx="${x + (flip ? -1 : 1) * size * .26}" cy="${y + 1}" rx="${f(size * .52)}" ry="${f(size * .075)}" fill="#2a1638" opacity=".42"/>`;
+    return `<g transform="translate(${f(x + (flip ? 1 : -1) * size / 2)} ${f(y - size * .9)}) scale(${flip ? -s : s} ${s})">${body}</g>`;
   };
-  if (me) $('homePick').onclick = () => enterSetup('net');
+  const army = (c, m) => [['P', 191, 58, 246], ['P', 343, 58, 246], ['P', 458, 58, 246], ['P', 574, 58, 246],
+    ['B', 516, 128, 276], ['K', 402, 142, 281], ['Q', 278, 138, 287], ['N', 108, 146, 288]].map(([t, d, s, y]) => piece(c + t, X + m * d, s, y, m < 0)).join('');
+  const armies = army('w', -1) + army('b', 1);
+  const tower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 0v-44h-5v-17h8v6h6v-6h8v6h6v-6h8v17h-5V0z" fill="#573a72"/><path d="M4 0v-61h0v6h6v-6h8v17h-5V0z" fill="#472e62"/><path d="M-3.500-22v-8a3.500 3.500 0 0 1 7 0v8z" fill="#ffd27a"/></g>`;
+  const cloud = (x, y, s, o) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 20a10 10 0 0 1 2-19.800A17 17 0 0 1 34-6a14 14 0 0 1 24 7 9.500 9.500 0 0 1 14 19z" fill="#ffe3c2" opacity="${o}"/>`;
+  const stars = [[90, 60, 1.6], [190, 92, 1.2], [262, 52, 1.8], [350, 78, 1.2], [452, 56, 1.5], [548, 74, 1.1], [668, 54, 1.6], [742, 84, 1.2], [836, 58, 1.7], [930, 90, 1.2], [1022, 56, 1.5], [1130, 80, 1.7], [1196, 54, 1.2]];
+  homeArt = `<svg class="home-art" viewBox="0 0 1240 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="haSky" x2="0" y2="1"><stop stop-color="#2c2f63"/><stop offset=".34" stop-color="#6d4a8c"/><stop offset=".66" stop-color="#e0757a"/><stop offset="1" stop-color="#ffc47c"/></linearGradient>
+    <linearGradient id="haBoard" x2="0" y2="1"><stop stop-color="#ffcf94"/><stop offset=".45" stop-color="#d98f86"/><stop offset="1" stop-color="#7d5686"/></linearGradient>
+    <linearGradient id="haDark" x2="0" y2="1"><stop stop-color="#b8697c"/><stop offset=".45" stop-color="#70487c"/><stop offset="1" stop-color="#35264f"/></linearGradient></defs>
+    <path d="M0 0h1240v${H + 4}H0z" fill="url(#haSky)"/>${stars.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7"/>`).join('')}
+    <circle cx="${X}" cy="176" r="150" fill="#ffd792" opacity=".16"/><circle cx="${X}" cy="176" r="106" fill="#ffd792" opacity=".22"/><circle cx="${X}" cy="176" r="66" fill="#fff0c4"/>
+    ${cloud(150, 118, 1.5, .34)}${cloud(395, 96, 1, .3)}${cloud(765, 104, 1.15, .32)}${cloud(1010, 128, 1.6, .34)}
+    <path d="M0 ${H + 4}v-62l70-34 62 38 74-60 88 66 58-30 78 44 72-22 118 34 104-36 76 24 84-52 66 40 82-66 80 58 60-30 68 36v52z" fill="#a85f86" opacity=".72"/>
+    <path d="M0 ${H + 4}v-28c80-32 150-26 220-6s140 18 210 10 130 2 190 2 120-10 190-2 140 8 210-10 150-22 220 4v30z" fill="#6f4680"/>
+    ${tower(150, 184, .95)}${tower(1086, 184, .95)}${tower(34, 188, .7)}${tower(1204, 188, .7)}
+    <path d="M0 ${H}h1240v186H0z" fill="url(#haBoard)"/><path d="${board}" fill="url(#haDark)"/>
+    <path d="M${X - 30} ${H}h60l70 186H${X - 100}z" fill="#ffe9b8" opacity=".2"/>
+    ${shadows}${armies}</svg>`;
+  return homeArt;
+}
+function renderHomeNet(hero, live) {
+  hero.className = 'scene net-home';
+  hero.innerHTML = `${homeArtHTML()}${live ? `<div class="net-rival"><span>Партия с ${esc(game.names[opp(game.human)])}</span></div>` : ''}<div class="net-go"><button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть онлайн'}</button></div>`;
+  $('homePlay').onclick = () => (live ? showScreen('game') : enterSetup('net'));
 }
 const netClock = () => { const s = Math.floor((Date.now() - net.since) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function setHTML(el, html) { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
@@ -7302,7 +7315,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.17';
+const APP_VERSION = '2026-12-29.1';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
