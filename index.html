@@ -58,7 +58,7 @@
   /* decorative layers never catch a tap: it always lands on the button or square underneath */
   svg.i, .fig, .cp, .cb, .sil, .mono, .coord, .hint, .sqbadge, .arrows, .ghost, .review-badge,
   .mini-board, .mini-board *, .theme-opt .sw, .theme-opt .sw *, .ktile, .ktile *, .evalbar, .evalbar *,
-  .dots, .timeline svg, button .ava, button .ava *, .mt-user *, .side-user > *, .cbub::before,
+  .dots, .timeline svg, button .ava, button .ava *, .mt-user *, .side-user > *,
   .promo-row .piece, .bot-pick .rt, .ms-n, .mrow .num, .tile, .res, .result-ic, .led { pointer-events: none; }
   .hidden { display: none !important; }
   svg.i { width: 20px; height: 20px; flex: none; display: block; }
@@ -584,10 +584,10 @@
   }
   .hint.cap { width: 100%; height: 100%; background: transparent; border: calc(var(--bs) / 8 * .09) solid rgba(0,0,0,.16); }
   .sqbadge {
-    position: absolute; z-index: 6; top: 3%; right: 3%; width: 36%; height: 36%; pointer-events: none;
-    animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4);
+    position: absolute; z-index: 6; width: calc(var(--bs) / 8 * .29); height: calc(var(--bs) / 8 * .29); pointer-events: none;
+    transform: translate(-50%, -50%);
   }
-  .sqbadge .cb { width: 100%; height: 100%; font-size: calc(var(--bs) / 8 * .19); box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+  .sqbadge .cb { width: 100%; height: 100%; font-size: calc(var(--bs) / 8 * .155); box-shadow: 0 0 0 1.5px #fff, 0 2px 5px rgba(0,0,0,.4); animation: badgeIn .25s cubic-bezier(.2,.9,.3,1.4); }
   .sqbadge .cb svg.i { width: 62%; height: 62%; }
   @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } }
   .arrows { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
@@ -615,6 +615,7 @@
   /* ---------- Places ---------- */
   .tone-1 { --tone: #a5e3c4; } .tone-2 { --tone: #b6d957; } .tone-3 { --tone: #ffd45e; } .tone-4 { --tone: #ff9d57; } .tone-5 { --tone: #6fc3f2; }
   .tone-6 { --tone: #a895f2; } .tone-7 { --tone: #f78fb8; } .tone-8 { --tone: #ea5b4c; } .tone-9 { --tone: #1f6470; } .tone-0 { --tone: #9fb3aa; }
+  .coach-scene { --tone: #86cfc4; } .coach-scene[data-tint="good"] { --tone: #93d3a0; } .coach-scene[data-tint="great"] { --tone: #8dbdf0; } .coach-scene[data-tint="bad"] { --tone: #f3ab86; } .coach-scene[data-tint="awful"] { --tone: #ee8a7c; }
   .place { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   .scene { position: relative; overflow: hidden; background: var(--tone); color: #1d1830;
     --s0: var(--tone); --s1: color-mix(in srgb, var(--tone) 88%, #33204a); --s2: color-mix(in srgb, var(--tone) 74%, #33204a); --s3: color-mix(in srgb, var(--tone) 72%, #fff); }
@@ -828,6 +829,8 @@
   .mrow .mv .cb { width: 17px; height: 17px; font-size: 9.5px; }
   .mrow .mv .cb svg.i { width: 11px; height: 11px; }
   .fig { width: 17px; height: 17px; display: inline-block; background-size: 100%; margin-right: -3px; vertical-align: -3px; }
+  .fig[class*=" p-b"] { filter: drop-shadow(0 0 .7px #e6ece9) drop-shadow(0 0 .7px #e6ece9); } /* dark pieces on the dark panel */
+  .talk .fig[class*=" p-b"] { filter: none; }
   .empty-moves { color: var(--muted); padding: 18px 16px; display: flex; gap: 10px; align-items: flex-start; }
   .empty-moves svg.i { color: var(--faint); margin-top: 1px; }
   .navbar { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
@@ -853,19 +856,13 @@
   .controls button:disabled { opacity: .35; cursor: default; }
 
   /* ---------- Analysis panel ---------- */
-  .rev-head { padding: 14px 16px 4px; }
-  .rev-head b { display: block; font: 700 17px/1.3 var(--display); }
-  .rev-head span { color: var(--muted); font-size: 13px; }
-  .rev-head b, .rev-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  .steps { display: flex; align-items: center; gap: 2px; padding: 6px 8px 10px; border-bottom: 1px solid var(--line); flex: none; }
-  .steps button { border: none; background: none; border-radius: 8px; cursor: pointer; padding: 8px; font-weight: 700; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .steps { display: flex; gap: 2px; margin: 12px; padding: 3px; border-radius: 10px; background: var(--under); flex: none; }
+  .steps button { flex: 1 1 auto; border: none; background: none; border-radius: 8px; cursor: pointer; padding: 8px 6px; font-weight: 700; font-size: 14px; color: var(--muted); white-space: nowrap; transition: background .2s, color .2s; }
   .steps button:hover:not(:disabled) { color: #fff; }
   .steps button.on { color: #fff; background: var(--hover); }
   .steps button:disabled { opacity: .5; cursor: default; }
-  .steps > svg.i { width: 13px; height: 13px; color: var(--faint); }
-  .steps .all { margin-left: auto; }
   #stepsTop { display: none; }
-  .timeline { display: none; height: 56px; margin-top: 8px; border-radius: 5px; overflow: hidden; cursor: pointer; background: var(--under); }
+  .timeline { display: none; height: 56px; margin-top: 8px; border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--under); }
   .timeline.on { display: block; }
   .timeline svg { display: block; }
   .tl-wait { height: 100%; } .tl-wait > div { height: 100%; background: #3f6f68; transition: width .3s; }
@@ -874,12 +871,21 @@
   .acts-row { display: flex; gap: 8px; }
   .acts-row .secondary { flex: 1; padding: 11px 8px 14px; white-space: nowrap; }
   .acts-row .moreBtn { flex: 0 0 52px; }
-  .kick { color: var(--muted); font-size: 13px; font-weight: 600; }
-  .chance { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--card-2); }
+  .coach-scene { flex: none; height: 176px; transition: background .5s; }
+  .coach-scene .place * { transition: fill .5s, stroke .5s; }
+  .coach-scene .hero { left: -5%; bottom: -4%; height: 92%; }
+  .coach-scene .hero.coach-pic { left: 16px; bottom: 16px; height: 116px; border-radius: 14px; box-shadow: 0 0 0 4px #fff; }
+  .coach-scene .talk { left: auto; right: 12px; top: 50%; translate: 0 -50%; width: calc(100% - 172px); max-width: none; font-size: 14.5px; font-weight: 500; }
+  .talk b { font-weight: 700; }
+  .verdict { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; flex: none; }
+  .vd-top { display: flex; align-items: center; gap: 12px; }
+  .vd-top .tx { flex: 1; min-width: 0; } .vd-top .tx span:not(.fig) { display: block; color: var(--muted); font-size: 13px; font-weight: 600; } .vd-top .tx b { font: 700 19px/1.3 var(--display); }
+  .chance > div:first-child { display: flex; align-items: center; gap: 7px; }
   .chance span { margin-right: auto; color: var(--text-2); font-weight: 600; font-size: 13.5px; }
-  .chance b { font: 700 18px/1.2 var(--display); font-variant-numeric: tabular-nums; } .chance b.w { color: var(--win); } .chance b.l { color: var(--loss); }
+  .chance b { font: 700 17px/1.2 var(--display); font-variant-numeric: tabular-nums; } .chance b.w { color: var(--win); } .chance b.l { color: var(--loss); }
   .chance svg.i { width: 13px; height: 13px; color: var(--faint); }
-  .rep-say { margin: 16px 14px 0; }
+  .ch-bar { display: flex; height: 10px; margin-top: 9px; border-radius: 5px; overflow: hidden; background: var(--under); }
+  .ch-bar i { background: #f4ecd2; } .ch-bar i.l { background: var(--loss); opacity: .75; } .ch-bar i.w { background: var(--win); }
   .more { position: fixed; z-index: 90; min-width: 230px; max-width: calc(100vw - 16px); background: var(--card-2); border-radius: 12px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
   .more button[data-more] { display: flex; align-items: center; gap: 12px; width: 100%; border: none; border-radius: 8px; background: none; cursor: pointer; padding: 11px 12px; font-weight: 700; text-align: left; }
   .more button[data-more]:hover { background: var(--hover); }
@@ -887,51 +893,46 @@
   .more .mini-seg { margin: 0 6px 6px; background: var(--card); } .more .mini-seg button { flex: 1; }
   .tab-body { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
   @media (max-width: 1100px) { .tab-body { max-height: none; } }
-  .an-card { margin: 14px 14px 0; background: var(--card-2); border-radius: 12px; padding: 16px; }
-  .an-progress { text-align: center; }
-  .an-progress .big-ic { width: 56px; height: 56px; border-radius: 16px; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center; }
-  .an-progress .big-ic svg.i { width: 56px; height: 56px; }
-  .an-progress .t { font-weight: 800; font-size: 16px; }
-  .an-progress .d { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .an-wait { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; }
+  .an-wait b { font: 700 17px/1.3 var(--display); } .an-wait span { color: var(--muted); font-size: 13.5px; } .an-wait button { margin-top: 12px; }
+  .an-wait .bar { margin: 12px 0 2px; }
   .bar { height: 8px; border-radius: 4px; background: var(--under); overflow: hidden; margin: 14px 0 6px; }
   .bar > div { height: 100%; background: #7fe3d0; border-radius: 4px; transition: width .3s; }
-  .acc-card { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-  .acc-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .acc-ring { position: relative; width: 104px; height: 104px; --c: var(--loss); }
+  /* the result page: the rival's room, and the numbers on a card that overlaps it */
+  .rep-scene { flex: none; height: 210px; }
+  .rep-scene .hero { left: auto; right: -2%; bottom: 0; height: 92%; } .rep-scene:not(.duo) .hero { transform: scaleX(-1); }
+  .rep-scene.duo .hero { height: 62%; bottom: 12%; } .rep-scene.duo .hero.two { left: auto; right: 26%; transform: none; }
+  .rs-tx { position: absolute; z-index: 3; left: 18px; top: 18px; max-width: 56%; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; font-weight: 600; }
+  .rs-tx h2 { margin: 0; font: 800 28px/1.1 var(--display); letter-spacing: -.02em; } .rs-tx.long h2 { font-size: 20px; } .rs-tx b { font-size: 15.5px; margin-bottom: 4px; } .rs-tx span { opacity: .78; }
+  .acc-card { position: relative; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin: -34px 12px 0; padding: 10px 14px 14px; border-radius: 14px; background: var(--card-2); box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); flex: none; }
+  .acc-side { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; } .acc-side > div:last-child { min-width: 0; }
+  .acc-card .acc-lbl { grid-area: 1 / 1 / 2 / 3; text-align: center; }
+  .rep-scene .place { opacity: .55; }
+  .acc-side:last-child { flex-direction: row-reverse; text-align: right; }
+  .acc-ring { position: relative; flex: none; width: 66px; height: 66px; --c: var(--loss); }
   .acc-ring.mid { --c: var(--accent); } .acc-ring.hi { --c: var(--win); }
   .acc-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
   .acc-ring > svg > circle { fill: none; stroke: var(--under); stroke-width: 9; }
   .acc-ring > svg > circle.v { stroke: var(--c); stroke-linecap: round; animation: fillRing 1s cubic-bezier(.2,.7,.2,1); }
   @keyframes fillRing { from { stroke-dasharray: 0 var(--len); } }
-  .acc-ring > .ava { position: absolute; inset: 17px; width: auto; height: auto; border-radius: 50%; }
-  .acc-big { font: 800 30px/1.1 var(--display); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .acc-ring > .ava { position: absolute; inset: 11px; width: auto; height: auto; border-radius: 50%; }
+  .acc-big { font: 800 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
   .acc-side .nm { color: var(--muted); font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .an-title { font: 700 16px/1.3 var(--display); margin: 20px 16px 0; }
-  .moments { display: flex; flex-direction: column; gap: 8px; margin: 8px 14px 0; }
-  .moment { display: flex; align-items: center; gap: 14px; border: none; border-radius: 10px; background: var(--card-2); color: inherit; padding: 10px; cursor: pointer; text-align: left; }
-  .moment:hover { background: var(--hover); }
-  .moment .mini-board { width: 104px; flex: none; border-radius: 4px; }
-  .moment .mo-t { display: flex; align-items: center; gap: 8px; color: var(--text); }
-  .moment .mo-t b { font-size: 17px; }
-  .moment .cb { width: 24px; height: 24px; color: #fff; font-size: 12px; font-weight: 900; line-height: 1; }
-  .acc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .acc-box { border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: var(--card-2); }
-  .acc-box .ava { width: 44px; height: 44px; }
-  .acc-box .nm { font-weight: 700; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .acc-num { font: 700 24px/1.3 var(--display); padding: 4px 14px; border-radius: 10px; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
-  .acc-num.w { background: #fbf4e2; color: #1f2422; }
-  .acc-num.b { background: #1f2422; color: #fbf4e2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .tab-body > .say { margin: 18px 14px 0; align-items: center; } .say .talk { font-size: 14px; font-weight: 500; }
+  .moments { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; margin: 12px 16px 0; }
+  .moment { display: block; border: none; background: none; color: inherit; padding: 0; cursor: pointer; text-align: left; }
+  .moment .mo-b { display: block; position: relative; margin-bottom: 9px; transition: transform .18s; }
+  .moment:hover .mo-b { transform: translateY(-3px); }
+  .moment .mini-board { border-radius: 8px; }
+  .moment b { display: block; font: 700 15px/1.3 var(--display); } .moment > span:last-child { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .moment .cb { position: absolute; right: -7px; top: -7px; width: 26px; height: 26px; font-size: 13px; box-shadow: 0 0 0 3px var(--card); }
   .acc-lbl { color: var(--muted); font-size: 13px; font-weight: 600; }
-  .cls-table { width: 100%; border-collapse: collapse; }
-  .cls-table td { padding: 6px 4px; font-weight: 750; font-variant-numeric: tabular-nums; }
-  .cls-table td.n { width: 44px; text-align: center; font-size: 15px; }
-  .cls-table td.lab { display: flex; align-items: center; gap: 9px; justify-content: center; }
-  .cls-table td.lab span.t { min-width: 120px; }
-  .cls-table tr + tr td { border-top: 1px solid rgba(255,255,255,.04); }
-  .coach { padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: none; }
-  .coach-top { display: flex; align-items: center; gap: 10px; }
-  .coach .txt { flex: 1; min-width: 0; }
-  .coach .head { flex: 1; min-width: 0; font: 700 18px/1.3 var(--display); }
+  .cls-bars { margin: 8px 16px 18px; }
+  .cls-bars > div { display: grid; grid-template-columns: 20px 1fr 148px 1fr 20px; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cls-bars > div > span { display: flex; align-items: center; gap: 9px; font-size: 14px; } .cls-bars > div > b:last-child { text-align: right; } .cls-bars .nil { color: var(--faint); }
+  .cls-bars i { display: flex; height: 8px; border-radius: 4px; background: var(--under); overflow: hidden; } .cls-bars i.w { justify-content: flex-end; }
+  .cls-bars u { border-radius: 4px; }
   .g-coach { background: linear-gradient(140deg, #ffd36b, #d9480f); }
   /* coach above the board (desktop review) */
   .coachbar { display: none; }
@@ -940,55 +941,30 @@
     .with-eval .panel { height: calc(var(--bs) + 184px); }
     .with-eval .timeline { margin-left: 30px; }
   }
-  .coachbar .ava { width: 76px; height: 76px; border-radius: 10px; flex: none; }
   .coach-art { background: #ffd45e; }
-  .coachbar .cbub {
-    position: relative; flex: 1; min-width: 0; background: #fff; color: #1f2422; --muted: #66706c;
-    border-radius: 10px; padding: 9px 14px;
-  }
-  .coachbar .cbub::before {
-    content: ""; position: absolute; left: -7px; top: 50%; width: 14px; height: 14px; background: #fff; border-radius: 0 0 0 3px;
-    transform: translateY(-50%) rotate(45deg);
-  }
-  .coachbar .ctop { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; min-width: 0; }
-  .coachbar .ctop > span:not(.who) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .coachbar .ctop .who { margin-left: auto; color: #7c8783; font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .coachbar .ctxt {
-    margin-top: 2px; font-size: 14px; line-height: 1.4; color: #3d4744;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .coachbar .ctxt b { color: #1f2422; }
+  .coachbar .ctop { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13.5px; min-width: 0; }
+  .coachbar .ctop > span:not(.who, .cb) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coachbar .ctop .who { margin-left: auto; color: #66706c; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .coachbar .ctxt { margin-top: 2px; color: #3d4744; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .coach-face { border: none; background: none; padding: 0; cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600; }
   .coach-face .ava { width: 72px; height: 72px; border-radius: 10px; }
   .coach-face span { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; }
   .coach-face svg.i:not(.art) { width: 13px; height: 13px; }
   .coach-face:hover { color: var(--text); }
   @media (max-width: 1100px) {
-    .coachbar.on { display: flex; align-items: center; gap: 10px; min-height: 106px; padding: 6px 12px 4px; } /* room for four lines, so the board stays put */
-    .coachbar .ava { width: 52px; height: 52px; border-radius: 8px; }
-    .coachbar .cbub { padding: 6px 10px; border-radius: 12px; }
-    .coachbar .cbub::before { width: 10px; height: 10px; left: -6px; }
-    .coachbar .ctop { font-size: 13px; gap: 6px; }
+    .coachbar.on { display: block; height: 118px; } /* room for four lines, so the board stays put */
+    .coachbar .hero { left: -14px; height: 100%; }
+    .coachbar .hero.coach-pic { left: 12px; bottom: 21px; height: 76px; }
+    .coachbar .talk { right: 10px; width: calc(100% - 108px); padding: 7px 11px 8px; font-size: 13px; line-height: 1.32; }
     .coachbar .ctop .cb { width: 18px; height: 18px; font-size: 9.5px; }
     .coachbar .ctop .cb svg.i { width: 11px; height: 11px; }
-    .coachbar .ctxt { -webkit-line-clamp: 4; }
-    .coachbar .ctxt { font-size: 12.5px; line-height: 1.35; margin-top: 1px; }
   }
   .say { display: flex; gap: 10px; align-items: flex-start; }
   .say .ava { width: 64px; height: 64px; border-radius: 8px; }
   .say .ava svg.i { width: 58%; height: 58%; }
-  .bubble { flex: 1; min-width: 0; background: #fff; color: #1f2422; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.45; }
-  .bubble .who { display: block; font-weight: 700; font-size: 12px; color: #7c8783; margin-bottom: 2px; }
-  .bubble b { color: #1f2422; }
-  /* figurines on a white bubble need the dark set */
-  .cbub .fig, .bubble .fig { filter: brightness(.55) contrast(1.4); }
-  .coach .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
-  .coach .sub b { color: #fff; }
   .evpill { padding: 3px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; flex: none; }
   .evpill.w { background: #fbf4e2; color: #1f2422; }
   .evpill.b { background: #1f2422; color: #fbf4e2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-  .an-actions { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .an-actions .primary { width: 100%; }
   .an-moves { flex: 1; min-height: 120px; }
 
   /* ---------- Mobile dock: move navigation pinned above the tab bar ---------- */
@@ -1093,31 +1069,40 @@
       background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
     }
     /* the review on a phone: the result is a page of its own, every other step is the board with the coach above it */
-    .steps { padding: 6px 8px; }
-    #stepsTop.on { display: flex; align-self: stretch; margin-bottom: -12px; background: var(--side); height: 48px; }
+    #stepsTop.on { display: flex; flex: 1; margin: 0; background: none; padding: 0; }
+    #stepsTop button { font-size: 13.5px; }
     #revSteps, .game.mode-review .panel #revActs, .game.mode-review #panelFoot { display: none; }
     .game.step-report .board-area { display: none; }
-    .game.step-report .panel { margin-top: 12px; }
+    .game.step-report .panel { margin: 0; border-radius: 0; background: none; } .step-report .moment .cb { box-shadow: 0 0 0 3px var(--bg); }
     .game.mode-review:not(.step-report) .panel { display: none; }
     .game:is(.step-moments, .step-train) .player { display: none; }
-    .game:is(.step-moments, .step-train) .board-row { margin-top: 6px; }
     .mdock .rev-acts { padding: 2px 0 0; border: none; }
     .mdock .rev-acts.one { flex-direction: row; } .mdock .rev-acts.one .primary { flex: 1; } .mdock .rev-acts.one .moreBtn { flex: 0 0 56px; }
     @media (max-height: 740px) { /* short screens: the board comes first */
       .game.mode-review .player { display: none; }
-      .coachbar.on { min-height: 88px; }
-      .coachbar .ctxt { -webkit-line-clamp: 3; }
+      .coachbar.on { height: 110px; }
       .game:is(.step-moments, .step-train) .timeline { display: none; }
       .timeline { height: 36px; }
     }
+    @media (max-height: 600px) { .timeline.on { display: none; } }
     /* playing on a phone: the bottom bar holds every action, the side panel is not needed */
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
     .review-badge { top: 8px; font-size: 11.5px; }
-    .rivalbar.on.fits { display: block; height: var(--rb-h, 92px); }
-    .rivalbar .hero { left: 8px; height: 96%; }
-    .rivalbar .talk { padding: 9px 12px; font-size: 14px; right: auto; left: calc(var(--rb-h, 92px) + 18px); max-width: calc(100% - var(--rb-h, 92px) - 30px); }
-    .rivalbar.on.fits ~ .player.bot .ava { display: none; }
+    /* the banner: back button, the rival in his room, his words; the bar with his name and clock lies over its bottom edge */
+    .game.mode-play .board-area { display: flex; flex-direction: column; }
+    body.scene-top .mtop, body.no-strip .mstrip { display: none; }
+    body.dock-on.scene-top .game.mode-play { min-height: 0; }
+    .scene-top .rivalbar.on { display: block; width: 100%; height: var(--rb-h); flex: none; --hw: min(var(--rb-h), 168px); }
+    .rivalbar .mt-back { position: absolute; z-index: 5; left: 6px; top: 6px; margin: 0; border-radius: 50%; background: rgba(20,24,22,.62); }
+    .rivalbar .mt-back svg.i { margin-left: -2px; }
+    .rivalbar .hero { left: 34px; bottom: -2%; height: var(--hw); }
+    .rivalbar .talk { left: calc(34px + var(--hw) * .92); right: 10px; width: fit-content; max-width: 300px; top: clamp(5px, calc((var(--rb-h) - 48px) / 2 - 24px), 90px); padding: 7px 11px; font-size: 13.5px; line-height: 1.3; }
+    .scene-top .mstrip { order: 1; border-bottom: none; border-top: 1px solid var(--line); }
+    .scene-top #playerTop.bot { width: 100%; margin: -48px 0 0; position: relative; z-index: 1; padding-left: calc(38px + min(var(--rb-h), 168px) * .86); background: rgba(24,28,27,.9); }
+    .scene-top #playerTop.bot .ava { display: none; }
+    @media (max-width: 380px) { .rivalbar .talk { font-size: 12.5px; } .scene-top #playerTop.bot .r { display: none; } }
+    .scene-top #playerTop.bot .clock { min-width: 92px; padding: 6px 11px; }
   }
 
   /* ---------- Small-screen polish ---------- */
@@ -1237,6 +1222,7 @@
       <button class="mt-back" id="mtBack" aria-label="На главную"><i data-i="chevL"></i></button>
       <div class="logo"><span class="sil p-bN"></span></div>
       <div class="mt-title" id="mtTitle">Шахматы</div>
+      <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
       <button class="mt-user" id="mtUser" data-nav="profile" aria-label="Профиль"></button>
     </header>
     <!-- HOME -->
@@ -1271,10 +1257,9 @@
     <!-- GAME -->
     <section class="screen hidden" id="screen-game">
       <div class="game" id="gameLayout">
-        <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
-          <div class="coachbar" id="coachbar"></div>
+          <div class="coachbar scene coach-scene" id="coachbar"></div>
           <div class="rivalbar" id="rivalBar"></div>
           <div class="arena" id="arena"><div id="arenaScene"></div><div class="ladder" id="botGrid"></div></div>
           <div class="player" id="playerTop"></div>
@@ -1284,6 +1269,7 @@
               <div id="board"></div>
               <div class="fx" id="fx" aria-hidden="true"></div>
               <svg class="arrows" id="arrows" viewBox="0 0 800 800"></svg>
+              <div class="sqbadge" id="sqBadge"></div>
               <div id="reviewBadge" class="review-badge hidden"><i data-i="eye"></i>Просмотр позиции · нажмите на доску, чтобы вернуться</div>
               <div id="promo" class="promo hidden"><div class="promo-box"><div class="t">Превратить пешку в</div><div class="promo-row" id="promoBox"></div></div></div>
             </div>
@@ -1341,11 +1327,11 @@
           </section>
 
           <section id="panelReview" class="hidden">
-            <div class="rev-head" id="revSub"></div>
             <nav class="steps" id="revSteps" aria-label="Шаги разбора"></nav>
             <div class="tab-body" id="tabReport"></div>
             <div class="tab-body hidden" id="tabMoves">
-              <div class="coach" id="coach"></div>
+              <div class="scene coach-scene" id="coachScene"></div>
+              <div class="verdict" id="verdict" aria-live="polite"></div>
               <div class="moves an-moves" id="revMoves"></div>
             </div>
             <div class="rev-acts" id="revActs"></div>
@@ -2507,6 +2493,9 @@ const PLACE = (() => {
       r(198, -900, 4, 918, 2) + p('M150 34q50 34 100 0l-6 14q-44 26-88 0z', 2) + rep(5, i => c(156 + i * 22, 34 - (i === 2 ? 6 : 0) + (i % 2 ? 5 : 0), 5.500, 3)),
     // the throne room
     8: rep(3, i => p(`M${22 + i * 130} 196V88a48 52 0 0 1 96 0v108z`, 1) + p(`M${32 + i * 130} 196V90a38 42 0 0 1 76 0v106z`, i === 1 ? 2 : 0)) + rep(2, i => r(126 + i * 130, 30, 18, 166, 2) + r(120 + i * 130, 24, 30, 10, 2, 2) + p(`M${122 + i * 130} 52h26v64l-13-12-13 12z`, 3)) + p('M160 196V64l12 10 12-22 16 14 16-14 12 22 12-10v132z', 3) + p('M172 196V92h56v104z', 1) + r(-10, 192, 420, 60, 2) + p('M150 192h100l40 60H110z', 3) + rep(2, i => l(`M${66 + i * 268} 192v-62`, 3, 4) + p(`M${66 + i * 268} 128q-10-10 0-24 10 14 0 24z`, 3)),
+    // the coach's study
+    coach: r(-10, 194, 420, 60, 2) + r(-10, 188, 420, 7, 1) + r(24, 34, 74, 92, 1, 4) + r(30, 40, 62, 80, 3, 2) + r(59, 40, 4, 80, 1) + r(30, 78, 62, 4, 1) + r(132, 96, 92, 6, 2, 2) + books(136, 96, 6, 2) + cup(204, 96, .85, 3) + r(132, 146, 92, 6, 2, 2) + cup(150, 146, .8, 3) + books(172, 146, 6, 1) +
+      l('M268 146l-14 48M350 146l14 48', 2, 6) + r(248, 34, 122, 122, 2, 5) + r(255, 41, 108, 108, 1, 2) + rep(8, i => rep(8, j => ((i + j) % 2 ? r(257 + i * 13, 43 + j * 13, 13, 13, 3) : ''))) + c(302.500, 88.500, 5, 2) + c(328.500, 114.500, 5, 2) + c(276.500, 127.500, 5, 2) + l('M178-900V20', 2, 3) + p('M156 34q4-18 22-18t22 18z', 2),
     // the server room
     9: r(-10, 194, 420, 60, 2) + rep(9, i => l(`M200 194L${i * 100 - 200} 250`, 1, 2)) + l('M-10 206h420M-10 224h420', 1, 2) + rep(4, i => { const x = [14, 88, 256, 330][i]; return r(x, 24, 58, 172, 1, 4) + rep(7, j => r(x + 6, 32 + j * 22, 46, 16, 2, 2) + rep(3, k => c(x + 13 + k * 8, 40 + j * 22, 2.200, (i + j * 2 + k) % 3 ? 3 : 1)) + r(x + 36, 38 + j * 22, 12, 4, 3, 2)); }) + r(154, 34, 94, 66, 1, 4) + r(160, 40, 82, 54, 2, 2) + l('M166 80l12-10 10 6 14-22 12 12 20-18', 3, 3) + l('M43-900V24M117-900V24M285-900V24M359-900V24', 1, 5),
   };
@@ -2668,7 +2657,7 @@ function renderRival() {
   const on = phase === 'play' && !!game && !!states, ai = on && game.mode === 'ai';
   const d = ai ? matDiff(current()) : 0, light = d <= -3 ? ' down' : d >= 3 ? ' up' : ''; // the room follows the rival's luck
   $('rivalCard').className = `rival-card scene${light}${on ? ' on' : ''} tone-${ai ? game.level : 0}${ai ? '' : ' duo'}`;
-  $('rivalBar').className = `rivalbar scene${light}${ai ? ' on' : ''}${$('rivalBar').classList.contains('fits') ? ' fits' : ''} tone-${ai ? game.level : 0}`;
+  $('rivalBar').className = `rivalbar scene${light}${ai ? ' on' : ''} tone-${ai ? game.level : 0}`;
   for (const id of ['rivalCard', 'rivalBar']) {
     const el = $(id);
     if (!ai) {
@@ -2679,7 +2668,7 @@ function renderRival() {
     if (el.dataset.key === key) continue; // do not restart animations for nothing
     const fresh = el.dataset.text !== rival.text, dots = thinking && !over ? '<span class="dots"><i></i><i></i><i></i></span>' : '';
     el.dataset.key = key; el.dataset.text = rival.text;
-    el.innerHTML = sceneHTML(game.level, mood, prefs.talk || dots ? `<div class="talk${fresh ? ' fresh' : ''}">${prefs.talk ? esc(rival.text) : ''}${dots}</div>` : '');
+    el.innerHTML = (id === 'rivalBar' ? `<button class="mt-back" aria-label="На главную">${icon('chevL')}</button>` : '') + sceneHTML(game.level, mood, prefs.talk || dots ? `<div class="talk${fresh ? ' fresh' : ''}">${prefs.talk ? esc(rival.text) : ''}${dots}</div>` : '');
   }
   const small = document.querySelector('.player.bot .ava');
   if (small) small.innerHTML = MASCOT(game.level, rivalMood());
@@ -3934,7 +3923,7 @@ function whyBad(k) {
   const an = reviewRecord.analysis, col = states[k].turn, s = states[k + 1], v = an.ev[k + 1];
   const L = legalMoves(s), r = L.find(x => uci(x) === an.best[k + 1]);
   if (!r) return { text: '', arrows: [], reply: null };
-  const san = `<b class="san">${figurine(toSAN(s, r, L))}</b>`, arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
+  const san = `<b class="san">${figurine(toSAN(s, r, L), s.turn)}</b>`, arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
   if (mateFor(v, opp(col))) return out(mateIn(v) === 1 ? `Теперь ${san} ставит мат.` : `Теперь есть мат в ${mateIn(v)}, он начинается с ${san}.`, true);
   if (mateFor(an.ev[k], col)) return { text: `Здесь был мат в ${mateIn(an.ev[k])}.`, arrows: [], reply: null };
   const h = hits(s, r), win = r.captured ? see(s, r) : 0;
@@ -3984,7 +3973,7 @@ function trainList() {
 }
 const solvedPlies = () => reviewRecord.solved || [];
 const canTry = () => phase === 'review' && !!trying && !trying.busy && !trying.done && !trying.shown && !pendingPromo;
-const moveNo = ply => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${figurine(history[ply - 1].san)}`;
+const moveNo = ply => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${figurine(history[ply - 1].san, sideOf(ply - 1))}`;
 
 function leaveTry() { if (pendingPromo) hidePromo(); trying = null; selected = null; clearMarks(); }
 function lookAt(ply, animated) {
@@ -3994,6 +3983,7 @@ function lookAt(ply, animated) {
 function setStep(name) {
   if (!anView && name !== 'report') name = 'moves';
   leaveTry();
+  if (name === 'moves' && reviewTab !== 'moves' && history.length) viewIdx = history.length > 1 ? 1 : null; // read from the start
   reviewTab = name;
   if (name === 'moments' && keyMoments().length) { showMoment(Math.min(momentIdx, keyMoments().length - 1)); return; }
   if (name === 'train' && trainList().length) {
@@ -4044,7 +4034,7 @@ async function answerTry(m, dragged) {
   if (ok) {
     const b = bestMoveSAN(t.k);
     t.done = true; t.good = true;
-    t.text = u === an.best[t.k] ? whyGood(t.k) : `Этот ход тоже хорош. Движок выбрал бы <b class="san">${figurine(b.san)}</b>.`;
+    t.text = u === an.best[t.k] ? whyGood(t.k) : `Этот ход тоже хорош. Движок выбрал бы <b class="san">${figurine(b.san, col)}</b>.`;
     reviewRecord.solved = [...new Set([...solvedPlies(), t.k + 1])];
     saveProfile();
     sound('done', .15);
@@ -4080,7 +4070,7 @@ function stepView() {
     const vi = viewIndex();
     if (!vi) return { title: 'Начальная позиция', text: COACH_START[coachTone()], acts: [] };
     const k = vi - 1, m = anView.moves[k], b = bestMoveSAN(k), own = reviewRecord.mode !== 'ai' || m.col === reviewRecord.human;
-    const text = own && ERR.includes(m.cls) && b ? `${hookLine(k)} ${whyBad(k).text} Сильнее было <b class="san">${figurine(b.san)}</b>.` : coachLine(k);
+    const text = own && ERR.includes(m.cls) && b ? `${hookLine(k)} ${whyBad(k).text} Сильнее было <b class="san">${figurine(b.san, m.col)}</b>.` : coachLine(k);
     return { cls: m.cls, title: CLS[m.cls].name, text, acts: [] };
   }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
@@ -4097,12 +4087,12 @@ function stepView() {
   const next = train ? ['tnext', last ? 'Закончить' : 'Дальше'] : ['next', !last ? 'Дальше' : trainList().length ? 'К тренировке' : 'Все ходы'];
   if (trying) {
     const t = trying, side = states[k].turn === 'w' ? 'белых' : 'чёрных';
-    if (t.done) return { kicker, cls: 'best', mood: t.good ? 'happy' : '', title: t.good ? 'Верно!' : `Лучше было ${figurine(bestMoveSAN(k).san)}`, text: t.text, acts: [[...next, 1]] };
-    return { kicker, mood: t.busy ? '' : t.shown ? 'sad' : '', title: `Найдите ход ${side}`, text: t.busy ? 'Проверяю…' : t.text || `В партии было <b class="san">${figurine(history[k].san)}</b>. ${whyBad(k).text}`,
+    if (t.done) return { kicker, cls: 'best', mood: t.good ? 'happy' : '', title: t.good ? 'Верно!' : `Лучше было ${figurine(bestMoveSAN(k).san, sideOf(k))}`, text: t.text, acts: [[...next, 1]] };
+    return { kicker, mood: t.busy ? '' : t.shown ? 'sad' : '', title: `Найдите ход ${side}`, text: t.busy ? 'Проверяю…' : t.text || `В партии было <b class="san">${figurine(history[k].san, sideOf(k))}</b>. ${whyBad(k).text}`,
       acts: [['hint', 'Подсказка'], ['reveal', 'Показать ответ']] };
   }
   if (!ERR.includes(m.cls)) return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: coachLine(k), acts: [[...next, 1]] };
-  if (momentMode === 'answer') return { kicker, cls: 'best', title: `Лучше было ${figurine(bestMoveSAN(k).san)}`, text: whyGood(k), chance: [Math.round(m.after), Math.round(m.before)], acts: [[...next, 1], ['look', 'Назад к ошибке']] };
+  if (momentMode === 'answer') return { kicker, cls: 'best', title: `Лучше было ${figurine(bestMoveSAN(k).san, sideOf(k))}`, text: whyGood(k), chance: [Math.round(m.after), Math.round(m.before)], acts: [[...next, 1], ['look', 'Назад к ошибке']] };
   return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: `${hookLine(k)} ${whyBad(k).text}`, chance: chance(m),
     acts: [['try', 'Найти ход лучше', 1], ['answer', 'Показать ответ'], next] };
 }
@@ -4138,15 +4128,30 @@ document.addEventListener('click', e => {
 const waitView = () => ({ acts: [], ...(anState.status === 'failed'
   ? { title: 'Нет движка', text: 'Stockfish не загрузился, без него мне нечего сказать. Проверьте интернет.' }
   : { title: 'Смотрю партию…', text: `Жду, пока Stockfish досчитает: ${anState.done} из ${anState.total}.` }) });
+// the coach in his study; the light in the room follows the verdict
+const TINT = { brilliant: 'great', great: 'great', best: 'good', excellent: 'good', mistake: 'bad', miss: 'bad', blunder: 'awful' };
+function renderCoachScene(el, v, html) {
+  if (!el.firstChild) el.innerHTML = `${PLACE('coach')}<div class="hero"></div><div class="talk"></div>`;
+  const hero = el.querySelector('.hero'), talk = el.querySelector('.talk'), mood = stepMood(v), look = prefs.coachPhoto ? 'photo' : 'art ' + mood;
+  el.dataset.tint = TINT[v.cls] || '';
+  if (hero.dataset.look !== look) {
+    hero.dataset.look = look;
+    hero.className = 'hero ' + (prefs.coachPhoto ? 'coach-pic' : 'live ' + mood);
+    hero.innerHTML = prefs.coachPhoto ? '' : coachArt(mood);
+  }
+  if (talk.dataset.html === html) return; // the bubble pops only when he says something new
+  talk.dataset.html = html;
+  talk.innerHTML = html;
+  talk.classList.remove('fresh'); void talk.offsetWidth; talk.classList.add('fresh');
+}
 // phone: the coach stands above the board, because the side panel is not on the screen
 function renderCoachBar() {
   const el = $('coachbar'), on = phase === 'review' && !!states && reviewTab !== 'report';
   el.classList.toggle('on', on);
   if (!on) return;
   const v = anView ? stepView() : waitView();
-  el.innerHTML = `${coachAvatar(stepMood(v))}<div class="cbub"><div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div></div>`;
+  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
 }
-
 function hashPick(seed, n) {
   let h = 2166136261;
   for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -4163,8 +4168,8 @@ function coachLine(k) {
   const b = bestMoveSAN(k);
   const bestUseful = b && b.san !== h.san;
   const vars = {
-    move: `<b class="san">${figurine(h.san)}</b>`,
-    best: bestUseful ? `<b class="san">${figurine(b.san)}</b>` : '',
+    move: `<b class="san">${figurine(h.san, sideOf(k))}</b>`,
+    best: bestUseful ? `<b class="san">${figurine(b.san, sideOf(k))}</b>` : '',
     piece: PIECE_ACC[h.move.piece[1]],
     drop: Math.round(mv.loss) + '%',
   };
@@ -4302,12 +4307,16 @@ function renderBoard(animMove) {
       h.className = (p || targets.get(sq).flag === 'ep') ? 'hint cap' : 'hint';
       d.appendChild(h);
     }
-    if (reviewCls && sq === lastMove.to) {
-      d.insertAdjacentHTML('beforeend', `<div class="sqbadge">${clsBadge(reviewCls)}</div>`);
-    }
     frag.appendChild(d);
   }
   boardEl.replaceChildren(frag);
+  const vb = $('sqBadge'), vk = reviewCls ? [viewIndex(), reviewCls, lastMove.to, flipped].join() : '';
+  if (vb.dataset.key !== vk) { // on the corner where four squares meet: the pieces stay clear
+    const d = reviewCls ? disp(lastMove.to) : 0, c = d & 7;
+    vb.dataset.key = vk;
+    vb.innerHTML = reviewCls ? clsBadge(reviewCls) : '';
+    vb.style.left = (c === 7 ? c : c + 1) * 12.5 + '%'; vb.style.top = (d >> 3) * 12.5 + '%';
+  }
   boardEl.classList.toggle('locked', !interactive);
   $('reviewBadge').classList.toggle('hidden', !(phase === 'play' && !isLive()));
   renderArrows();
@@ -4438,7 +4447,8 @@ function renderPlayers() {
   $('playerTop').innerHTML = playerHTML(opp(bottom));
 }
 
-const figurine = san => san.replace(/[KQRBN]/g, p => `<span class="fig p-w${p}"></span>`);
+const figurine = (san, side = 'w') => san.replace(/[KQRBN]/g, p => `<span class="fig p-${side}${p}"></span>`);
+const sideOf = i => (i % 2 ? 'b' : 'w'); // who played history[i]
 
 function movesListHTML(withCls) {
   const curPly = viewIndex() - 1;
@@ -4451,7 +4461,7 @@ function movesListHTML(withCls) {
         const c = anView.moves[j].cls;
         if (!['best', 'excellent', 'good'].includes(c)) badge = clsBadge(c);
       }
-      return `<span class="mv${j === curPly ? ' cur' : ''}" data-idx="${j + 1}">${figurine(history[j].san)}${badge}</span>`;
+      return `<span class="mv${j === curPly ? ' cur' : ''}" data-idx="${j + 1}">${figurine(history[j].san, sideOf(j))}${badge}</span>`;
     };
     html += `<div class="mrow"><span class="num">${i / 2 + 1}.</span>${cell(i)}${cell(i + 1)}</div>`;
   }
@@ -4494,6 +4504,8 @@ function setTopTitle() {
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
     : { home: 'Шахматы', profile: 'Профиль', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
+  $('mtTitle').classList.toggle('hidden', screen === 'game' && phase === 'review'); // the steps stand here
+  document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
 // phone: horizontal move list above the board
@@ -4517,7 +4529,7 @@ function renderStrip() {
       const c = anView.moves[i].cls;
       if (!['best', 'excellent', 'good'].includes(c)) badge = clsBadge(c);
     }
-    html += `<button class="ms${i === cur ? ' cur' : ''}" data-idx="${i + 1}">${figurine(h.san)}${badge}</button>`;
+    html += `<button class="ms${i === cur ? ' cur' : ''}" data-idx="${i + 1}">${figurine(h.san, sideOf(i))}${badge}</button>`;
   });
   el.innerHTML = html;
   const c = el.querySelector('.ms.cur');
@@ -4555,7 +4567,7 @@ let safeTop = null;
 function fitBoard() {
   const rootStyle = document.documentElement.style;
   const mobile = matchMedia('(max-width: 1100px)').matches;
-  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); return; }
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); document.body.classList.remove('scene-top', 'no-strip'); return; }
   if (safeTop == null) {
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
@@ -4572,15 +4584,23 @@ function fitBoard() {
   const viewH = Math.min(window.innerHeight, probe.offsetHeight || window.innerHeight);
   probe.remove();
   const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
-  const rb = $('rivalBar');
-  rb.classList.remove('fits');
-  const dockPinned = getComputedStyle($('mdock')).position === 'fixed';
-  const used = safeTop + h(document.querySelector('.mtop')) + h($('stepsTop')) + h($('mstrip')) + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + (phase === 'review' ? h($('timeline')) + 10 : 0) + (dockPinned ? h($('mdock')) + 12 : 6);
-  const evalW = phase === 'review' ? 28 : 0;
-  const spare = viewH - used - Math.min(680, window.innerWidth);
-  rb.classList.toggle('fits', phase === 'play' && spare >= 92);
-  rb.style.setProperty('--rb-h', Math.min(170, spare - 4) + 'px');
-  const size = Math.max(220, Math.floor(Math.min(680, window.innerWidth - evalW, viewH - used)));
+  const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth, body = document.body.classList;
+  const dockH = dockPinned ? h($('mdock')) + 12 : 6, review = phase === 'review';
+  body.remove('scene-top', 'no-strip');
+  let size;
+  // the rival's banner replaces the app bar and, when he sits on top, holds his name and clock too
+  const merged = $('playerTop').classList.contains('bot'), strip = h($('mstrip')), full = Math.min(680, W);
+  let room = viewH - safeTop - 52 - dockH - full - (merged ? 0 : 52);
+  const noStrip = room - strip < 84;
+  if (!noStrip) room -= strip;
+  if (phase === 'play' && game.mode === 'ai' && dockPinned && room >= 84) {
+    body.add('scene-top'); body.toggle('no-strip', noStrip);
+    rootStyle.setProperty('--rb-h', Math.min(250, room) + 'px');
+    size = full;
+  } else {
+    const used = safeTop + h(document.querySelector('.mtop')) + strip + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + (review ? h($('timeline')) + 10 : 0) + dockH;
+    size = Math.max(220, Math.floor(Math.min(680, W - (review ? 28 : 0), viewH - used)));
+  }
   rootStyle.setProperty('--bs-base', (size + (phase === 'review' ? 30 : 0)) + 'px');
 }
 let lastFitW = 0, fitTimer = null;
@@ -4681,14 +4701,17 @@ function renderTimeline() {
   }
   const an = reviewRecord.analysis, n = states.length - 1, W = el.clientWidth || 600, H = el.clientHeight || 56;
   const xs = i => (n ? 8 + i / n * (W - 16) : 8), ys = v => H - 5 - winPct(v) / 100 * (H - 10);
-  let d = `M0 ${H}V${ys(an.ev[0]).toFixed(1)}`;
-  for (let i = 0; i <= n; i++) d += `L${xs(i).toFixed(1)} ${ys(an.ev[i]).toFixed(1)}`;
+  let d = `M0 ${H}V${ys(an.ev[0]).toFixed(1)}H${xs(0)}`;
+  for (let i = 1; i <= n; i++) { // a soft curve through every position
+    const a = xs(i - 1), b = xs(i), mid = ((a + b) / 2).toFixed(1), y = ys(an.ev[i]).toFixed(1);
+    d += `C${mid} ${ys(an.ev[i - 1]).toFixed(1)} ${mid} ${y} ${b.toFixed(1)} ${y}`;
+  }
   d += `H${W}V${H}z`;
   const cx = xs(viewIndex()).toFixed(1);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График оценки по ходам">
     <rect width="${W}" height="${H}" fill="#1a1f1d"/><path d="${d}" fill="#f4ecd2"/><path d="M0 ${H / 2}H${W}" stroke="#8a8782" stroke-dasharray="3 3" opacity=".6"/>
-    <path d="M${cx} 0V${H}" stroke="#e0503c" stroke-width="2"/>${keyMoments().map(m =>
-    `<circle cx="${xs(m.ply).toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, ys(an.ev[m.ply]))).toFixed(1)}" r="6" fill="${CLS[m.cls].color}" stroke="#1a1f1d" stroke-width="2"/>`).join('')}</svg>`;
+    <path d="M${cx} 5V${H - 5}" stroke="#1a1f1d" stroke-width="7" stroke-linecap="round"/><path d="M${cx} 5V${H - 5}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>${keyMoments().map(m =>
+    `<circle cx="${xs(m.ply).toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, ys(an.ev[m.ply]))).toFixed(1)}" r="6.5" fill="${CLS[m.cls].color}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
 }
 $('timeline').addEventListener('click', e => {
   if (!anView) return;
@@ -4699,74 +4722,60 @@ $('timeline').addEventListener('click', e => {
 
 function renderSteps() {
   const btn = (k, label) => `<button data-rev="${k}" class="${reviewTab === k ? 'on' : ''}" ${reviewTab === k ? 'aria-current="step"' : ''} ${!anView && k !== 'report' ? 'disabled' : ''}>${label}</button>`;
-  const html = phase !== 'review' ? '' : Object.entries(STEPS).map(([k, t]) => btn(k, t)).join(icon('chevR')) +
-    `<button data-rev="moves" class="all${reviewTab === 'moves' ? ' on' : ''}">Все ходы</button>`;
+  const html = phase !== 'review' ? '' : Object.entries(STEPS).map(([k, t]) => btn(k, t)).join('') + `<button data-rev="moves" class="${reviewTab === 'moves' ? 'on' : ''}">Ходы</button>`;
   $('stepsTop').innerHTML = $('revSteps').innerHTML = html;
   $('stepsTop').classList.toggle('on', phase === 'review');
 }
 
 function renderReport() {
   const r = reviewRecord, rep = $('tabReport');
-  if (anState.status === 'failed') {
-    rep.innerHTML = `<div class="an-card an-progress">
-      <div class="big-ic t-rose">${icon('alert')}</div>
-      <div class="t">Stockfish недоступен</div>
-      <div class="d">Движок загружается из интернета (cdnjs). Проверьте подключение и попробуйте ещё раз.</div>
-      <div style="margin-top:14px"><button class="primary" id="anRetry">${icon('refresh')}Повторить</button></div></div>`;
-    $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
-    return;
-  }
   if (!anView) {
-    const pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
+    const failed = anState.status === 'failed', pct = anState.total ? Math.round(anState.done / anState.total * 100) : 0;
     const loading = SF.state === 'loading' || SF.state === 'idle';
-    rep.innerHTML = `<div class="an-card an-progress">
-      <div class="big-ic t-teal">${icon('fish')}</div>
-      <div class="t">${loading ? 'Загружаем Stockfish…' : 'Stockfish анализирует партию'}</div>
-      <div class="d">${loading ? 'Это займёт несколько секунд' : `Позиция ${anState.done} из ${anState.total}`}</div>
-      <div class="bar"><div style="width:${pct}%"></div></div>
-      <div class="d">${pct}%</div></div>
-      <div class="an-actions"><button class="secondary" data-rev="moves">${icon('list')}Смотреть ходы, пока идёт анализ</button></div>`;
+    if (!rep.querySelector('.an-wait')) rep.innerHTML = '<div class="scene coach-scene"></div><div class="an-wait"></div>';
+    renderCoachScene(rep.firstChild, { mood: failed ? 'sad' : '' }, failed ? 'Движок не загрузился. Без него я партию не разберу.' : 'Дайте мне минуту, я смотрю вашу партию.');
+    rep.lastChild.innerHTML = failed ? `<b>Stockfish недоступен</b><span>Он загружается из интернета. Проверьте подключение и попробуйте ещё раз.</span><button class="primary" id="anRetry">${icon('refresh')}Повторить</button>`
+      : `<b>${loading ? 'Загружаем движок…' : `Позиция ${anState.done} из ${anState.total}`}</b><div class="bar"><div style="width:${pct}%"></div></div><button class="secondary" data-rev="moves">Пока посмотреть ходы</button>`;
+    if (failed) $('anRetry').onclick = () => { SF.retry(); runAnalysis(reviewRecord); };
     return;
   }
-  const acc = anView.acc, cnt = anView.counts;
-  let rows = '';
-  for (const c of CLS_ORDER) {
-    const a = cnt.w[c] || 0, b = cnt.b[c] || 0;
-    if (!a && !b) continue;
-    rows += `<tr><td class="n" style="color:${a ? CLS[c].color : 'var(--faint)'}">${a}</td>
-      <td class="lab">${clsBadge(c)}<span class="t">${CLS[c].name}</span></td>
-      <td class="n" style="color:${b ? CLS[c].color : 'var(--faint)'}">${b}</td></tr>`;
-  }
+  const acc = anView.acc, cnt = anView.counts, ai = r.mode === 'ai', on = r.opening || openingName(states.length - 1);
+  // the result, told in the rival's own room
+  const mood = !r.winner ? 'flat' : r.winner === r.human ? 'sad' : 'happy';
+  const title = r.names ? `${esc(r.names.w)} — ${esc(r.names.b)}` : !r.winner ? 'Ничья' : ai ? (r.winner === r.human ? 'Победа' : 'Поражение') : r.winner === 'w' ? 'Победа белых' : 'Победа чёрных';
+  const score = r.unfinished ? '' : (!r.winner ? '½–½' : r.winner === 'w' ? '1–0' : '0–1') + (r.reason ? ', ' + esc(r.reason) : '');
+  const head = `<div class="rs-tx${r.names ? ' long' : ''}"><h2>${title}</h2>${score ? `<b>${score}</b>` : ''}<span>${fmtDate(r.date, 'long')}</span>${on ? `<span>${esc(on)}</span>` : ''}</div>`;
+  const scene = ai ? `${PLACE(r.level)}<div class="hero live ${mood}">${MASCOT(r.level, mood)}</div>`
+    : `${PLACE(2)}<div class="hero two live">${MASCOT(2, r.winner === 'b' ? 'sad' : '')}</div><div class="hero live">${MASCOT(4, r.winner === 'w' ? 'sad' : '')}</div>`;
   const ring = col => {
     const v = acc[col], L = 2 * Math.PI * 44;
     return `<div class="acc-side"><div class="acc-ring ${v >= 85 ? 'hi' : v >= 65 ? 'mid' : 'low'}">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" stroke-dasharray="${(v / 100 * L).toFixed(1)} ${L.toFixed(1)}" style="--len:${L.toFixed(1)}"/></svg>${playerAva(col)}</div>
-      <div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div>`;
+      <div><div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div></div>`;
   };
-  const keys = keyMoments(), kind = m => (m.cls === 'brilliant' ? 'Жертва, которая работает' : m.cls === 'great' ? 'Единственный сильный ход' : CLS[m.cls].name);
+  const keys = keyMoments(), used = CLS_ORDER.filter(c => cnt.w[c] || cnt.b[c]), most = Math.max(1, ...used.map(c => Math.max(cnt.w[c] || 0, cnt.b[c] || 0)));
+  const side = (c, col) => { const v = cnt[col][c] || 0; return [`<b class="${v ? '' : 'nil'}">${v}</b>`, `<i class="${col}"><u style="width:${v / most * 100}%;background:${CLS[c].color}"></u></i>`]; };
   rep.innerHTML = `
-    <div class="say rep-say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="bubble">${coachSummary()}</div></div>
-    <div class="an-card acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
-    ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments">${keys.map((k, i) => `
-      <button class="moment" data-rev="moment" data-i="${i}"><div class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, r.mode === 'ai' && r.human === 'b')}</div>
-        <span class="tx"><span class="mo-t">${clsBadge(k.cls)}<b>${moveNo(k.ply)}</b></span><span>${kind(k)}</span></span></button>`).join('')}</div>` : ''}
-    <div class="an-title">Все ходы</div>
-    <div class="an-card" style="padding:8px 10px;margin-top:8px;margin-bottom:14px"><table class="cls-table">${rows}</table></div>`;
+    <div class="scene rep-scene tone-${ai ? r.level : 0}${ai ? '' : ' duo'}">${scene}${head}</div>
+    <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
+    <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
+    ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
+      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, ai && r.human === 'b')}</span>${clsBadge(k.cls)}</span>
+        <b>${moveNo(k.ply)}</b><span>${CLS[k.cls].name}</span></button>`).join('')}</div>` : ''}
+    <div class="an-title">Качество ходов</div>
+    <div class="cls-bars">${used.map(c => { const w = side(c, 'w'), b = side(c, 'b'); return `<div>${w[0]}${w[1]}<span>${clsBadge(c)}${CLS[c].name}</span>${b[1]}${b[0]}</div>`; }).join('')}</div>`;
 }
 
 function renderReviewPanel() {
-  const r = reviewRecord, on = r.opening || openingName(states.length - 1);
-  $('revSub').innerHTML = `<b>${esc(playerName('w'))} — ${esc(playerName('b'))}</b><span>${fmtDate(r.date, 'long')}${on ? ' · ' + esc(on) : ''}</span>`;
   $('tabReport').classList.toggle('hidden', reviewTab !== 'report');
   $('tabMoves').classList.toggle('hidden', reviewTab === 'report');
   if (reviewTab === 'report') renderReport();
   else {
-    const v = anView ? stepView() : waitView();
-    const ev = anView && reviewTab === 'moves' ? r.analysis.ev[viewIndex()] : null;
-    $('coach').innerHTML = `${v.kicker ? `<div class="kick">${v.kicker}</div>` : ''}
-      <div class="coach-top">${v.cls ? clsBadge(v.cls, 'lg') : ''}<div class="head" aria-live="polite">${v.title}</div>${ev != null ? `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>` : ''}</div>
-      <div class="say">${coachAvatar(stepMood(v))}<div class="bubble">${v.text}</div></div>
-      ${v.chance ? `<div class="chance"><span>Шансы на победу</span><b>${v.chance[0]}%</b>${icon('chevR')}<b class="${v.chance[1] < v.chance[0] ? 'l' : 'w'}">${v.chance[1]}%</b></div>` : ''}`;
+    const v = anView ? stepView() : waitView(), ev = anView && reviewTab === 'moves' ? reviewRecord.analysis.ev[viewIndex()] : null;
+    renderCoachScene($('coachScene'), v, v.text);
+    const c = v.chance, up = c && c[1] > c[0];
+    $('verdict').innerHTML = `<div class="vd-top">${v.cls ? clsBadge(v.cls, 'lg') : ''}<div class="tx">${v.kicker ? `<span>${v.kicker}</span>` : ''}<b>${v.title}</b></div>${ev != null ? `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>` : ''}</div>
+      ${c ? `<div class="chance"><div><span>Шансы на победу</span><b>${c[0]}%</b>${icon('chevR')}<b class="${up ? 'w' : 'l'}">${c[1]}%</b></div><div class="ch-bar"><i style="width:${Math.min(...c)}%"></i><i class="${up ? 'w' : 'l'}" style="width:${Math.abs(c[0] - c[1])}%"></i></div></div>` : ''}`;
     const rm = $('revMoves');
     rm.classList.toggle('hidden', reviewTab !== 'moves');
     if (reviewTab === 'moves') {
@@ -5282,6 +5291,7 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
+$('rivalBar').onclick = e => { if (e.target.closest('.mt-back')) showScreen('home'); };
 $('mtBack').onclick = () => showScreen(phase === 'review' ? 'profile' : 'home');
 $('homePgn').onclick = () => $('pgnOpen').click();
 $('homeFriend').onclick = async () => {
@@ -5348,7 +5358,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.1';
+const APP_VERSION = '2026-12-28.2';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
