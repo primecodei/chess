@@ -1089,19 +1089,37 @@
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
     .review-badge { top: 8px; font-size: 11.5px; }
-    /* the banner: back button, the rival in his room, his words; the bar with his name and clock lies over its bottom edge */
+    /* one row under the board: menu, take back, the moves, the arrows */
+    .play-row { display: flex; align-items: center; gap: 6px; }
+    .play-row button:not(.ms) { flex: none; width: 44px; height: 44px; border: none; border-radius: 11px; background: var(--card-2); color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .play-row button:not(.ms) svg.i { width: 22px; height: 22px; }
+    .play-row button:not(.ms):active:not(:disabled) { background: var(--hover); }
+    .play-row button:disabled { opacity: .35; }
+    .play-row button:not(.wide, .ms) > span { display: none; }
+    .play-row button.wide { flex: 1; width: auto; min-width: 0; }
+    .play-row button.main { background: var(--accent); color: var(--on-accent); }
+    .play-row .mstrip.on { position: relative; flex: 1; min-width: 0; height: 44px; padding: 0 6px; background: none; border: none; }
+    /* the banner: back button, the rival in his room, his words; his name and clock stand in the same room */
     .game.mode-play .board-area { display: flex; flex-direction: column; }
-    body.scene-top .mtop, body.no-strip .mstrip { display: none; }
+    body.scene-top .mtop { display: none; }
     body.dock-on.scene-top .game.mode-play { min-height: 0; }
     .scene-top .rivalbar.on { display: block; width: 100%; height: var(--rb-h); flex: none; --hw: min(var(--rb-h), 168px); }
     .rivalbar .mt-back { position: absolute; z-index: 5; left: 6px; top: 6px; margin: 0; border-radius: 50%; background: rgba(20,24,22,.62); }
     .rivalbar .mt-back svg.i { margin-left: -2px; }
     .rivalbar .hero { left: 34px; bottom: -2%; height: var(--hw); }
     .rivalbar .talk { left: calc(34px + var(--hw) * .92); right: 10px; width: fit-content; max-width: 300px; top: clamp(5px, calc((var(--rb-h) - 48px) / 2 - 24px), 90px); padding: 7px 11px; font-size: 13.5px; line-height: 1.3; }
-    .scene-top .mstrip { order: 1; border-bottom: none; border-top: 1px solid var(--line); }
-    .scene-top #playerTop.bot { width: 100%; margin: -48px 0 0; position: relative; z-index: 1; padding-left: calc(38px + min(var(--rb-h), 168px) * .86); background: rgba(24,28,27,.9); }
-    .scene-top #playerTop.bot .ava { display: none; }
-    @media (max-width: 380px) { .rivalbar .talk { font-size: 12.5px; } .scene-top #playerTop.bot .r { display: none; } }
+    .scene-top #playerTop.bot { width: 100%; margin: -48px 0 0; position: relative; z-index: 1; padding-left: calc(38px + min(var(--rb-h), 168px) * .86); color: #1d1830; }
+    .scene-top #playerTop.bot .r { display: none; } /* the rating opens the second line */
+    .scene-top #playerTop.bot .captured { display: flex; }
+    .scene-top #playerTop.bot .captured::before { content: attr(data-r); font-size: 13px; font-weight: 700; opacity: .8; margin-right: 8px; }
+    .scene-top #playerTop.bot .diff { color: inherit; }
+    .scene-top #playerTop.bot .clock { background: rgba(255,255,255,.5); border-color: transparent; color: inherit; }
+    .scene-top #playerTop.bot .clock.active { background: #fff; color: #1d1830; }
+    .scene-top .rivalbar:is(.down, .tone-9) ~ #playerTop.bot { color: #fff; }
+    .scene-top .rivalbar:is(.down, .tone-9) ~ #playerTop.bot .clock:not(.active) { background: rgba(10,14,22,.5); }
+    .scene-top #playerTop.bot .clock.low.active { background: #ef5a48; color: #fff; }
+    .scene-top #playerTop.bot :is(.ava, .sf-tag) { display: none; }
+    @media (max-width: 380px) { .rivalbar .talk { font-size: 12.5px; } }
     .scene-top #playerTop.bot .clock { min-width: 92px; padding: 6px 11px; }
   }
 
@@ -3643,7 +3661,7 @@ const MORE = {
 };
 function moreItems() {
   if (phase === 'review') return ['flip', ...(reviewRecord.imported ? [] : ['rematch']), 'fresh', 'copy', 'save'];
-  return history.length ? ['flip', 'first', 'last', ...(over ? [] : ['resign'])] : ['flip'];
+  return history.length ? ['flip', 'first', 'last', ...(!over ? ['resign'] : matchMedia('(max-width: 1100px)').matches ? ['fresh'] : [])] : ['flip'];
 }
 let moreFrom = null;
 function closeMore(focus) {
@@ -4434,7 +4452,7 @@ function playerHTML(col) {
   const thinkingHere = thinking && current().turn === col;
   const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active); // a running clock says it already
   return `${info.ava}
-    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
+    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured" data-r="${info.rating ?? ''}">${cap}</div></div>
     ${showClock ? `<div class="${cls.join(' ')}">${active ? icon('clock') : ''}${fmtTime(times[col])}</div>` : ''}`;
 }
 
@@ -4508,15 +4526,16 @@ function setTopTitle() {
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
-// phone: horizontal move list above the board
+// phone: horizontal move list, above the board in the review and in the bottom row during a game
+const stripEl = $('mstrip');
 function renderStrip() {
-  const el = $('mstrip');
+  const el = stripEl;
   const show = screen === 'game' && !!states && (phase === 'play' || (phase === 'review' && reviewTab === 'moves'));
   el.classList.toggle('on', show);
   if (!show) return;
   const cur = viewIndex() - 1;
   if (!history.length) {
-    el.innerHTML = `<span class="ms-empty">${icon('move')}Ходов пока нет — ваш ход</span>`;
+    el.innerHTML = `<span class="ms-empty">${icon('move')}Ходов пока нет</span>`;
     return;
   }
   let html = '';
@@ -4533,7 +4552,8 @@ function renderStrip() {
   });
   el.innerHTML = html;
   const c = el.querySelector('.ms.cur');
-  el.scrollLeft = c ? c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2 : 0;
+  const to = c ? c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2 : 0;
+  el.scrollTo({ left: to, behavior: Math.abs(to - el.scrollLeft) > el.clientWidth ? 'instant' : 'smooth' }); // glide to a neighbour, jump to a far move
 }
 
 function renderDock() {
@@ -4541,18 +4561,23 @@ function renderDock() {
   const on = screen === 'game' && phase !== 'setup' && !!states;
   dock.classList.toggle('on', on);
   document.body.classList.toggle('dock-on', on);
-  renderStrip();
-  if (!on) { fitBoard(); return; } // also takes the rival's banner layout off the page
+  if (!on) { renderStrip(); fitBoard(); return; } // also takes the rival's banner layout off the page
   const vi = viewIndex(), last = states.length - 1;
   const act = (go, ic, label, dis, cls = '') => `<button data-go="${go}" class="${cls}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
   const prev = act('prev', 'chevL', 'Назад', vi === 0, 'nav'), next = act('next', 'chevR', 'Вперёд', vi === last, 'nav');
-  let acts;
   const more = `<button class="moreBtn" aria-label="Ещё" aria-haspopup="menu">${icon('more')}<span>Ещё</span></button>`;
-  if (phase === 'review') acts = reviewTab !== 'moves' ? '' : more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
-  else if (!over) acts = act('flip', 'flip', 'Доска') + (game.rated ? '' : act('undo', 'undo', 'Отменить', !history.length)) + act('resign', 'flag', 'Сдаться', !history.length) + prev + next;
-  else acts = act('analyse', 'search', 'Анализ', !lastRecord) + act('rematch', 'refresh', 'Реванш') + act('new', 'plus', 'Новая') + prev + next;
   const story = phase === 'review' && reviewTab !== 'moves';
-  dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts">${acts}</div>`;
+  const seen = stripEl.scrollLeft;
+  if (phase === 'review') $('coachbar').before(stripEl); else stripEl.remove(); // the row below is written anew
+  if (phase === 'play') {
+    dock.innerHTML = `<div class="play-row">${more}${over
+      ? act('analyse', 'search', 'Анализ', !lastRecord, 'wide main') + act('rematch', 'refresh', 'Реванш', false, 'wide')
+      : game.rated ? '' : act('undo', 'undo', 'Отменить ход', !history.length)}${prev}${next}</div>`;
+    if (!over) dock.querySelector('.nav').before(stripEl);
+  } else dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>`
+    : `<div class="dock-acts">${more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last)}</div>`;
+  stripEl.scrollTo({ left: seen, behavior: 'instant' }); // moving it loses the scroll: glide on from where it was
+  renderStrip();
   if (story) { // the menu button closes the last row
     const row = dock.querySelector('.acts-row') || dock.firstChild;
     if (row === dock.firstChild) row.classList.add('one');
@@ -4567,7 +4592,7 @@ let safeTop = null;
 function fitBoard() {
   const rootStyle = document.documentElement.style;
   const mobile = matchMedia('(max-width: 1100px)').matches;
-  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); document.body.classList.remove('scene-top', 'no-strip'); return; }
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); document.body.classList.remove('scene-top'); return; }
   if (safeTop == null) {
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
@@ -4586,16 +4611,14 @@ function fitBoard() {
   const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
   const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth, body = document.body.classList;
   const dockH = dockPinned ? h($('mdock')) + 12 : 6, review = phase === 'review';
-  body.remove('scene-top', 'no-strip');
+  body.remove('scene-top');
   let size;
   // the rival's banner replaces the app bar and, when he sits on top, holds his name and clock too
-  const merged = $('playerTop').classList.contains('bot'), strip = h($('mstrip')), full = Math.min(680, W);
-  let room = viewH - safeTop - 52 - dockH - full - (merged ? 0 : 52);
-  const noStrip = room - strip < 84;
-  if (!noStrip) room -= strip;
+  const merged = $('playerTop').classList.contains('bot'), strip = review ? h(stripEl) : 0, full = Math.min(680, W);
+  const room = viewH - safeTop - 52 - dockH - full - (merged ? 0 : 52);
   if (phase === 'play' && game.mode === 'ai' && dockPinned && room >= 84) {
-    body.add('scene-top'); body.toggle('no-strip', noStrip);
-    rootStyle.setProperty('--rb-h', Math.min(250, room) + 'px');
+    body.add('scene-top');
+    rootStyle.setProperty('--rb-h', Math.min(290, room) + 'px');
     size = full;
   } else {
     const used = safeTop + h(document.querySelector('.mtop')) + strip + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + (review ? h($('timeline')) + 10 : 0) + dockH;
@@ -4616,12 +4639,9 @@ $('mdock').addEventListener('click', e => {
   const b = e.target.closest('button[data-go]');
   if (!b || b.disabled) return;
   const go = b.dataset.go;
-  if (go === 'flip') { flipped = !flipped; render(); }
-  else if (go === 'undo') undo();
-  else if (go === 'resign') resign();
+  if (go === 'undo') undo();
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
   else if (go === 'rematch') startGame(rematchCfg(game));
-  else if (go === 'new') enterSetup();
   else navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
 });
 
@@ -5357,7 +5377,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.3';
+const APP_VERSION = '2026-12-28.4';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
