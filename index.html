@@ -705,9 +705,9 @@
   .talk .dots i { background: #7c8783; }
   .talk.fresh { animation: talk .28s cubic-bezier(.2,.9,.3,1.35); transform-origin: 0 50%; }
   @keyframes talk { from { transform: scale(.82); opacity: 0; } }
-  .rivalbar { display: none; }
+  .rsay { display: none; }
   .scene > .hero { z-index: 2; } .scene > .talk { z-index: 3; }
-  .rival-card::after, .rivalbar::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff0bd; opacity: 0; transition: opacity .9s, background .9s; pointer-events: none; }
+  .rival-card::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff0bd; opacity: 0; transition: opacity .9s, background .9s; pointer-events: none; }
   .scene.down::after { background: #130d26; opacity: .5; } .scene.up::after { opacity: .24; }
   .live .eyes { animation: wink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes wink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
@@ -1033,7 +1033,7 @@
     :root { --bs-base: min(680px, 100vw); }
     .game { gap: 12px; }
     .board-area, .with-eval .board-area { width: 100vw !important; max-width: 100vw; }
-    .board-area > .player, .rivalbar { width: var(--bs); margin-left: auto; margin-right: auto; }
+    .board-area > .player { width: var(--bs); margin-left: auto; margin-right: auto; }
     .with-eval .board-area > .player { width: calc(var(--bs) + 28px); }
     .board-row { width: max-content; margin: 0 auto; }
     .player { padding: 0 12px; height: 48px; margin: 2px 0; }
@@ -1089,38 +1089,24 @@
     .game.mode-play .panel { display: none; }
     #controlsOver { display: none !important; }
     .review-badge { top: 8px; font-size: 11.5px; }
-    /* one row under the board: menu, take back, the moves, the arrows */
-    .play-row { display: flex; align-items: center; gap: 6px; }
-    .play-row button:not(.ms) { flex: none; width: 44px; height: 44px; border: none; border-radius: 11px; background: var(--card-2); color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .play-row button:not(.ms) svg.i { width: 22px; height: 22px; }
-    .play-row button:not(.ms):active:not(:disabled) { background: var(--hover); }
-    .play-row button:disabled { opacity: .35; }
-    .play-row button:not(.wide, .ms) > span { display: none; }
-    .play-row button.wide { flex: 1; width: auto; min-width: 0; }
-    .play-row button.main { background: var(--accent); color: var(--on-accent); }
-    .play-row .mstrip.on { position: relative; flex: 1; min-width: 0; height: 44px; padding: 0 6px; background: none; border: none; }
-    /* the banner: back button, the rival in his room, his words; his name and clock stand in the same room */
-    .game.mode-play .board-area { display: flex; flex-direction: column; }
-    body.scene-top .mtop { display: none; }
-    body.dock-on.scene-top .game.mode-play { min-height: 0; }
-    .scene-top .rivalbar.on { display: block; width: 100%; height: var(--rb-h); flex: none; --hw: min(var(--rb-h), 168px); }
-    .rivalbar .mt-back { position: absolute; z-index: 5; left: 6px; top: 6px; margin: 0; border-radius: 50%; background: rgba(20,24,22,.62); }
-    .rivalbar .mt-back svg.i { margin-left: -2px; }
-    .rivalbar .hero { left: 34px; bottom: -2%; height: var(--hw); }
-    .rivalbar .talk { left: calc(34px + var(--hw) * .92); right: 10px; width: fit-content; max-width: 300px; top: clamp(5px, calc((var(--rb-h) - 48px) / 2 - 24px), 90px); padding: 7px 11px; font-size: 13.5px; line-height: 1.3; }
-    .scene-top #playerTop.bot { width: 100%; margin: -48px 0 0; position: relative; z-index: 1; padding-left: calc(38px + min(var(--rb-h), 168px) * .86); color: #1d1830; }
-    .scene-top #playerTop.bot .r { display: none; } /* the rating opens the second line */
-    .scene-top #playerTop.bot .captured { display: flex; }
-    .scene-top #playerTop.bot .captured::before { content: attr(data-r); font-size: 13px; font-weight: 700; opacity: .8; margin-right: 8px; }
-    .scene-top #playerTop.bot .diff { color: inherit; }
-    .scene-top #playerTop.bot .clock { background: rgba(255,255,255,.5); border-color: transparent; color: inherit; }
-    .scene-top #playerTop.bot .clock.active { background: #fff; color: #1d1830; }
-    .scene-top .rivalbar:is(.down, .tone-9) ~ #playerTop.bot { color: #fff; }
-    .scene-top .rivalbar:is(.down, .tone-9) ~ #playerTop.bot .clock:not(.active) { background: rgba(10,14,22,.5); }
-    .scene-top #playerTop.bot .clock.low.active { background: #ef5a48; color: #fff; }
-    .scene-top #playerTop.bot :is(.ava, .sf-tag) { display: none; }
-    @media (max-width: 380px) { .rivalbar .talk { font-size: 12.5px; } }
-    .scene-top #playerTop.bot .clock { min-width: 92px; padding: 6px 11px; }
+    /* playing: the moves on top, the rival and you in two equal rows around the board, plain buttons below */
+    .mtop .mstrip.on { position: relative; flex: 1; min-width: 0; height: 44px; padding: 0 4px; background: none; border: none; }
+    .game.mode-play { gap: 0; }
+    .game.mode-play .board-area { position: relative; }
+    .game.mode-play .player { height: var(--zone, 52px); margin: 0 auto; width: max(var(--bs), min(100vw, 420px)); gap: 12px; }
+    .game.mode-play .player .ava { width: var(--pava, 40px); height: var(--pava, 40px); border-radius: 9px; }
+    .game.mode-play .player .clock { min-width: 104px; padding: 7px 12px; }
+    .game.mode-play .board-row { box-shadow: none; }
+    /* the rival's words take the place of his name for a few seconds */
+    .rsay.on { display: flex; align-items: center; position: absolute; z-index: 3; top: 0; left: calc((100% - max(var(--bs), min(100vw, 420px))) / 2 + var(--pava, 40px) + 26px); width: calc(max(var(--bs), min(100vw, 420px)) - var(--pava, 40px) - 38px); height: var(--zone, 52px); pointer-events: none; }
+    .rsay.low { top: auto; bottom: 0; } .rsay.clocked { padding-right: 114px; }
+    .rsay .talk { flex: 0 1 auto; padding: 7px 10px; font-size: 13px; line-height: 1.25; }
+    .tight .rsay .talk { padding: 4px 8px; font-size: 11.5px; line-height: 1.18; } .tight .rsay.clocked { padding-right: 102px; }
+    .game.mode-play .tight .player .clock { min-width: 94px; padding: 7px 10px; }
+    .saying .player.bot .pinfo { visibility: hidden; }
+    .dock-acts.play button.nav { background: none; }
+    body.dock-on:not(.reviewing) .venue { display: none; }
+    .dock-acts button.main { background: var(--accent); color: var(--on-accent); } .dock-acts button.main svg.i { color: inherit; }
   }
 
   /* ---------- Small-screen polish ---------- */
@@ -1278,7 +1264,7 @@
         <main class="board-area">
           <div class="mstrip" id="mstrip"></div>
           <div class="coachbar scene coach-scene" id="coachbar"></div>
-          <div class="rivalbar" id="rivalBar"></div>
+          <div class="rsay" id="rivalSay" aria-live="polite"></div>
           <div class="arena" id="arena"><div id="arenaScene"></div><div class="ladder" id="botGrid"></div></div>
           <div class="player" id="playerTop"></div>
           <div class="board-row">
@@ -2671,23 +2657,37 @@ function rivalMood() {
   return d >= 6 ? 'smug' : d <= -6 ? 'sad' : '';
 }
 const sceneHTML = (lv, mood = '', extra = '', fit) => `${PLACE(lv, fit)}<div class="hero live ${mood || 'calm'}">${MASCOT(lv, mood)}</div>${extra}`;
+// phone: his words stand in his row for a few seconds, then his name comes back
+let sayTimer = 0;
+function renderSay(ai) {
+  const el = $('rivalSay'), key = ai && prefs.talk && rival.text ? rival.text + rival.ply : '';
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.innerHTML = key ? `<div class="talk fresh">${esc(rival.text)}</div>` : '';
+    clearTimeout(sayTimer);
+    if (key) sayTimer = setTimeout(() => { el.innerHTML = ''; renderSay(true); }, 4500);
+  }
+  const on = !!el.innerHTML;
+  el.className = `rsay${on ? ' on' : ''}${on && $('playerBottom').classList.contains('bot') ? ' low' : ''}${ai && game.tc ? ' clocked' : ''}`;
+  el.parentElement.classList.toggle('saying', on && matchMedia('(max-width: 1100px)').matches);
+}
 function renderRival() {
   const on = phase === 'play' && !!game && !!states, ai = on && game.mode === 'ai';
   const d = ai ? matDiff(current()) : 0, light = d <= -3 ? ' down' : d >= 3 ? ' up' : ''; // the room follows the rival's luck
   $('rivalCard').className = `rival-card scene${light}${on ? ' on' : ''} tone-${ai ? game.level : 0}${ai ? '' : ' duo'}`;
-  $('rivalBar').className = `rivalbar scene${light}${ai ? ' on' : ''} tone-${ai ? game.level : 0}`;
-  for (const id of ['rivalCard', 'rivalBar']) {
-    const el = $(id);
-    if (!ai) {
-      if (el.dataset.key !== 'duo') el.innerHTML = on && id === 'rivalCard' ? `${PLACE(2)}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div>` : '';
-      el.dataset.key = on ? 'duo' : ''; continue;
-    }
+  const el = $('rivalCard');
+  if (!ai) {
+    if (el.dataset.key !== 'duo') el.innerHTML = on ? `${PLACE(2)}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div>` : '';
+    el.dataset.key = on ? 'duo' : '';
+  } else {
     const mood = rivalMood(), key = [game.level, mood, thinking && !over, prefs.talk && rival.text].join('|');
-    if (el.dataset.key === key) continue; // do not restart animations for nothing
-    const fresh = el.dataset.text !== rival.text, dots = thinking && !over ? '<span class="dots"><i></i><i></i><i></i></span>' : '';
-    el.dataset.key = key; el.dataset.text = rival.text;
-    el.innerHTML = (id === 'rivalBar' ? `<button class="mt-back" aria-label="На главную">${icon('chevL')}</button>` : '') + sceneHTML(game.level, mood, prefs.talk || dots ? `<div class="talk${fresh ? ' fresh' : ''}">${prefs.talk ? esc(rival.text) : ''}${dots}</div>` : '');
+    if (el.dataset.key !== key) { // do not restart animations for nothing
+      const fresh = el.dataset.text !== rival.text, dots = thinking && !over ? '<span class="dots"><i></i><i></i><i></i></span>' : '';
+      el.dataset.key = key; el.dataset.text = rival.text;
+      el.innerHTML = sceneHTML(game.level, mood, prefs.talk || dots ? `<div class="talk${fresh ? ' fresh' : ''}">${prefs.talk ? esc(rival.text) : ''}${dots}</div>` : '');
+    }
   }
+  renderSay(ai);
   const small = document.querySelector('.player.bot .ava');
   if (small) small.innerHTML = MASCOT(game.level, rivalMood());
 }
@@ -4452,7 +4452,7 @@ function playerHTML(col) {
   const thinkingHere = thinking && current().turn === col;
   const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active); // a running clock says it already
   return `${info.ava}
-    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured" data-r="${info.rating ?? ''}">${cap}</div></div>
+    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${game.mode === 'ai' ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
     ${showClock ? `<div class="${cls.join(' ')}">${active ? icon('clock') : ''}${fmtTime(times[col])}</div>` : ''}`;
 }
 
@@ -4522,11 +4522,11 @@ function setTopTitle() {
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : 'Игра вдвоём')
     : { home: 'Шахматы', profile: 'Профиль', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
-  $('mtTitle').classList.toggle('hidden', screen === 'game' && phase === 'review'); // the steps stand here
+  $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
-// phone: horizontal move list, above the board in the review and in the bottom row during a game
+// phone: horizontal move list, above the board in the review and in the app bar during a game
 const stripEl = $('mstrip');
 function renderStrip() {
   const el = stripEl;
@@ -4535,7 +4535,7 @@ function renderStrip() {
   if (!show) return;
   const cur = viewIndex() - 1;
   if (!history.length) {
-    el.innerHTML = `<span class="ms-empty">${icon('move')}Ходов пока нет</span>`;
+    el.innerHTML = `<span class="ms-empty">${game.mode === 'ai' ? 'Партия' : 'Игра вдвоём'}, ${tcLabel(game).toLowerCase()}</span>`;
     return;
   }
   let html = '';
@@ -4566,16 +4566,14 @@ function renderDock() {
   const act = (go, ic, label, dis, cls = '') => `<button data-go="${go}" class="${cls}" aria-label="${label}" ${dis ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
   const prev = act('prev', 'chevL', 'Назад', vi === 0, 'nav'), next = act('next', 'chevR', 'Вперёд', vi === last, 'nav');
   const more = `<button class="moreBtn" aria-label="Ещё" aria-haspopup="menu">${icon('more')}<span>Ещё</span></button>`;
-  const story = phase === 'review' && reviewTab !== 'moves';
+  const review = phase === 'review', story = review && reviewTab !== 'moves';
   const seen = stripEl.scrollLeft;
-  if (phase === 'review') $('coachbar').before(stripEl); else stripEl.remove(); // the row below is written anew
-  if (phase === 'play') {
-    dock.innerHTML = `<div class="play-row">${more}${over
-      ? act('analyse', 'search', 'Анализ', !lastRecord, 'wide main') + act('rematch', 'refresh', 'Реванш', false, 'wide')
-      : game.rated ? '' : act('undo', 'undo', 'Отменить ход', !history.length)}${prev}${next}</div>`;
-    if (!over) dock.querySelector('.nav').before(stripEl);
-  } else dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>`
-    : `<div class="dock-acts">${more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last)}</div>`;
+  if (phase === 'review') $('coachbar').before(stripEl); else $('mtTitle').before(stripEl);
+  let acts;
+  if (phase === 'review') acts = more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
+  else if (over) acts = more + act('rematch', 'refresh', 'Реванш') + act('analyse', 'search', 'Анализ', !lastRecord, 'main') + prev + next;
+  else acts = more + act('flip', 'flip', 'Повернуть') + (game.rated ? '' : act('undo', 'undo', 'Отменить', !history.length)) + prev + next;
+  dock.innerHTML = story ? `<div class="rev-acts">${actsHTML(revActs())}</div>` : `<div class="dock-acts${review ? '' : ' play'}">${acts}</div>`;
   stripEl.scrollTo({ left: seen, behavior: 'instant' }); // moving it loses the scroll: glide on from where it was
   renderStrip();
   if (story) { // the menu button closes the last row
@@ -4592,7 +4590,7 @@ let safeTop = null;
 function fitBoard() {
   const rootStyle = document.documentElement.style;
   const mobile = matchMedia('(max-width: 1100px)').matches;
-  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); document.body.classList.remove('scene-top'); return; }
+  if (!mobile || screen !== 'game' || phase === 'setup' || !states) { rootStyle.removeProperty('--bs-base'); return; }
   if (safeTop == null) {
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
@@ -4609,22 +4607,21 @@ function fitBoard() {
   const viewH = Math.min(window.innerHeight, probe.offsetHeight || window.innerHeight);
   probe.remove();
   const h = el => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect().height : 0);
-  const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth, body = document.body.classList;
+  const dockPinned = getComputedStyle($('mdock')).position === 'fixed', W = window.innerWidth;
   const dockH = dockPinned ? h($('mdock')) + 12 : 6, review = phase === 'review';
-  body.remove('scene-top');
+  const bars = safeTop + h(document.querySelector('.mtop')) + dockH;
   let size;
-  // the rival's banner replaces the app bar and, when he sits on top, holds his name and clock too
-  const merged = $('playerTop').classList.contains('bot'), strip = review ? h(stripEl) : 0, full = Math.min(680, W);
-  const room = viewH - safeTop - 52 - dockH - full - (merged ? 0 : 52);
-  if (phase === 'play' && game.mode === 'ai' && dockPinned && room >= 84) {
-    body.add('scene-top');
-    rootStyle.setProperty('--rb-h', Math.min(290, room) + 'px');
-    size = full;
+  if (phase === 'play') { // whatever the board leaves is shared equally by the two player rows
+    size = Math.max(220, Math.floor(Math.min(680, W, viewH - bars - 2 * 52)));
+    const zone = Math.max(52, Math.min(120, Math.floor((viewH - bars - size) / 2)));
+    rootStyle.setProperty('--zone', zone + 'px');
+    $('playerTop').parentElement.classList.toggle('tight', zone < 66);
+    rootStyle.setProperty('--pava', Math.max(40, Math.min(64, zone - 16)) + 'px');
   } else {
-    const used = safeTop + h(document.querySelector('.mtop')) + strip + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + (review ? h($('timeline')) + 10 : 0) + dockH;
-    size = Math.max(220, Math.floor(Math.min(680, W - (review ? 28 : 0), viewH - used)));
+    const used = bars + h(stripEl) + h($('coachbar')) + (h($('playerTop')) ? 2 * 52 : 8) + h($('timeline')) + 10;
+    size = Math.max(220, Math.floor(Math.min(680, W - 28, viewH - used)));
   }
-  rootStyle.setProperty('--bs-base', (size + (phase === 'review' ? 30 : 0)) + 'px');
+  rootStyle.setProperty('--bs-base', (size + (review ? 30 : 0)) + 'px');
 }
 let lastFitW = 0, fitTimer = null;
 window.addEventListener('resize', () => {
@@ -4639,7 +4636,8 @@ $('mdock').addEventListener('click', e => {
   const b = e.target.closest('button[data-go]');
   if (!b || b.disabled) return;
   const go = b.dataset.go;
-  if (go === 'undo') undo();
+  if (go === 'flip') { flipped = !flipped; render(); }
+  else if (go === 'undo') undo();
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
   else if (go === 'rematch') startGame(rematchCfg(game));
   else navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
@@ -5310,7 +5308,6 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
-$('rivalBar').onclick = e => { if (e.target.closest('.mt-back')) showScreen('home'); };
 $('mtBack').onclick = () => showScreen(phase === 'review' ? 'profile' : 'home');
 $('homePgn').onclick = () => $('pgnOpen').click();
 $('homeFriend').onclick = async () => {
@@ -5377,7 +5374,7 @@ document.addEventListener('keydown', e => {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-28.4';
+const APP_VERSION = '2026-12-28.5';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
