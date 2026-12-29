@@ -647,7 +647,8 @@
     font: 800 max(12px, calc(var(--bs) / 8 * .2))/1 var(--display); box-shadow: 0 2px 7px rgba(14,40,52,.35); transform: translate(-50%, -50%); }
   .brflash.up b { top: 98%; }
   @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } }
-  .arw { opacity: .6; stroke-width: 5; stroke-linejoin: round; }
+  .arw { opacity: .46; stroke-width: 5; stroke-linejoin: round; }
+  .arw[fill="#ec4f43"] { opacity: .6; } /* it often lies on the red trail of the mistake */
   .arrows { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
   .review-badge {
     position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15;
@@ -8095,7 +8096,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.18';
+const APP_VERSION = '2026-12-29.19';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
