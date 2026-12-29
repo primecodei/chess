@@ -1563,15 +1563,15 @@
     html[data-pieces="miami"] .panel .coach-scene .talk .ctxt { margin-top: 1px; }
     .panel .coach-scene:not(.pz-hero, .ch-hero) .talk.long { font-size: 13.8px; line-height: 1.32; bottom: 9px; padding: 11px 13px 12px; } .panel .coach-scene .talk.long .ctop { font-size: 15px; }
     .verdict:empty { display: none; }
-    .sv-coach .hero.live, .panel .coach-scene .hero.live { height: 150px !important; } .panel .coach-scene:not(.pz-hero, .ch-hero) .talk { width: calc(100% - 136px); }
+    .sv-coach .hero.live, .panel .coach-scene .hero.live { height: 168px !important; } .panel .coach-scene:not(.pz-hero, .ch-hero) .talk { width: calc(100% - 152px); }
   }
   .pz-hero:not(.ch-hero) .stage i { --gx: 74%; --gy: 56%; --gr: 300px; }
   @media (max-width: 1100px) {
     .stage i { --gx: 48px; --gr: 120px; }
     .pz-hero:not(.ch-hero) .stage i { --gx: 82%; --gy: 74%; --gr: 170px; } .pz-hero:not(.ch-hero) .hero.live { height: 190px; right: -14px; } .pz-hero:not(.ch-hero) .pz-lv { width: min(215px, 58%); } .pz-hero:not(.ch-hero) .pz-lv button { font-size: 14px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
-    .coachbar.coach-scene .hero:not(.coach-pic) { left: -2px; height: 92px; } .sv-coach.coach-scene .hero:not(.coach-pic) { left: -1px; height: 98%; }
+    .coachbar.coach-scene .hero:not(.coach-pic) { left: -1px; height: min(97%, 116px); } .sv-coach.coach-scene .hero:not(.coach-pic) { left: -1px; height: 98%; }
     .coachbar.coach-scene .talk, .sv-coach.coach-scene .talk { right: 8px; bottom: auto; top: 50%; translate: 0 -50%; }
-    .coachbar.coach-scene .talk { width: calc(100% - 95px); padding: 10px 13px 11px; font-size: 14px; line-height: 18px; } .sv-coach.coach-scene .talk { width: calc(100% - 107px); padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.32; }
+    .coachbar.coach-scene .talk { width: calc(100% - 106px); padding: 9px 12px 10px; font-size: 14px; line-height: 18px; } .sv-coach.coach-scene .talk { width: calc(100% - 107px); padding: 9px 12px 10px; font-size: 13.5px; line-height: 1.32; }
     .coachbar.coach-scene .talk::before, .sv-coach.coach-scene .talk::before { top: calc(50% + 2px); bottom: auto; }
     .coachbar .talk .ctop { font-size: 15px; gap: 8px; align-items: center; } .coachbar .talk .ctop .cb { width: 24px; height: 24px; }
     .coachbar .talk .ctop .ct { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; white-space: normal; }
@@ -1581,12 +1581,13 @@
     .coachbar.card .ctxt { -webkit-line-clamp: calc(var(--cb-n, 4) - 3); } .coachbar.card:not(.roomy) .ctxt { display: none; }
     .coachbar .copen { margin-top: 6px; padding: 5px 10px 6px; font-size: 13px; line-height: 16px; } .coachbar .copen b, .coachbar .copen span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .coachbar:not(.roomy) .copen { display: flex; gap: 8px; } .coachbar:not(.roomy) .copen b { flex: 1; } .coachbar:not(.roomy) .copen .l { display: none; } .coachbar:not(.roomy) .copen .s { display: block; }
-    .coachbar.coach-scene.cb-more .talk { padding-bottom: 15px; }
+    .coachbar.coach-scene:not(.roomy) .talk { width: calc(100% - 90px); padding: 6px 10px 7px; font-size: 13px; line-height: 16px; }
+    .coachbar.coach-scene.cb-more .talk { padding-bottom: 15px; } .coachbar.coach-scene.cb-more:not(.roomy) .talk { padding: 5px 10px 12px; }
     .coachbar.coach-scene.cb-open .talk { top: 6px; bottom: auto; translate: none; } .coachbar.coach-scene.cb-open .talk::before { top: 52px; }
   }
   @media (max-width: 360px) { .pz-hero:not(.ch-hero) .vs h2, .pz-hero:not(.ch-hero) .vs h2.ask { font-size: 28px; } .pz-hero:not(.ch-hero) .hero.live { height: 152px; right: -40px; } .pz-hero:not(.ch-hero) .pz-lv { width: 172px; } }
   @media (max-width: 360px) { .coachbar.two.card:not(.cb-open) .ctxt { display: none; } }
-  @media (max-width: 1100px) { html[data-pieces="miami"] .coachbar .talk .ctxt { margin-top: 3px; padding-top: 2px; line-height: 18px; } html[data-pieces="miami"] .coachbar .talk .fig { width: 20px; height: 20px; margin: -4px 0 -4px -1px; } }
+  @media (max-width: 1100px) { html[data-pieces="miami"] .coachbar .talk .ctxt { margin-top: 3px; padding-top: 2px; line-height: 18px; } html[data-pieces="miami"] .coachbar .talk .fig { width: 20px; height: 20px; margin: -4px 0 -4px -1px; } html[data-pieces="miami"] .coachbar:not(.roomy) .talk .ctxt { line-height: 16px; } html[data-pieces="miami"] .coachbar:not(.roomy) .talk .fig { width: 18px; height: 18px; } .coachbar.cb-more:not(.cb-open) .talk .ctxt { clip-path: inset(-4px -4px 2.5px); } }
   @media (max-width: 350px) { .mt-brand .wm { width: 104px; } }
   /* ---------- Friends ---------- */
   .fr-find { display: flex; gap: 10px; padding: 0 16px 14px; } .fr-find .net-in { flex: 1; min-width: 0; } .fr-find .secondary { flex: none; padding: 9px 16px 12px; }
@@ -5959,9 +5960,9 @@ function drawWords(i) {
   const an = reviewAn(), d = an.dr && an.dr[i], b = d && bestMoveSAN(i);
   if (!b) return '';
   const me = d.by === mySide(), go = states[i].turn === mySide(), san = `<b class="san">${figurine(b.san, states[i].turn)}</b>`;
-  if (d.k === 'check') return me ? (go ? `У вас есть вечный шах: ${san}. Ничья форсирована.` : 'Это ваш вечный шах: сопернику от него не уйти. Ничья форсирована.')
-    : go ? 'Это вечный шах соперника, уйти от него нельзя. Ничья форсирована.' : `У соперника есть вечный шах: ${san}. Ничья форсирована.`;
-  if (d.k === 'rep') return me ? `Вас спасает повторение ходов: ${san}. Это ничья, всё остальное проигрывает.` : `Соперника спасает повторение ходов: ${san}. Это ничья.`;
+  if (d.k === 'check') return me ? (go ? `Вы можете форсировать ничью: вечный шах начинается с ${san}.` : 'Вы форсируете ничью: это вечный шах, и сопернику от него не уйти.')
+    : go ? 'Соперник форсирует ничью: это вечный шах, и уйти от него нельзя.' : `Соперник может форсировать ничью: вечный шах начинается с ${san}.`;
+  if (d.k === 'rep') return me ? `Вы можете форсировать ничью повторением ходов: ${san}. Остальные ходы проигрывают.` : `Соперник может форсировать ничью повторением ходов: ${san}.`;
   return `Ничья уже неизбежна: ${d.k === 'stale' ? 'всё идёт к пату' : 'мат поставить будет нечем'}. ${go ? 'Ваш ход' : 'Ход соперника'} ${san}.`;
 }
 // the move that ended the game in a draw
@@ -6000,7 +6001,7 @@ function whyBrilliant(k) {
   if (mateFor(o.ev, col)) return `${what}. Если ${take}, то ${r && isMated(applyMove(after, r)) ? sanB(after, r) + ': это мат' : (r ? sanB(after, r) + ' и ' : '') + 'мат в ' + mateIn(o.ev)}.`;
   const back = lineGain(after, o.line, col), h = r ? hits(after, r) : [];
   const then = !r ? '' : h.length > 1 ? `${sanB(after, r)} с вилкой` : back >= 250 ? `${sanB(after, r)}, и через несколько ходов возвращается ${lossWord(back) === 'ферзя' ? 'ферзь' : lossWord(back) === 'ладью' ? 'ладья' : 'фигура'}` : (() => { const i = ideas(after, r, x, k + 2, s); return `${sanB(after, r)}${DULL.test(i[0]) ? '' : ' ' + ideaText(i)}`; })();
-  return `${what}. Если ${take}, то ${then}. ${expPoints(o.ev, col, recElo(reviewRecord)[col]) >= EP.winning ? 'Позиция выиграна.' : 'Жертва окупается.'}`;
+  return `${what}. Если ${take}, то ${then}. ${expPoints(o.ev, col, recElo(reviewRecord)[col]) >= EP.winning ? (ownMove(col) ? 'Ваша позиция выиграна.' : 'Позиция соперника выиграна.') : 'Жертва окупается.'}`;
 }
 // why nothing else would do
 function whyGreat(k) {
@@ -6008,38 +6009,72 @@ function whyGreat(k) {
   const i = !DULL.test(list[0]) ? ideaText(list) : gain >= 90 ? `через несколько ходов выигрывает ${lossWord(gain)}` : 'держит всю позицию';
   const m = an.sm && L.find(x => uci(x) === an.sm[k]), e = v => expPoints(v, col, recElo(reviewRecord)[col]), a = zone(e(an.ev[k])), z = zone(e(an.sec[k]));
   const fate = z === 0 ? 'уже проигрывал' : a === 2 && z === 1 ? 'упускал выигрыш' : 'заметно слабее';
-  return `${ownMove(col) ? capital(i) : `Соперник ${i}`}. ${m ? `Единственный сильный ход: ${sanB(s, m, L)} ${fate}.` : 'Единственный сильный ход: остальные заметно слабее.'}`;
+  return `${ownMove(col) ? 'Этот ход' : 'Соперник'} ${i}. ${m ? `Это единственный сильный ход: ${sanB(s, m, L)} ${fate}.` : 'Это единственный сильный ход: остальные заметно слабее.'}`;
 }
+// What the advantage of side c in position i is made of. Read where the captures are over; a piece may hang only for show
+// (a sacrifice, a fork after it): when the engine disagrees with the captures, what stands on the board counts
+function edge(i, c) {
+  const an = reviewAn(), ev = an && an.ev && an.ev[i];
+  if (ev == null || Math.abs(ev) >= MATE - 1000) return '';
+  let v = settledFor(states[i], c).v;
+  const pov = c === 'w' ? ev : -ev, raw = balanceOf(states[i].board, c), mid = i > 0 && history[i - 1].move.captured;
+  if (Math.abs(raw - v) >= 200 && Math.abs(pov - raw) < Math.abs(pov - v) && (!mid || (Math.abs(v) >= 90 && Math.sign(v) !== Math.sign(pov)))) v = raw;
+  // the engine values an extra piece at more than its weight
+  return v < 90 ? 'позиционный' : pov - v * (v >= 280 ? 1.4 : 1) >= Math.max(70, v * .4) ? 'материальный и позиционный' : 'материальный';
+}
+const edgeText = (i, c, big) => [big && 'решающий', edge(i, c), 'перевес'].filter(Boolean).join(' ');
+const hisSlip = m => `Соперник ${{ inaccuracy: 'сыграл неточно', mistake: 'совершил ошибку', blunder: 'совершил грубую ошибку' }[m.cls] || 'ошибся'}`;
 // how the mistake changed the position, for the reader's eyes
 function swing(k) {
-  const m = anView.moves[k], x = m.before, y = m.after, a = zone(x / 100), z = zone(y / 100);
-  if (ownMove(m.col)) return a === 2 && z === 0 ? 'Выигранная позиция стала проигранной.' : a === 2 && z === 1 ? (y >= 57 ? (x - y < 10 ? 'Перевес уменьшился.' : 'Решающий перевес потерян.') : 'Выигрыш упущен, позиция равная.') : a === 1 && z === 0 ? (x < 57 && x > 43 ? 'Равная позиция стала проигранной.' : 'Позиция стала проигранной.')
-    : z === 2 ? 'Перевес уменьшился.' : z === 0 ? 'Позиция стала ещё хуже.' : y < 43 ? 'Теперь лучше стоит соперник.' : x >= 57 ? 'Перевес потерян.' : 'Позиция ухудшилась.';
-  return a === 2 && z === 1 ? 'Соперник упустил выигрыш.' : a !== 0 && z === 0 ? 'Теперь ваша позиция выиграна.' : z === 2 ? 'Перевес соперника уменьшился.' : z === 0 ? 'Его позиция стала ещё хуже.' : y < 43 ? 'Теперь вы стоите лучше.' : x >= 57 ? 'Соперник потерял перевес.' : 'Соперник ухудшил позицию.';
+  const m = anView.moves[k], x = m.before, y = m.after, a = zone(x / 100), z = zone(y / 100), me = m.col, he = opp(me);
+  if (ownMove(me)) return a === 2 && z === 0 ? 'Выигранная позиция стала проигранной.' : a === 2 && z === 1 ? (y >= 57 ? `Ваш ${edgeText(k, me)} уменьшился и больше не решающий.` : `Вы потеряли ${edgeText(k, me, 1)}, позиция теперь равная.`)
+    : a === 1 && z === 0 ? (x > 43 && x < 57 ? 'Равная позиция стала проигранной.' : x >= 57 ? `У вас был ${edgeText(k, me)}, а теперь позиция проиграна.` : 'Ваша позиция теперь проиграна.')
+    : z === 2 ? `Ваш ${edgeText(k, me, 1)} уменьшился.` : z === 0 ? `${capital(edgeText(k + 1, he, 1))} соперника вырос.` : y < 43 ? `Теперь у соперника ${edgeText(k + 1, he)}.` : x >= 57 ? `Вы потеряли ${edgeText(k, me)}, позиция теперь равная.` : 'Ваша позиция ухудшилась, но остаётся равной.';
+  const who = hisSlip(m);
+  return a === 2 && z === 1 ? `${who} и потерял ${edgeText(k, me, 1)}${y < 57 ? ': позиция теперь равная' : ''}.` : a !== 0 && z === 0 ? `${who}, и теперь ваша позиция выиграна.` : z === 2 ? `${who}, и его ${edgeText(k, me, 1)} уменьшился.` : z === 0 ? `${who}, и ваш ${edgeText(k + 1, he, 1)} вырос.`
+    : y < 43 ? `${who}, и теперь у вас ${edgeText(k + 1, he)}.` : x >= 57 ? `${who} и потерял ${edgeText(k, me)}: позиция теперь равная.` : `${who}, но позиция остаётся равной.`;
 }
 // what was there to take, in words
 function missedWords(k) {
   const an = reviewAn(), m = anView.moves[k], s = states[k], col = s.turn, b = bestMoveSAN(k), d = an.dr && an.dr[k];
   const lost = (own, his) => (ownMove(col) ? own : `Соперник упустил ${his}`);
-  if (m.missed === 'mate') return lost(`Упущен мат в ${mateIn(an.ev[k])}.`, `мат в ${mateIn(an.ev[k])}.`);
-  if (m.missed === 'draw' && d) { const how = { check: 'вечный шах', rep: 'повторение ходов', stale: 'пат', few: 'размен последних фигур' }[d.k]; return lost(`Упущена форсированная ничья: ${how}.`, `форсированную ничью: ${how}.`); }
-  let what = m.before >= 70 ? 'получить решающий перевес' : m.before >= 57 ? 'получить перевес' : 'уравнять игру';
+  if (m.missed === 'mate') return lost(`Вы упустили мат в ${mateIn(an.ev[k])}.`, `мат в ${mateIn(an.ev[k])}.`);
+  if (m.missed === 'draw' && d) { const how = { check: 'вечный шах', rep: 'повторение ходов', stale: 'пат', few: 'размен последних фигур' }[d.k]; return lost(`Вы упустили форсированную ничью: ${how}.`, `форсированную ничью: ${how}.`); }
+  let what = m.before >= 70 ? 'получить решающий позиционный перевес' : m.before >= 57 ? 'получить позиционный перевес' : 'уравнять игру';
   if (m.missed === 'material' && b) {
     const { v, c } = prizeAt(states, history.map(h => h.move), an, k), w = c ? (c.net < 150 ? 'пешку' : prizeWord(c, b.move)) : lossWord(v);
     if (w) what = `выиграть ${w}`;
   }
-  return lost(`Упущена возможность ${what}.`, `возможность ${what}.`);
+  return lost(`Вы упустили возможность ${what}.`, `возможность ${what}.`);
 }
 // a mistake in words: what it allows and how the position changes. The better move is not given away here
 function errWords(k) {
   const m = anView.moves[k], an = reviewAn(), mate = Math.abs(an.ev[k + 1]) >= MATE - 1000 || Math.abs(an.ev[k]) >= MATE - 1000;
   if (m.missed) return missedWords(k);
   const bad = whyBad(k);
-  if (bad.weak) return `${swing(k)} ${ownMove(m.col) ? 'Сильный ответ соперника:' : 'Ваш лучший ответ'} ${bad.san}.`;
-  return `${bad.text} ${mate || (an.dr && an.dr[k + 1]) ? '' : swing(k)}`.trim();
+  if (bad.weak) return `${swing(k)} ${ownMove(m.col) ? 'Самый сильный ответ соперника:' : 'Ваш лучший ответ'} ${bad.san}.`;
+  if (mate || (an.dr && an.dr[k + 1])) return ownMove(m.col) ? bad.text : `${hisSlip(m)}. ${bad.text}`.trim();
+  return ownMove(m.col) ? `${bad.text} ${swing(k)}` : `${swing(k)} ${bad.text.replace(/^Теперь вы можете/, 'Вы можете')}`; // his mistake first, then what it gives
 }
-// what a quiet good move keeps
-const keeps = m => (m.after >= 70 ? 'сохраняет решающий перевес' : m.after >= 57 ? 'сохраняет перевес' : m.after >= 43 ? 'сохраняет равновесие' : 'продолжает защиту в худшей позиции');
+// where a quiet good move leaves the player who made it
+function keeps(k) {
+  const m = anView.moves[k], y = m.after, me = m.col, he = opp(me), own = ownMove(me), big = y >= 70 || y <= 30;
+  if (mateFor(reviewAn().ev[k + 1], he)) return own ? `Теперь у соперника есть мат в ${mateIn(reviewAn().ev[k + 1])}.` : 'Соперник больше не может защититься от мата.';
+  if (y >= 57) return `${own ? 'Вы сохраняете' : 'Соперник сохраняет'} ${edgeText(k + 1, me, big)}.`;
+  if (y >= 43) return 'Ход надёжный: позиция остаётся равной.';
+  return own ? `Вы защищаетесь: у соперника ${edgeText(k + 1, he, big)}.` : `Соперник защищается: у вас ${edgeText(k + 1, he, big)}.`;
+}
+// moves on the way to a forced mate
+function mateWords(k) {
+  const an = reviewAn(), m = anView.moves[k], me = m.col, own = ownMove(me), now = an.ev[k + 1];
+  if (now == null) return '';
+  if (mateFor(now, me)) {
+    const on = k > 1 && mateFor(an.ev[k - 2], me), left = nWord(mateIn(now), 'ход', 'хода', 'ходов');
+    return `${own ? 'Вы' : 'Соперник'} ${on ? (own ? 'продолжаете' : 'продолжает') : own ? 'начинаете' : 'начинает'} матовую атаку: до мата ${left}.`;
+  }
+  if (mateFor(now, opp(me)) && mateFor(an.ev[k], opp(me))) return own ? `Мат уже не предотвратить${m.cls === 'best' ? ', но этот ход держится дольше всего' : ''}.` : 'Соперник только оттягивает неизбежный мат.';
+  return '';
+}
 // what the player should answer to the opponent's move
 function yourAnswer(k) {
   const b = bestMoveSAN(k + 1), v = reviewAn().ev[k + 1];
@@ -6051,28 +6086,31 @@ function yourAnswer(k) {
   return /выигрывает|отыгрывает|вилку|матом|завершает/.test(i) ? `Ваш лучший ответ ${san} ${i}.` : `Ваш лучший ответ ${san}.`;
 }
 // why the engine's move is better, only when there is something definite to say: «: выигрывает пешку»
-const reasonOf = (k, done = '') => { const w = whyGood(k).replace(/\.$/, '').replace(' это выигрывает', ' выигрывает'); return !w || done.toLowerCase().includes(w.toLowerCase()) || /^(Так |Тогда )/.test(w) ? '' : `: ${w[0].toLowerCase() + w.slice(1)}`; };
+const reasonOf = (k, done = '') => { // «, который выигрывает пешку»
+  const w = whyGood(k).replace(/\.$/, '').replace(' это выигрывает', ' выигрывает'); return !w || done.toLowerCase().includes(w.toLowerCase()) || /^(Так |Тогда )/.test(w) ? '' : `${/^(Мат|Конь|Слон|Ладья|Ферзь|Пешка|Король)/.test(w) ? ': ' : /^O-O/.test(bestMoveSAN(k).san) ? ', которая ' : ', который '}${w[0].toLowerCase() + w.slice(1)}`;
+};
+// «Точнее был Qb3», «Лучше была рокировка O-O»
+const wasBetter = (word, b, col) => `${word} ${/^O-O/.test(b.san) ? 'была рокировка' : 'был'} <b class="san">${figurine(b.san, col)}</b>`;
 // the facts about ply k + 1
 function meaning(k) {
-  const m = anView.moves[k], h = history[k], s = states[k], b = bestMoveSAN(k), mine = ownMove(m.col), say = t => (mine ? `${capital(t)}.` : `Соперник ${t}.`);
-  if (h.san.endsWith('#')) return say('ставит мат');
-  const i = ideas(s, h.move, k ? history[k - 1].move : null, k), plain = EMPTY.test(i[0]) ? '' : say(ideaText(i)), best = b && b.san !== h.san ? `<b class="san">${figurine(b.san, m.col)}</b>` : '';
+  const m = anView.moves[k], h = history[k], s = states[k], b = bestMoveSAN(k), mine = ownMove(m.col), say = t => (mine ? `Этот ход ${t}.` : `Соперник ${t}.`);
+  if (h.san.endsWith('#')) return mine ? 'Вы ставите мат.' : 'Соперник ставит мат.';
+  const i = ideas(s, h.move, k ? history[k - 1].move : null, k), plain = EMPTY.test(i[0]) ? '' : say(ideaText(i)), best = !!b && b.san !== h.san;
   const soon = drawWords(k + 1), twice = seenTimes(states, k + 1) === 2 ? 'Позиция повторилась второй раз: ещё раз, и будет ничья.' : '', bad = m.cls === 'inaccuracy' || ERR.includes(m.cls), join = (...a) => a.filter(Boolean).join(' ');
   if (bad) {
-    const said = errWords(k), answer = mine || /Ваш лучший ответ|вы можете|Ваш ответ|у вас /.test(said) ? '' : yourAnswer(k);
+    const said = errWords(k), answer = mine || /Ваш лучший ответ|вы можете|Ваш ответ|у вас (есть )?мат|у вас /i.test(said.replace(/у вас [а-яё ]*перевес/gi, '')) ? '' : yourAnswer(k);
     if (!mine) return join(said, answer);
-    const left = m.missed && m.missed !== 'draw' ? (m.after >= 70 ? 'Позиция остаётся выигранной.' : m.after >= 57 ? 'Перевес остаётся у вас.' : m.after >= 43 ? 'Позиция остаётся равной.' : '') : '';
-    const why = m.missed ? '' : reasonOf(k), fix = best && `${m.missed ? 'Правильно' : 'Лучше'} ${best}`;
-    return join(said, fix && `${fix}${(said + why).replace(/<[^>]*>/g, '').length > 105 ? '' : why}.`, left);
+    const left = m.missed && m.missed !== 'draw' ? (m.after >= 70 ? 'Ваша позиция всё ещё выиграна.' : m.after >= 57 ? `У вас остаётся ${edgeText(k + 1, m.col)}.` : m.after >= 43 ? 'Позиция остаётся равной.' : '') : '';
+    const why = m.missed ? '' : reasonOf(k), fix = best && (m.missed ? `Нужно было сыграть <b class="san">${figurine(b.san, m.col)}</b>` : wasBetter('Лучше', b, m.col));
+    return join(said, fix && `${fix}${(said + why).replace(/<[^>]*>/g, '').length > 125 ? '' : why}.`, left);
   }
   if (soon) return join(soon, twice);
-  const reply = mine || m.cls === 'book' ? '' : yourAnswer(k);
+  const reply = mine || m.cls === 'book' ? '' : yourAnswer(k), attack = mateWords(k);
   if (m.cls === 'brilliant') return join(whyBrilliant(k), reply);
-  if (m.cls === 'great') return join(whyGreat(k), reply);
+  if (m.cls === 'great') return join(attack || whyGreat(k), reply);
   if (m.cls === 'book') { const on = openingName(k + 1), next = anView.moves[k + 1]; return join(plain, on && on !== openingName(k) && next && next.cls === 'book' ? `Это ${esc(on)}.` : '') || 'Известный ход теории.'; }
-  if (m.cls === 'forced') return join(`${mine ? 'Единственный возможный ход' : 'Единственный ход соперника'}${plain && !/:/.test(ideaText(i)) ? `: ${ideaText(i)}` : ''}.`, reply, twice);
-  if (mateFor(reviewAn().ev[k], opp(m.col))) return mine ? join(plain, 'От мата это уже не спасает.') : join(plain, reply, twice);
-  return join(plain || say(keeps(m)), m.cls === 'good' && best && mine ? `Точнее ${best}${reasonOf(k, plain)}.` : '', reply, twice);
+  if (m.cls === 'forced') return join(`${mine ? 'Это единственный возможный ход' : 'У соперника это единственный ход'}${plain && !/:/.test(ideaText(i)) ? `: ${ideaText(i)}` : ''}.`, reply, twice);
+  return join(attack || plain || keeps(k), m.cls === 'good' && best && mine ? `${wasBetter('Точнее', b, m.col)}${reasonOf(k, plain)}.` : '', reply, twice);
 }
 
 // ----- the review as a story: result, key moments, practice -----
@@ -6865,7 +6903,7 @@ function fitBoard() {
     const cb = Math.max(least, Math.min(126, left - (tl ? tl + gap : 0)));
     size = Math.max(220, Math.floor(Math.min(full, dockPinned ? full + left - cb : viewH - safeTop - h(document.querySelector('.mtop')) - 28))); // on its side the page scrolls
     rootStyle.setProperty('--cb-h', Math.floor(cb) + 'px');
-    rootStyle.setProperty('--cb-n', Math.max(2, Math.floor((cb - 50) / 18)));
+    rootStyle.setProperty('--cb-n', cb >= 122 ? Math.floor((cb - 50) / 18) : Math.max(2, Math.floor((cb - 44) / 16)));
     $('coachbar').classList.toggle('roomy', cb >= 122);
     const was = $('timeline').clientHeight;
     rootStyle.setProperty('--tl-h', Math.floor(tl) + 'px');
@@ -8870,7 +8908,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.37';
+const APP_VERSION = '2026-12-29.38';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
