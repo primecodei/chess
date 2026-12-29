@@ -883,9 +883,12 @@
   .mrow .mv:hover { background: var(--hover); }
   .mrow .mv.cur { background: var(--hover); }
   .mrow .mv .cb { width: 20px; height: 20px; }
+  .mrow .mv.own, .mstrip .ms.own { color: #8fd3ff; }
   .fig { width: 17px; height: 17px; display: inline-block; background-size: 100%; margin-right: -3px; vertical-align: -3px; }
   .fig[class*=" p-b"] { filter: drop-shadow(0 0 .7px #e6ece9) drop-shadow(0 0 .7px #e6ece9); } /* dark pieces on the dark panel */
   .talk .fig[class*=" p-b"] { filter: none; }
+  .talk .fig { margin-right: -1px; }
+  .panel .coach-scene .talk.long { font-size: 13px; line-height: 1.3; }
   html[data-pieces="miami"] .fig { width: 26px; height: 26px; margin: -4px 0 -4px -3px; vertical-align: -4px; flex: none; }
   html[data-pieces="miami"] .cp { width: 19px; height: 19px; margin-right: -7px; } html[data-pieces="miami"] .cp.gap { margin-left: 9px; } html[data-pieces="miami"] .cp.first { margin-left: -3px; }
   html[data-pieces="miami"] .talk .fig { width: 22px; height: 22px; margin: -3px 1px -3px -1px; vertical-align: -1px; } html[data-pieces="miami"] .ctxt { padding-top: 5px; margin-top: -3px; } html[data-pieces="miami"] .ctop > span:not(.who, .cb) { padding-block: 4px; margin-block: -4px; }
@@ -1028,6 +1031,13 @@
   @media (max-width: 1100px) {
     .coachbar.on { display: block; height: var(--cb-h, 118px); } /* room for four lines, so the board stays put */
     .coachbar .ctxt { -webkit-line-clamp: var(--cb-n, 4); }
+    .coachbar.on { cursor: pointer; }
+    .coachbar.cb-more .talk { padding-bottom: 14px; }
+    .coachbar.cb-more .talk::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 9px; height: 9px; border: solid #66706c; border-width: 0 2.500px 2.500px 0; transform: translateX(-50%) rotate(45deg); transform-origin: center; }
+    .coachbar.cb-open { z-index: 12; overflow: visible; }
+    .coachbar.cb-open .talk { bottom: auto; top: 6px; translate: none; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    .coachbar.cb-open .ctxt { -webkit-line-clamp: none; display: block; overflow: visible; }
+    .coachbar.cb-open .talk::after { transform: translateX(-50%) rotate(225deg); bottom: 1px; }
     .coachbar .hero { left: -14px; height: 100%; }
     .coachbar .hero.coach-pic { left: 12px; bottom: calc((100% - 76px) / 2); height: 76px; }
     .coachbar .talk { right: 10px; width: calc(100% - 108px); padding: 7px 11px 8px; font-size: 13px; line-height: 1.32; }
@@ -2457,12 +2467,23 @@ function bookMove(s, legal) {
 }
 
 // ---------- Move classification (game review) ----------
+// Follows the chess.com help page "How are moves classified?": a move is judged by the expected points it gives away,
+//   best 0.00, excellent up to 0.02, good up to 0.05, inaccuracy up to 0.10, mistake up to 0.20, blunder above that,
+// and three classes have rules of their own: brilliant, great and miss (see below).
 const MATE = 100000;
-// win probability (0..100) for White from a White-POV score in centipawns
+// win probability (0..100) for White from a White-POV score in centipawns: the bar beside the board and the graph
 function winPct(v) {
   if (v >= MATE - 1000) return 100;
   if (v <= -MATE + 1000) return 0;
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * v)) - 1);
+}
+// Expected points (0..1) of a side. They depend on the rating: the same advantage is worth less to a beginner.
+// chess.com keeps its own curve to itself, so this one is Lichess's (measured on 2300 players), made flatter or steeper
+// with the rating as measured on real games of 1200..2400 players (E. Yu, "How lost is a losing position?", 2021).
+const steepness = elo => 0.00368208 * (6.6 + 0.00343 * (Math.max(1200, Math.min(2400, elo || 1500)) - 1350)) / 9.86;
+function expPoints(v, col, elo) {
+  const x = col === 'w' ? v : -v;
+  return x >= MATE - 1000 ? 1 : x <= -MATE + 1000 ? 0 : 1 / (1 + Math.exp(-steepness(elo) * x));
 }
 // White-POV score -> mover-POV centipawns, mates mapped to ±(3000 - 10·distance), others clamped
 function povCp(v, col) {
@@ -2480,68 +2501,69 @@ function see(s, m) {
   const back = legalMoves(ns).filter(x => x.to === m.to).sort((a, b) => worth(a) - worth(b))[0];
   return back ? won - Math.max(0, see(ns, back)) : won;
 }
-
-// material the opponent can win right after the move, less what the move itself took
+// the piece the opponent can win right after the move: { x: the capture, lost: what it costs, less what the move itself took }
 function givenUp(s, m) {
-  const ns = applyMove(s, m);
-  let risk = 0;
-  for (const x of legalMoves(ns)) if (x.captured && x.captured[1] !== 'P') risk = Math.max(risk, see(ns, x));
-  return risk - (m.captured ? VAL[m.captured[1]] : 0) - (m.promo ? VAL[m.promo] - VAL.P : 0);
+  const ns = applyMove(s, m), won = (m.captured ? VAL[m.captured[1]] : 0) + (m.promo ? VAL[m.promo] - VAL.P : 0);
+  let best = null, risk = 0;
+  for (const x of legalMoves(ns)) if (x.captured && x.captured[1] !== 'P') { const v = see(ns, x); if (v > risk) { risk = v; best = x; } }
+  return { x: best, lost: risk - won, won };
 }
-// a real sacrifice: at least the exchange is given up, and it did not have to be.
-// Even trades (bishop for knight, rook for rook) and pieces lost anyway do not count.
+// A piece sacrifice: a piece, or a rook for a minor piece, is really offered by this very move. Not a sacrifice:
+// a pawn, an even trade, a piece that is lost anyway, one won back at once, or one the opponent has already declined to take.
 const SAC = 150;
-function isSacrifice(s, m) {
-  const g = givenUp(s, m);
-  return g >= SAC && legalMoves(s).some(x => givenUp(s, x) <= g - SAC);
+function sacrifice(states, moves, k) {
+  const s = states[k], m = moves[k], g = givenUp(s, m);
+  if (!g.x || g.lost < SAC) return null;
+  if (!legalMoves(s).some(x => givenUp(s, x).lost <= g.lost - SAC)) return null;
+  if (g.x.to !== m.to && k > 0 && legalMoves(states[k - 1]).some(x => x.to === g.x.to && x.captured && see(states[k - 1], x) >= SAC)) return null;
+  const after = applyMove(applyMove(s, m), g.x);
+  const back = legalMoves(after).reduce((a, x) => (x.captured && x.to !== g.x.to ? Math.max(a, see(after, x)) : a), 0);
+  return VAL[g.x.captured[1]] - g.won - back >= SAC ? g.x : null; // taken, and something as good is taken in return: a trade
 }
+// few pieces left: a rook and a minor piece a side, or less
+const isEndgame = s => ['w', 'b'].every(c => s.board.reduce((n, p) => n + (p && p[0] === c && !'PK'.includes(p[1]) ? VAL[p[1]] : 0), 0) <= 1300);
 
-// states: positions 0..n, moves: n moves, an: { ev[], best[], sec[] } with White-POV scores
-function classifyGame(states, moves, an) {
+// where a side stands, in expected points; "completely winning" is a game that is already decided
+const EP = { winning: .7, losing: .3, decided: .85, bad: .45 }, zone = p => (p >= EP.winning ? 2 : p > EP.losing ? 1 : 0);
+// states: positions 0..n, moves: n moves, an: { ev[], best[], sec[], pv[] } with White-POV scores, elo: { w, b }
+function classifyGame(states, moves, an, elo = {}) {
   const out = [];
   let inBook = true;
   for (let k = 0; k < moves.length; k++) {
-    const s = states[k], m = moves[k], col = s.turn;
-    const pov = v => (col === 'w' ? winPct(v) : 100 - winPct(v));
+    const s = states[k], m = moves[k], col = s.turn, played = uci(m), isBest = played === an.best[k];
+    if (an.ev[k + 1] == null && (!an.pv || an.pv[k] == null)) { out.push({ cls: null, col, loss: 0, cpLoss: 0, before: 50, after: 50, acc: 100 }); continue; } // still being weighed
+    const ep = v => expPoints(v, col, elo[col]);
     // played-move score from the same search as the best move (v2 analyses); older ones fall back to the next position
     const playedEv = an.pv && an.pv[k] != null ? an.pv[k] : an.ev[k + 1];
-    const before = pov(an.ev[k]), after = pov(playedEv);
-    const loss = Math.max(0, before - after);
-    const played = uci(m);
-    const isBest = played === an.best[k];
+    const before = ep(an.ev[k]), after = ep(playedEv), loss = isBest ? 0 : Math.max(0, before - after);
     const bookSet = BOOK.get(positionKey(s));
     inBook = inBook && !!bookSet && bookSet.has(played);
-    const prev = out[k - 1];
-    const prevErr = prev && ['mistake', 'blunder', 'miss'].includes(prev.cls);
-    // second yardstick: material/eval loss in centipawns. Win% alone barely moves once a
-    // position is decided, which made every move in a lost game look "best".
-    const cpBefore = povCp(an.ev[k], col), cpAfter = povCp(playedEv, col);
-    // still crushing, or lost already: there dropping material or walking into a mate is at most an inaccuracy
-    const settled = cpAfter >= 500 || cpBefore <= -900;
-    const cpLoss = Math.min(Math.max(0, cpBefore - cpAfter), settled ? 139 : Infinity);
-    const winCat = loss < 2 ? 0 : loss < 5 ? 1 : loss < 10 ? 2 : loss < 20 ? 3 : 4;
-    const cpCat = cpLoss < 30 ? 0 : cpLoss < 70 ? 1 : cpLoss < 140 ? 2 : cpLoss < 280 ? 3 : 4;
-    const cat = Math.max(winCat, cpCat);
-    const alt = isBest ? an.sec[k] : an.ev[k]; // what the player had without this move
+    const second = an.sec[k] != null ? ep(an.sec[k]) : null, prev = out[k - 1];
+    const without = isBest ? second : before; // what the player had, had this move not been found
     let cls;
     if (inBook) cls = 'book';
-    // a sound sacrifice, as good as the best move, when nothing else was already winning by a mile
-    else if (cat === 0 && (isBest || loss < 1) && after >= 50 && alt != null && pov(alt) <= 90 && isSacrifice(s, m)) cls = 'brilliant';
-    // the only good move, and not an obvious one: no recapture, no free piece, no forced way out of check
-    else if (isBest && an.sec[k] != null && before - pov(an.sec[k]) >= 15 && before <= 97 && after >= 35 &&
-             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !inCheck(s) && !(m.captured && see(s, m) >= 100)) cls = 'great';
-    else if (isBest || (cat === 0 && cpLoss <= 8 && loss < 0.3)) cls = 'best';
-    else if (cat === 0) cls = 'excellent';
-    else if (cat === 1) cls = 'good';
-    else {
-      cls = cat === 2 ? 'inaccuracy' : cat === 3 ? 'mistake' : 'blunder';
-      if (cls !== 'inaccuracy' && prevErr && after >= 40) cls = 'miss';
-    }
-    const effLoss = Math.max(loss, cpLoss / 12);
-    out.push({ cls, loss, cpLoss, before, after, acc: cls === 'book' ? 100 : moveAccuracy(effLoss), col });
+    // Brilliant: a good piece sacrifice; the best or nearly the best move; no bad position after it; not completely winning
+    // without it. In an endgame it must also be the only good move.
+    else if (loss <= .02 && after >= EP.bad && without != null && without <= EP.decided && (!isEndgame(s) || after - without > .05) && sacrifice(states, moves, k)) cls = 'brilliant';
+    // Great: critical to the outcome: every other move is a mistake that turns a win into an equal game or an equal game into a lost one,
+    // or simply a blunder. Taking back and stepping out of check with nowhere else to go are not finds.
+    else if (isBest && second != null && after >= EP.losing && second <= EP.decided && before - second >= (zone(before) !== zone(second) ? .10 : .20) &&
+             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !(inCheck(s) && legalMoves(s).length <= 3)) cls = 'great';
+    else if (loss < .003) cls = 'best';
+    else if (loss <= .02) cls = 'excellent';
+    else if (loss <= .05) cls = 'good';
+    else if (loss <= .10) cls = 'inaccuracy';
+    // Miss: the opponent has just gone wrong and a winning position was there to take; after the move it is gone again
+    else if (prev && prev.loss >= 10 && before >= EP.winning && after < EP.winning && ep(an.ev[k - 1]) < EP.winning && after >= ep(an.ev[k - 1]) - .10) cls = 'miss';
+    else cls = loss <= .20 ? 'mistake' : 'blunder';
+    // accuracy keeps its own scale, so that the numbers of earlier games still compare
+    const cpBefore = povCp(an.ev[k], col), cpAfter = povCp(playedEv, col), settled = cpAfter >= 500 || cpBefore <= -900;
+    const cpLoss = Math.min(Math.max(0, cpBefore - cpAfter), settled ? 139 : Infinity), wl = Math.max(0, (col === 'w' ? 1 : -1) * (winPct(an.ev[k]) - winPct(playedEv)));
+    out.push({ cls, loss: loss * 100, cpLoss, before: before * 100, after: after * 100, acc: cls === 'book' ? 100 : moveAccuracy(Math.max(wl, cpLoss / 12)), col });
   }
   const acc = { w: 0, b: 0 }, counts = { w: {}, b: {} }, n = { w: 0, b: 0 };
   for (const r of out) {
+    if (!r.cls) continue;
     acc[r.col] += r.acc; n[r.col]++;
     counts[r.col][r.cls] = (counts[r.col][r.cls] || 0) + 1;
   }
@@ -2549,6 +2571,7 @@ function classifyGame(states, moves, an) {
   acc.b = n.b ? acc.b / n.b : 0;
   return { moves: out, acc, counts };
 }
+
 // ENGINE END
 
 // ---------- Icons ----------
@@ -3276,7 +3299,62 @@ const TALK = {
   c8: { take: ['Стоять.', 'Изъято.'], lost: ['Брешь.', 'Доспех выдержит.'], check: ['Шах. Именем короны.', 'Руки от короля.'], checked: ['Щит!', 'Строй держать!'],
     ahead: ['Поворачивай назад.'], behind: ['Стена трещит.'], slow: ['Я стою здесь девять лет. Подожду.'], win: ['Прохода нет.'], loss: ['Проходи. Король ждёт.'], draw: ['Ни шагу. Ни мне, ни тебе.'] },
 };
-const TALK_MOOD = { take: 'happy', lost: 'sad', check: 'smug', checked: 'shock', ahead: 'smug', behind: 'sad', slow: 'flat', win: 'happy', loss: 'sad', draw: 'flat' };
+// more words for every rival: trade: pieces were exchanged, promo: the rival made a queen, castle: the rival castled
+const TALK_MORE = {
+  1: { take: 'Ого, у меня теперь есть твоя фигура!|Я её правда забрал?|Можно я оставлю себе?|Папа, смотри, я съел!', lost: 'Ой. Я забыл, что так можно.|Она стояла так красиво…|А верни, а?', check: 'Шах! Это же шах, да?|Я напал! Кажется.|Король, привет!', checked: 'Ай! Меня так ещё не пугали.|А куда теперь королю?|Подожди, я подумаю пальцем.',
+    ahead: 'Я не знаю как, но у меня больше!|Наверное, я гений?', behind: 'У тебя так много фигур…|Может, поделишься одной?', slow: 'Я уже два раза зевнул.|Ты там ходишь или спишь?', win: 'Победа! Можно медаль?|Всем расскажу! Всем!', loss: 'Ух ты. А ещё раз покажешь?|Я проиграл, но мне понравилось!', draw: 'Никто не плачет, ура!|А так тоже бывает?',
+    trade: 'Меняемся? Как карточками!|Ты мою, я твою. Честно!|Мы оба съели!', promo: 'Моя пешка стала королевой! Сама!|Она выросла!', castle: 'Я спрятал короля в домик!|Прыг через ладью!' },
+  2: { take: 'Не пропадать же добру.|Само в руки пришло.|О, распродажа!', lost: 'Ну вот, а день так хорошо начинался.|Ладно, она мне и не нравилась.|Отвлёкся на бутерброд.', check: 'Шах! Мяч на твоей половине.|А ну-ка, побегай.|Привет из первого ряда!', checked: 'Ого, меня атакуют!|Сейчас отобьёмся.|Так, где тут выход?',
+    ahead: 'Везёт сегодня, не спорю.|Соседу расскажу, не поверит.', behind: 'Главное участие, да?|Мяч круглый, доска квадратная.', slow: 'Успел проверить счёт в футболе.|Пельмени уже сварились.', win: 'Сегодня без утюга, чисто играл!|За это надо по чаю.', loss: 'Реванш в воскресенье?|Уделал. Честно, уделал.', draw: 'Разошлись как соседи.|Никто никому не должен.',
+    trade: 'Баш на баш.|Махнулись не глядя.|По-честному.', promo: 'Пешка-то дошла! Уважаю.|Новый ферзь, прямо с завода.', castle: 'Король в гараж.|Закрылся на все замки.' },
+  3: { take: 'Глава третья: незащищённые фигуры.|Так написано в примечании.|Занесу в тетрадь.', lost: 'Этого в учебнике не было.|Надо перечитать главу.|Моя ошибка. Подчеркну красным.', check: 'Шах. Страница сорок два.|Шах по всем правилам.|Проверим вашу теорию.', checked: 'Есть три способа защиты. Выбираю.|Сверюсь с конспектом.|Спокойно, это разобрано.',
+    ahead: 'По формуле у меня перевес.|Теперь по методичке.', behind: 'Нужна другая книга.|Этот вариант помечен как плохой.', slow: 'Я тем временем повторю дебют.|Можно и с карандашом посчитать.', win: 'Теория подтвердилась.|Спасибо за практическое занятие.', loss: 'Отличный материал для разбора.|Вы читали больше меня.', draw: 'Книжная ничья.|Силы равны, что и требовалось доказать.',
+    trade: 'Равноценный размен.|Упрощаем позицию.|Три на три, как в задаче.', promo: 'Пешка на восьмой горизонтали. Классика.|Превращение, параграф девять.', castle: 'Рокировка. Правило номер три.|Король в безопасности, как учили.' },
+  4: { take: 'Без звука.|Моргнул, и нет фигуры.|Один удар.', lost: 'Ты учишься.|Боль проходит.|Этот шаг я не услышал.', check: 'Я уже рядом.|Шах. Не шевелись.|Тень упала на короля.', checked: 'Ветер сменился.|Дыши. Уходи. Бей.|Ты промахнулся на волос.',
+    ahead: 'Ночь на моей стороне.|Осталось закрыть круг.', behind: 'Даже бамбук гнётся.|Раненый тигр опаснее.', slow: 'Капля камень точит.|Слушаю тишину.', win: 'Ты упал тихо. Это хорошо.|Клинок в ножнах.', loss: 'Ученик ударил первым.|Я запомню этот приём.', draw: 'Два клинка, одна тишина.|Луна осталась посередине.',
+    trade: 'Удар на удар.|Мы оба бросили по кинжалу.|Равный обмен.', promo: 'Ученик стал мастером.|Она шла в темноте до конца.', castle: 'Я сменил укрытие.|Король исчез.' },
+  5: { take: 'О, комплимент от шефа!|Запишите на счёт клуба.|Мерси!', lost: 'Мон дьё!|Анри мне это припомнит.|Элегантно, признаю.', check: 'Шах! С лёгким поклоном.|Королю не душно?|Гардé! То есть шах!', checked: 'Сквозняк в моём замке!|Пардон, король занят.|Какая страсть!',
+    ahead: 'В клубе об этом услышат.|Позиция с ароматом победы.', behind: 'Мой галстук видел и худшее.|Кажется, я забыл дома вторую ладью.', slow: 'Гарсон, ещё чашечку.|Я успею прочесть газету.', win: 'Партия месяца! Почти.|Ужин за вами.', loss: 'Шапо! Снимаю берет.|Вас уже записали в клуб.', draw: 'Рукопожатие, и по домам.|Как в лучших салонах.',
+    trade: 'Обмен любезностями.|Вы мне, я вам.|Танец на двоих.', promo: 'Вуаля! Новая дама.|Из хора в солистки.', castle: 'Король у камина.|Устроимся поудобнее.' },
+  6: { take: 'В шестьдесят восьмом я взял так же.|Аккуратнее надо, молодёжь.|Пригодится в эндшпиле.', lost: 'Очки, где мои очки?|Стареем, стареем.|Ладно, поиграем без неё.', check: 'Шах. Не горбись за доской.|Проверка короля.|А ну, подвинься.', checked: 'В моём возрасте бегать?|Отойдём на полшага.|И не такие грозили.',
+    ahead: 'Теперь как по рельсам.|Учись доводить до конца.', behind: 'Окопаемся и подождём.|Держали и не такие позиции.', slow: 'Спешка нужна при ловле блох.|Трубку успею набить.', win: 'Школа!|Приходи, покажу ещё пару приёмов.', loss: 'Жму руку. Крепкая игра.|Дорос. Теперь и меня обыгрываешь.', draw: 'Мир так мир.|По-стариковски, вничью.',
+    trade: 'Меняй, меняй. В эндшпиле встретимся.|Размен на пользу опыту.|Поле расчищаем.', promo: 'Проходная! Я же говорил.|Дошла, родимая.', castle: 'Короля в укрытие, как положено.|Сначала безопасность.' },
+  7: { take: 'Как и было задумано.|Вы любезны.|Это следовало из предыдущего хода.', lost: 'Занятно. Продолжайте.|Одну минуту. Пересмотрю дело.|Мелкая неувязка.', check: 'Шах. Улики против вашего короля.|Король, вам письмо.|Шах. Дело закрывается.', checked: 'Ожидаемый визит.|Дверь направо, пожалуйста.|Я ждал этого шаха.',
+    ahead: 'Развязка близка.|Все нити у меня в руке.', behind: 'Дело запутанное.|Недостаёт одной улики.', slow: 'Я пока протру монокль.|Время тоже свидетель.', win: 'Дело раскрыто.|Логика безупречна, как всегда.', loss: 'Вы нашли то, что упустил я.|Достойный противник. Наконец-то.', draw: 'Дело отложено.|Обе версии верны.',
+    trade: 'Обмен предусмотрен.|Лишние фигуры только мешают думать.|Симметрично.', promo: 'Скромная пешка, блестящий финал.|Тихий свидетель заговорил.', castle: 'Король удаляется в кабинет.|Мера предосторожности.' },
+  8: { take: 'Дань принята.|Склони голову.|Ты кормишь мою армию.', lost: 'Одна из многих.|Запомню этот удар.|Цена войны.', check: 'Твой трон шатается. Шах.|Падай.|Я вижу твоего короля.', checked: 'Ты смеешь?|Стража!|Корона не дрогнет.',
+    ahead: 'Королевство почти моё.|Беги, пока ворота открыты.', behind: 'Измена среди фигур?|Давно я не вставал с трона.', slow: 'Трон умеет ждать.|Страх замедляет руку.', win: 'На колени.|Ещё одно имя в летописи.', loss: 'Сегодня править тебе.|Носи её с честью.', draw: 'Перемирие. Ненадолго.|Два трона, одна доска.',
+    trade: 'Воин за воина.|Моя армия больше.|Пусть падают оба.', promo: 'Простолюдин надел корону.|Трону нужна королева.', castle: 'Крепость закрыта.|За эти стены никто не проходил.' },
+  9: { take: 'Плюс три целых две десятых.|Объект изъят.|Функция захвата выполнена.', lost: 'Потеря учтена в плане.|Анализирую аномалию.|Это жертва. Вероятно.', check: 'Шах. Свободных полей: мало.|Протокол «шах» запущен.|Цель захвачена.', checked: 'Перенаправляю короля.|Обход угрозы: 0.02 секунды.|Предупреждение принято.',
+    ahead: 'Дальнейшая игра носит учебный характер.|Перевес сохранён в память.', behind: 'Проверяю кабель питания.|Человек обнаружен. Уровень высокий.', slow: 'Перехожу в режим сна.|Ваш процессор перегрет?', win: 'Сценарий завершён успешно.|Данные партии отправлены в архив.', loss: 'Обновление требуется срочно.|Кто вас программировал?', draw: 'Равенство. Операция закрыта.|Ни ошибки, ни победы.',
+    trade: 'Обмен: один к одному.|Упрощение снижает шум.|Баланс не изменён.', promo: 'Пешка обновлена до ферзя.|Установлена новая версия фигуры.', castle: 'Король перемещён в защищённую область.|Рокировка: 100% готово.' },
+  c1: { take: 'Чур, моё!|Раз-два, нет фигуры!|Попался!', lost: 'Эй! Это была моя любимая!|Ща маму позову!|Ладно, один раз прощаю.', check: 'Шах! Руки вверх!|Догоню-догоню!|Стук-стук, король дома?', checked: 'Я в домике!|Мимо-мимо!|Ай, щекотно!',
+    ahead: 'Сдавайся, а то мячом кину!|Я же говорила!', behind: 'Это не считается, солнце светило.|Сейчас как начну играть!', slow: 'Я уже сто раз через скакалку прыгнула.|Ходи, а то стемнеет!', win: 'Следующий!|Кто тут самая крутая? Я!', loss: 'Научи так же, а?|Ладно, пошли в моей команде играть.', draw: 'Мир? Мир!|Давай ещё, до победы!',
+    trade: 'Меняемся, как наклейками!|Ты мне, я тебе!|Квиты!', promo: 'Пешка-королева! Все видели?|Она добежала! Ура!', castle: 'Король в домике, не трогать!|Спряталась!' },
+  c2: { take: 'Голубям на радость.|Плохо лежало.|В мешок, в мешок.', lost: 'Шустрый ты.|Не последняя, проживём.|Прозевал, засмотрелся на голубей.', check: 'Шах! Не засиживайся.|Стучусь к королю.|Кыш, твоё величество!', checked: 'Ох, спина. Отойду.|Не гони, внучек.|Уберу короля в тенёк.',
+    ahead: 'Хозяйство растёт.|Скамейка за меня болеет.', behind: 'Запрягаю медленно.|Бывало и хуже, в войну без ферзя играли.', slow: 'Семечек отсыпать?|Я подремлю чуток.', win: 'Старый конь борозды не портит.|Пирожок хочешь? Не горюй.', loss: 'Ай да молодёжь!|Вот и смена выросла.', draw: 'Посидели хорошо.|Ни тебе, ни мне.',
+    trade: 'На базаре так и меняли.|Шило на мыло.|Доска чище, глазам легче.', promo: 'Из огорода да в царицы!|Доковыляла, голубушка.', castle: 'Короля на печку.|Закрою калитку.' },
+  c3: { take: 'Дневник на стол.|Урок первый: защищай фигуры.|Садись, два.', lost: 'Хорошо. Продолжай рассуждать.|Кто-то сделал домашнее задание.|Учитель тоже ошибается. Редко.', check: 'Шах. Кто ответит?|Шах. Без подсказок.|Внимание на короля!', checked: 'Тихо в классе!|Верно замечено.|Отвечу письменно.',
+    ahead: 'Придётся остаться после уроков.|Повтори тему «защита».', behind: 'Беру свои слова обратно.|Пора и мне за учебник.', slow: 'До звонка пять минут.|Не списывай!', win: 'Работа над ошибками к пятнице.|Тему надо повторить.', loss: 'Это заслуживает похвальной грамоты.|Пятёрка. Дневник принёс?', draw: 'Контрольная сдана.|Твёрдая четвёрка.',
+    trade: 'Сократим дробь.|Равные части.|Упростим выражение.', promo: 'Пешка окончила школу с отличием.|Перевели в старший класс.', castle: 'Король, займите своё место.|Правило рокировки все помнят?' },
+  c4: { take: 'Её уже нет.|Ты смотрел не туда.|Шорох, и всё.', lost: 'Свет бьёт в глаза.|У тебя острый взгляд.|Я отпустила её.', check: 'Я стою у трона.|Шах. Слышишь шаги?|Темнеет.', checked: 'Ты схватил дым.|Меня здесь нет.|Скользнула в сторону.',
+    ahead: 'Свеча догорает.|Выхода не видно, правда?', behind: 'Рассвет близко.|Мне всё труднее прятаться.', slow: 'Ночь длинная.|Тени никуда не спешат.', win: 'Погасло.|Забудь, что видел меня.', loss: 'Ты принёс свет.|Иди. Дверь открыта.', draw: 'Сумерки. Ни день, ни ночь.|Мы разминулись.',
+    trade: 'Две тени исчезли.|Поровну темноты.|Тише стало.', promo: 'Маленькая тень выросла.|Она дошла незаметно.', castle: 'Занавес опущен.|Ищи короля в темноте.' },
+  c5: { take: 'Со взбитыми сливками!|Заберу с собой.|Чаевые? Как мило!', lost: 'Ой, пенка убежала!|Кто заказывал неприятности?|Вычту из вашей скидки.', check: 'Шах! С корицей.|Ваш заказ, король!|Подано горячим!', checked: 'Ой, у меня молоко на плите!|Столик у окна занят!|Осторожно, здесь скользко!',
+    ahead: 'Сегодня всё печётся как надо.|Десерт почти готов.', behind: 'Булочки подгорают…|Кажется, я пересолила.', slow: 'Подлить вам ещё?|Круассан успеет испечься.', win: 'Партия за счёт заведения!|Рецепт не скажу.', loss: 'Вам кофе бесплатно. Навсегда.|Назову в вашу честь пирожное.', draw: 'Два эклера, одна победа на двоих.|Разделим счёт.',
+    trade: 'Чашку за чашку.|Обмен рецептами!|Вам сахар, мне сливки.', promo: 'Эклер стал тортом!|Вишенка сверху!', castle: 'Король за стойкой.|Закрываю кухню от гостей.' },
+  c6: { take: 'Это из задачника, номер семь.|Ну, это просто.|Записываю себе очко.', lost: 'Подожди-подожди, а если… нет.|Ладно, это я проверял.|Интересно, а так можно?', check: 'Шах. Сейчас покажу фокус.|Шах! Угадай, что дальше.|Шах, и я уже знаю ответ.', checked: 'Три хода вижу, выбираю.|Это даже не страшно.|О, ты это видел!',
+    ahead: 'Я успею ещё и на английский.|Тренер бы одобрил.', behind: 'Так, без паники. Считаю.|Это у меня эксперимент.', slow: 'Можно я пока порисую?|Я досчитал до конца. Два раза.', win: 'Плюс один в таблицу!|Ты хорошо играл. Правда.', loss: 'Покажи, где я ошибся!|Ничего себе. Запишу партию.', draw: 'Полочка тоже очко.|Половина очка, нормально.',
+    trade: 'Меняем, мне так удобнее.|Равный размен, я посчитал.|В эндшпиле я сильный.', promo: 'Ферзь номер два!|Пешка прошла! Я же говорил.', castle: 'Рокировка, как у чемпиона.|Король спрятан, можно атаковать.' },
+  c7: { take: 'Положите в мою шкатулку.|Ах, вы балуете даму.|Очаровательно.', lost: 'Какая дерзость. Продолжайте.|Жемчужина рассыпалась.|Мой покойный граф так не посмел бы.', check: 'Ваше величество, позвольте пройти.|Шах. Веер в сторону.|Королю пора кланяться.', checked: 'Лакей! Проводите гостя.|Фи, как резко.|Подвиньте моё кресло.',
+    ahead: 'Бал близится к финалу.|Вы побледнели, милый.', behind: 'Свечи догорают.|Я видела и не такие зимы.', slow: 'Я успею написать письмо.|Терпение украшает.', win: 'Мерси за прелестный вечер.|Поцелуйте руку и уходите.', loss: 'Вы украли сердце и партию.|Я пришлю вам приглашение.', draw: 'Мы танцевали на равных.|Изящно и без слёз.',
+    trade: 'Обменялись визитами.|Кавалер за кавалера.|По этикету.', promo: 'Золушка приехала на бал.|Представьте мне новую даму.', castle: 'Король удалился в покои.|Закройте двери, дует.' },
+  c8: { take: 'Нарушитель задержан.|Пропуск недействителен.|Минус один.', lost: 'Щит треснул.|Замена в строю.|Больше не повторится.', check: 'Шах. Назовите пароль.|Король, ни с места.|Копьё наготове.', checked: 'Сомкнуть ряды!|Не пройдёшь.|Удар принят.',
+    ahead: 'Ворота закрыты.|Отступай, пока цел.', behind: 'Держу последний рубеж.|Подкрепления не будет.', slow: 'Смена караула через час.|Стою. Смотрю.', win: 'Пост сдан не был.|Следующий.', loss: 'Путь свободен. Ты заслужил.|Меч к твоим ногам.', draw: 'Ворота остались закрыты.|Оба на посту.',
+    trade: 'Щит за щит.|Равные потери.|Строй держится.', promo: 'Рядовой повышен.|Звание получено в бою.', castle: 'Король за стеной.|Занять оборону.' },
+};
+for (const [id, kinds] of Object.entries(TALK_MORE)) for (const [k, t] of Object.entries(kinds)) TALK[id][k] = (TALK[id][k] || []).concat(t.split('|'));
+const TALK_MOOD = { trade: 'flat', promo: 'smug', castle: 'flat', take: 'happy', lost: 'sad', check: 'smug', checked: 'shock', ahead: 'smug', behind: 'sad', slow: 'flat', win: 'happy', loss: 'sad', draw: 'flat' };
 let rival = { mood: '', at: 0, text: '', ply: -9, said: {}, slow: 0 };
 const matDiff = s => Math.round((materialOf(s.board, opp(game.human)) - materialOf(s.board, game.human)) / 100); // bot minus player
 function rivalReset() {
@@ -3299,11 +3377,13 @@ function rivalOnMove(h) {
   if (game.mode !== 'ai') return;
   clearTimeout(rival.slow);
   if (over) { rivalSay(!over.winner ? 'draw' : over.winner === game.human ? 'loss' : 'win', true); renderRival(); return; }
-  const byBot = h.move.piece[0] !== game.human, big = h.move.captured && h.move.captured[1] !== 'P', d = matDiff(current());
+  const byBot = h.move.piece[0] !== game.human, big = h.move.captured && h.move.captured[1] !== 'P', d = matDiff(current()), back = history.length > 1 && history[history.length - 2].move;
   if (d >= 6 && rival.said.ahead == null) rivalSay('ahead', true);
   else if (d <= -6 && rival.said.behind == null) rivalSay('behind', true);
   else if (h.san.includes('+')) rivalSay(byBot ? 'check' : 'checked');
-  else if (big) rivalSay(byBot ? 'take' : 'lost');
+  else if (byBot && h.move.promo) rivalSay('promo');
+  else if (big) rivalSay(back && back.captured && back.captured[1] !== 'P' && back.to === h.move.to ? 'trade' : byBot ? 'take' : 'lost');
+  else if (byBot && /^castle/.test(h.move.flag || '')) rivalSay('castle');
   if (byBot) rival.slow = setTimeout(() => {
     if (phase !== 'play' || over || rival.said.slow != null || document.hidden) return;
     rivalSay('slow', true); renderRival();
@@ -3453,7 +3533,7 @@ const current = () => states[states.length - 1];
 const viewIndex = () => (viewIdx == null ? states.length - 1 : viewIdx);
 const isLive = () => viewIdx == null;
 const isHumanTurn = () => game.mode === '2p' || current().turn === game.human;
-const canInteract = () => (phase === 'play' && !over && !thinking && !pendingPromo && isLive() && isHumanTurn()) || canTry();
+const canInteract = () => (phase === 'play' && !over && !thinking && !pendingPromo && isLive() && isHumanTurn()) || canTry() || (canAlt() && legal.length > 0);
 const disp = sq => (flipped ? 63 - sq : sq);
 
 // ----- premoves: moves queued while the bot is thinking -----
@@ -3599,7 +3679,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveL
 
 function stopBackground() {
   aiToken++; anToken++;
-  trying = null;
+  trying = null; alt = null;
   clearLive(); // every caller replaces the current game
   netLeave();
   if (anState.status === 'running') anState = { status: 'idle', done: 0, total: 0 };
@@ -3672,6 +3752,7 @@ $('promo').addEventListener('click', () => { hidePromo(); selected = null; rende
 
 function commit(m, dragged) {
   if (trying) { answerTry(m, dragged); return; } // looking for a better move in the review
+  if (phase === 'review') { altMove(m, dragged); return; }
   const s = current();
   const online = game.mode === 'net'; // Lichess counts the time and calls the end
   if (game.tc && history.length >= clockFrom()) { // the clock starts after the very first move
@@ -4582,7 +4663,7 @@ function earned(rec) {
   const out = [], me = rec.human, end = st[st.length - 1], last = mv[mv.length - 1];
   if (rec.analysis && rec.analysis.acc) {
     if (rec.analysis.acc[me] >= 90 && mv.length > 30) out.push('sharp');
-    if (rec.analysis.ev && rec.analysis.ev.length === st.length && classifyGame(st, mv, rec.analysis).counts[me].brilliant) out.push('brill');
+    if (rec.analysis.ev && rec.analysis.ev.length === st.length && classifyGame(st, mv, rec.analysis, recElo(rec)).counts[me].brilliant) out.push('brill');
   }
   if (rec.result !== 'win') return out;
   out.push('first', 'bot' + rec.level);
@@ -5103,7 +5184,7 @@ function openReview(rec) {
   $('modal').classList.add('hidden');
   // games read by the old engine (v2) are read again
   if (rec.analysis && rec.analysis.v >= 3 && rec.analysis.ev && rec.analysis.ev.length === states.length) {
-    anView = classifyGame(states, history.map(h => h.move), rec.analysis);
+    anView = classifyGame(states, history.map(h => h.move), rec.analysis, recElo(rec));
     anState.status = 'done';
   }
   showScreen('game');
@@ -5250,9 +5331,23 @@ $('pgnImport').onclick = async () => {
   importPGN($('pgnText').value);
 };
 
+// the ratings of both sides: how much an advantage is worth depends on them
+function recElo(rec) {
+  if (rec.mode === 'ai' && rec.human) return { [rec.human]: rec.ratingAfter != null ? rec.ratingAfter - (rec.delta || 0) : rec.mine || profile.rating, [opp(rec.human)]: botOf(rec.level).rating };
+  const t = rec.tags || {}, e = rec.elo || {};
+  return { w: +(e.w || t.WhiteElo) || 1500, b: +(e.b || t.BlackElo) || 1500 };
+}
+const lineOf = l => (l && l.pv ? l.pv.slice(0, 7).join(' ') : '');
+// a brilliant move: what happens if the opponent takes the piece
+async function weighOffer(sf, st, mv, an, k, opts) {
+  const x = sacrifice(st, mv, k), s = x && applyMove(st[k + 1], x);
+  if (!s || !legalMoves(s).length) return;
+  const q = await sf.run(toFEN(s), { depth: opts.depth, movetime: opts.movetime, multipv: 1 });
+  if (q.lines[0]) (an.offer = an.offer || {})[k] = { u: uci(x), ev: lineScore(q.lines[0], s.turn), line: lineOf(q.lines[0]) };
+}
 // the engine goes through a game; true when it got to the end
 async function analyseGame(rec, st, mv, alive, tick) {
-  const n = st.length, ev = [], best = [], sec = [], pv = [], lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
+  const n = st.length, ev = [], best = [], sec = [], pv = [], lines = [], seconds = [], lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
   const one = async (sf, i) => {
     const s = st[i];
     if (!legalMoves(s).length) {
@@ -5265,6 +5360,7 @@ async function analyseGame(rec, st, mv, alive, tick) {
       ev[i] = r.lines[0] ? lineScore(r.lines[0], s.turn) : 0;
       sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
       best[i] = r.best;
+      lines[i] = lineOf(r.lines[0]); seconds[i] = r.lines[1] && r.lines[1].pv[0];
       if (i === n - 1 && rec.winner == null && !rec.unfinished && rec.reason !== 'пат') ev[i] = 0;
       // score of the move actually played, measured from this same position so that it is
       // directly comparable with the best move (separate searches drift by up to a pawn)
@@ -5297,9 +5393,16 @@ async function analyseGame(rec, st, mv, alive, tick) {
   };
   try { await Promise.all(Array.from({ length: LANES }, (_, k) => lane(k))); } finally { Lanes.rest(); }
   if (!alive()) return false;
-  const acc = classifyGame(st, mv, { ev, best, sec, pv }).acc;
+  const an = { v: 3, ev, best, sec, pv, line: {}, sm: {}, offer: {} }, view = classifyGame(st, mv, an, recElo(rec)), acc = view.acc;
+  for (let k = 0; k < mv.length; k++) { // the engine's lines are kept only where the coach will talk about them
+    const c = view.moves[k].cls;
+    if (c === 'great') { an.sm[k] = seconds[k]; an.line[k] = lines[k]; }
+    if (['good', 'inaccuracy', ...ERR].includes(c)) { an.line[k] = lines[k]; if (lines[k + 1]) an.line[k + 1] = lines[k + 1]; }
+    if (c === 'brilliant') { try { await weighOffer(Lanes.pick(0), st, mv, an, k, lim); } catch (e) { /* the words will be simpler */ } if (!alive()) return false; }
+  }
+  Lanes.rest();
   delete rec.facts;
-  rec.analysis = { v: 3, ev, best, sec, pv, acc: { w: +acc.w.toFixed(1), b: +acc.b.toFixed(1) } };
+  rec.analysis = Object.assign(an, { acc: { w: +acc.w.toFixed(1), b: +acc.b.toFixed(1) } });
   return true;
 }
 async function runAnalysis(rec) {
@@ -5315,12 +5418,12 @@ async function runAnalysis(rec) {
   } catch (e) {
     if (!alive()) return;
     const old = rec.analysis;
-    if (old && old.v >= 2 && old.ev && old.ev.length === n) { anView = classifyGame(states, history.map(h => h.move), old); anState = { status: 'done', done: n, total: n }; } // better than nothing
+    if (old && old.v >= 2 && old.ev && old.ev.length === n) { anView = classifyGame(states, history.map(h => h.move), old, recElo(rec)); anState = { status: 'done', done: n, total: n }; } // better than nothing
     else anState = { status: 'failed', done: 0, total: n };
     render();
     return;
   }
-  anView = classifyGame(states, history.map(h => h.move), rec.analysis);
+  anView = classifyGame(states, history.map(h => h.move), rec.analysis, recElo(rec));
   toastAwards(giveAwards(rec));
   saveProfile();
   anState = { status: 'done', done: n, total: n };
@@ -5338,7 +5441,7 @@ function fmtEval(v) {
 }
 
 function bestMoveSAN(idx) {
-  const an = reviewRecord && reviewRecord.analysis;
+  const an = reviewAn();
   if (!an || !an.best[idx]) return null;
   const s = states[idx];
   const L = legalMoves(s);
@@ -5351,95 +5454,102 @@ const COACH_NAME = 'Magnit Carlisen';
 const COACH_TONES = { polite: 'Вежливый', rude: 'Дерзкий', uncensored: '18+' };
 const PIECE_ACC = { P: 'пешку', N: 'коня', B: 'слона', R: 'ладью', Q: 'ферзя', K: 'короля' };
 // lines about the player's own moves, by tone and move class (plus a few special situations)
+// a short reaction to the player's move, by tone and class; what the move did and what was better is added from the board
 const COACH_LINES = {
   polite: {
-    brilliant: ['{move}!! Блестящая жертва, и движок её подтверждает. Браво.', 'Вот это уровень: {move} — красивая и точная жертва.'],
-    great: ['{move} — единственный ход, который держал позицию. Отлично найдено.', 'Сильно! Только {move} сохранял преимущество.'],
-    best: ['{move} — лучший ход. Именно так сыграл бы движок.', 'Точно в цель: {move}.', 'Отличный выбор: {move} — лучшее в позиции.'],
-    excellent: ['{move} — очень хороший ход, почти идеально.', 'Хорошо сыграно, {move} держит позицию.'],
-    good: ['{move} — нормальный ход. Чуть точнее было {best}.', 'Неплохо. Хотя {best} был немного сильнее.', '{move} — вполне приемлемо.'],
-    book: ['{move} — теоретический ход. Всё по учебнику.', 'Это дебютная теория, всё верно.'],
-    inaccuracy: ['{move} — небольшая неточность. Лучше было {best}.', 'Не самый точный ход. Обратите внимание на {best}.'],
-    mistake: ['{move} — ошибка, позиция заметно ухудшилась. Сильнее было {best}.', 'Здесь стоило сыграть {best}. После {move} преимущество уходит.'],
-    miss: ['Соперник ошибся, но {move} этим не воспользовался. Выигрывало {best}.', 'Упущенный шанс: после ошибки соперника нужно было {best}.'],
-    blunder: ['{move} — серьёзный зевок. Нужно было {best}.', 'Это зевок: шансы упали на {drop}. Правильно — {best}.'],
-    walkIntoMate: ['После {move} у соперника есть мат в {n}. Спасало {best}.'],
-    missedMate: ['Здесь был мат в {n}: {best}. Внимательнее с шахами!'],
-    mateGiven: ['Мат! Отличное завершение партии.', '{move} — и мат. Поздравляю!'],
-    mateTaken: ['Соперник поставил мат. Давайте разберём, где всё пошло не так.'],
+    brilliant: ['Блестящая жертва. Браво!', 'Вот это уровень!', 'Такие ходы запоминают надолго.', 'Красиво и точно до последнего хода.', 'Жертва, которой позавидует мастер.', 'Смело и абсолютно верно.', 'Ради таких ходов и играют в шахматы.', 'Великолепно! Движок согласен.', 'Это достойно отдельной диаграммы.', 'Глубокий замысел, и он работает.'],
+    great: ['Отлично найдено!', 'Сильно! Здесь нужен был только этот ход.', 'Единственный ход, и вы его увидели.', 'Решающий момент, и вы не ошиблись.', 'Вот что значит хладнокровие.', 'Точность в самый нужный момент.', 'Партия держалась на этом ходе.', 'Прекрасное чувство момента.', 'Трудный выбор и верное решение.', 'Именно здесь партия и решалась.', 'Очень зрелый ход.', 'Такое находят немногие.'],
+    best: ['Лучший ход в позиции.', 'Точно в цель.', 'Движок сыграл бы так же.', 'Безупречно.', 'Сильнее здесь не сыграть.', 'Ровно то, что нужно.', 'Верное решение.', 'Так и надо.', 'Чистая работа.', 'Прекрасно, продолжайте.', 'Первый выбор движка.', 'Всё правильно.', 'Уверенный и точный ход.', 'Именно этот ход и требовался.', 'Отличный выбор.', 'Здесь добавить нечего.'],
+    excellent: ['Очень хороший ход.', 'Почти идеально.', 'Хорошо сыграно.', 'Крепкое решение.', 'Разумно и надёжно.', 'Лучший ход был совсем рядом.', 'Правильное направление.', 'Приятно смотреть.', 'Позиция под контролем.', 'Ход со смыслом.', 'Так держать.', 'Грамотно.', 'Разница с лучшим ходом почти незаметна.', 'Здравая игра.'],
+    good: ['Хороший ход.', 'Неплохо.', 'Вполне приемлемо.', 'Нормальное решение.', 'Играть так можно.', 'Рабочий ход.', 'Здесь можно было чуть точнее.', 'Всё в порядке, есть ход посильнее.', 'Ничего страшного не случилось.', 'Мысль верная, исполнение почти.', 'Допустимо.', 'Немного неторопливо, но крепко.', 'Позиция это выдержит.', 'Скромно, зато без вреда.'],
+    book: ['Теоретический ход.', 'Всё по учебнику.', 'Так играют уже сотни лет.', 'Проверено практикой.', 'Знакомая дорога.', 'Дебют разыгран верно.', 'Это теория.', 'Классика.', 'Хорошо изученная позиция.', 'Пока идём по книге.', 'Так начинали и чемпионы.', 'Правильное начало.'],
+    inaccuracy: ['Небольшая неточность.', 'Не самый точный ход.', 'Чуть-чуть мимо.', 'Можно было лучше.', 'Здесь вы немного уступили.', 'Поспешный ход.', 'Мелочь, но её стоит запомнить.', 'Позиция стала чуть хуже.', 'Соперник получил передышку.', 'Почти, но не совсем.', 'Здесь стоило подумать ещё.', 'Ход напрашивался, но был сильнее другой.', 'Небольшой шаг назад.', 'Инициатива слегка ускользает.'],
+    mistake: ['Это ошибка.', 'Здесь вы свернули не туда.', 'Позиция заметно ухудшилась.', 'Дорогой ход.', 'Обратите внимание на этот момент.', 'Тут важно было проверить ответ соперника.', 'Замысел понятен, но он не работает.', 'Этот ход помогает сопернику.', 'Стоило посмотреть на доску ещё раз.', 'Вот здесь игра и повернулась.', 'Ошибка, но полезная: разберём её.', 'Такие ходы решают партии.', 'Ход выглядит естественно, но он ошибочный.', 'Здесь нужен был другой план.'],
+    miss: ['Упущенный шанс.', 'Соперник ошибся, а вы прошли мимо.', 'Здесь лежал выигрыш.', 'Подарок остался на доске.', 'После ошибки соперника нужно искать удар.', 'Момент был ваш.', 'Возможность появилась и исчезла.', 'Соперник открылся, а вы не ударили.', 'Очень жаль: победа была рядом.', 'Здесь стоило остановиться и посчитать.'],
+    blunder: ['Это серьёзный зевок.', 'К сожалению, зевок.', 'Самый дорогой ход партии.', 'Одного взгляда на доску не хватило.', 'Больно, но такое бывает у всех.', 'Перед ходом проверяйте, что останется под боем.', 'Здесь партия перевернулась.', 'Этого хода стоило избежать.', 'Соперник такого не ждал.', 'Не спешите в таких позициях.', 'Вот этот момент надо запомнить.', 'Так теряют хорошие позиции.', 'Угроза осталась незамеченной.', 'Разберём спокойно, это важно.'],
+    walkIntoMate: ['Король остался без защиты.', 'Этот ход пропускает мат.', 'Опасность была рядом с королём.', 'Прежде всего проверяйте шахи соперника.', 'Здесь надо было спасать короля.', 'Король попал в сеть.'],
+    missedMate: ['Мат был на доске.', 'Можно было закончить партию.', 'Проверяйте шахи: здесь был мат.', 'Победа ждала одного хода.', 'Соперник спасся, а мог получить мат.', 'Король соперника уже был пойман.'],
+    mateGiven: ['Мат! Отличное завершение партии.', 'И мат. Поздравляю!', 'Мат. Прекрасная работа.', 'Точка поставлена. Мат!', 'Мат! Король пойман, браво!', 'Мат! Так и заканчивают партии.'],
+    mateTaken: ['Соперник поставил мат. Посмотрим, где всё началось.', 'Мат. Вернёмся на несколько ходов назад.', 'Мат. Партия окончена, но урок остался.', 'Мат. Это тоже опыт.', 'Мат. Соперник довёл дело до конца.', 'Мат. Теперь самое полезное: разбор.'],
   },
   rude: {
-    brilliant: ['{move}!! Я в шоке. Ты точно не подглядывал в движок?', 'Ну ни фига себе! {move} — жертва на века.'],
-    great: ['{move}! Единственный ход — и ты его нашёл. Чудеса бывают.', 'О, мозги включились! Только {move} держал.'],
-    best: ['{move}. Лучший ход. Не привыкай к похвале.', 'Ну хоть тут не облажался: {move} — лучший.', '{move} — точно. Можешь же, когда хочешь!'],
-    excellent: ['{move} — годно. Почти как у взрослых.', 'Неплохо, неплохо. Не зазнавайся.'],
-    good: ['{move} сойдёт. Но {best} был лучше, ты же видел?', 'Нормально. Не шедевр, но и не позор.', 'Терпимо. {best} было точнее, но ладно.'],
-    book: ['{move} — теория. Это даже моя бабушка знает.', 'Книжный ход. Пока ты по учебнику — жить можно.'],
-    inaccuracy: ['{move}? Ну такое. {best} было точнее, глаза разуй.', 'Неточность. Мелочь, но из мелочей и складываются поражения. {best}!'],
-    mistake: ['{move} — ошибка. Ты о чём вообще думал? {best}!', 'Ну блин! Нормально же было, а теперь {move}. Надо было {best}.', 'Мозги включи: {best}, а не {move}.'],
-    miss: ['Соперник тебе всё подарил, а ты прошёл мимо. {best} выигрывало!', 'Алло! Подарок на блюдечке, а ты {move}. Брать надо было: {best}.'],
-    blunder: ['{move}?! Ты серьёзно?! Минус {drop} одним ходом. {best}!', 'Это позор. {piece} просто так отдал. Надо было {best}.', 'Руки бы тебе оторвать за {move}. Смотри: {best}.'],
-    walkIntoMate: ['Поздравляю, после {move} тебе мат в {n}. {best} спасало, гений.'],
-    missedMate: ['Мат в {n} на доске: {best}! А ты что сыграл? {move}. Эх ты.'],
-    mateGiven: ['Мат! Ну хоть добить смог.', '{move} и мат. Ладно, признаю — красиво.'],
-    mateTaken: ['Тебе поставили мат. Сюрприз? Для меня — нет.'],
+    brilliant: ['Я в шоке. Точно без подсказок?', 'Ну ни фига себе!', 'Жертва на века.', 'Так, кто ты и где мой ученик?', 'Снимаю шляпу. Один раз.', 'Вот это наглость. Обожаю.', 'Беру свои слова назад. Почти все.', 'Распечатай и повесь на стену.', 'Соперник сейчас протирает глаза.', 'Гениально. Даже противно.'],
+    great: ['Чудеса бывают!', 'О, мозги включились!', 'Один ход из всех, и ты в него попал.', 'Не ожидал. Честно.', 'Вот можешь же, когда прижмёт!', 'Ладно, это было сильно.', 'Ух ты. Запомни это чувство.', 'Остальные ходы вели в яму.', 'Прошёл по канату и не упал.', 'Сегодня я тебя почти уважаю.', 'Красиво выкрутился.', 'Вот так и бьют. Точно и вовремя.'],
+    best: ['Лучший ход. Не привыкай к похвале.', 'Ну хоть тут не облажался.', 'Можешь же, когда хочешь!', 'Точно. Давай ещё так.', 'Движок кивает. Я тоже.', 'Придраться не к чему. Бесит.', 'Ого, голова на месте.', 'Вот. Так и ходи.', 'Лучше не сыграть. Даже тебе.', 'Правильно. Записал в календарь.', 'Чётко.', 'Без вопросов.', 'Хороший мальчик у доски. Дальше.', 'Попал в яблочко.', 'Неужели сам додумался?', 'Годится. Идём дальше.'],
+    excellent: ['Годно. Почти как у взрослых.', 'Неплохо. Не зазнавайся.', 'Почти лучший. Почти.', 'Сойдёт за умного.', 'Нормально держишься.', 'Ладно, живи.', 'Хороший ход, хоть и не идеал.', 'Смотри-ка, растёшь.', 'Есть чуть лучше, но спорить не буду.', 'Уже похоже на шахматы.', 'Крепко.', 'Так и быть, засчитано.', 'Чуть не дотянул до пятёрки.', 'Рука не дрогнула. Молодец.'],
+    good: ['Сойдёт.', 'Не шедевр, но и не позор.', 'Терпимо.', 'Ну, ход как ход.', 'Можно и лучше, лентяй.', 'Троечка с плюсом.', 'Серенько, но крепко.', 'Играешь на ничью?', 'Живой, и ладно.', 'Скучно, зато без жертв.', 'Не спи, был ход получше.', 'Нормально. Я ждал большего.', 'Осторожничаешь.', 'Средний ход среднего дня.'],
+    book: ['Теория. Это даже моя бабушка знает.', 'Пока по учебнику, жить можно.', 'Списал у классиков. Правильно.', 'Книжка открыта на нужной странице.', 'Сто раз видел.', 'Думать пока не надо, наслаждайся.', 'Заучил? Молодец.', 'Дальше книга кончится, и начнётся цирк.', 'Классика. Не испорть.', 'Тут трудно облажаться. Пока.', 'Гроссмейстер на первых десяти ходах.', 'По рельсам едем.'],
+    inaccuracy: ['Ну такое.', 'Глаза разуй.', 'Мелочь, но из мелочей и проигрывают.', 'Мимо. Чуть-чуть, но мимо.', 'Куда торопишься?', 'Лень было посмотреть дальше?', 'Кривенько.', 'Соперник сказал спасибо.', 'Небрежно. Соберись.', 'Почти. А почти не считается.', 'Ход для галочки.', 'Сам себе ставишь подножку.', 'Чуть подумать, и было бы хорошо.', 'Ты смотрел на свою половину доски?'],
+    mistake: ['Ты о чём вообще думал?', 'Ну блин! Нормально же было.', 'Мозги включи.', 'Ошибка. Жирная.', 'И зачем?', 'Соперник такого подарка не ждал.', 'Вот тут ты поплыл.', 'Красивый ход. Для соперника.', 'Ты играешь за него или за себя?', 'Смотри на доску, а не в окно.', 'План был? Не похоже.', 'Этот ход тебе ещё аукнется.', 'Сам вырыл, сам и прыгнул.', 'Половину позиции вынес на помойку.'],
+    miss: ['Тебе всё подарили, а ты прошёл мимо.', 'Алло! Подарок на блюдечке!', 'Он открылся, а ты моргнул.', 'Добивать надо, а не гулять.', 'Выигрыш лежал под носом.', 'Соперник ошибся. Ты решил не отставать.', 'Такие шансы два раза не дают.', 'Ты его что, пожалел?', 'Дверь была открыта. Ты вошёл в стену.', 'Проспал момент.'],
+    blunder: ['Ты серьёзно?!', 'Это позор.', 'Руки бы тебе оторвать.', 'Ход года. В плохом смысле.', 'Я это развидеть не смогу.', 'Партия была. И нет партии.', 'Доску видишь? Точно?', 'Бесплатная раздача фигур!', 'Соперник чуть со стула не упал.', 'Так даже мой кот не ходит.', 'Молчу. Просто молчу.', 'Одним ходом весь труд в мусор.', 'Вот поэтому ходы проверяют.', 'Больно смотреть.'],
+    walkIntoMate: ['Поздравляю, король в ловушке.', 'Сам подставил короля, гений.', 'Мат видишь? А он есть.', 'Король просил защиты, а ты?', 'Шахи соперника проверять не учили?', 'Прямо под мат. Красавец.'],
+    missedMate: ['Мат висел на доске. Эх ты.', 'Партия закончилась бы здесь. Если бы не ты.', 'Мат! Был. Уже нет.', 'Не заметил мат? Серьёзно?', 'Король стоял голый, а ты прошёл мимо.', 'Там мат, а ты фигуры двигаешь.'],
+    mateGiven: ['Мат! Ну хоть добить смог.', 'Мат. Ладно, признаю: красиво.', 'Всё, лежит. Мат!', 'Мат. Можешь гордиться до следующей партии.', 'Добил. Уважаю.', 'Мат! И кто тут теперь главный?'],
+    mateTaken: ['Тебе поставили мат. Сюрприз? Для меня нет.', 'Мат. Пойдём искать, где ты уснул.', 'Приехали. Мат.', 'Мат. Король тебе этого не простит.', 'Нокаут. Вставай, разбираем.', 'Мат. Зато честно.'],
   },
   uncensored: {
-    brilliant: ['Охуеть... {move}!! Я аж кофе пролил. Это бриллиант, блять!', 'ЁБАНЫЙ ТЫ ГЕНИЙ! {move}!! Жертва — просто сказка.', 'Нихуя себе ты выдал: {move}!! Горжусь тобой, засранец.'],
-    great: ['Ебать, {move}! Единственный ход — и ты его нашёл!', 'Вот это, сука, класс. Только {move} держал позицию.'],
-    best: ['{move}. Лучший ход, ёпта. Не расслабляйся.', 'Охренеть, прямо как движок: {move}.', 'Ну наконец-то, блять, нормальный ход: {move}.'],
-    excellent: ['{move} — заебись. Почти идеально.', 'Годно, бля. Так держать.'],
-    good: ['{move} сойдёт. Но {best} был лучше, хуле.', 'Нормально. Не шедевр, но и не полная хуйня.', 'Терпимо. Был {best} поточнее, но хер с ним.'],
-    book: ['{move} — теория, ёпт. Это все знают.', 'Книжный ход. Пока по учебнику — не обосрёшься.'],
-    inaccuracy: ['{move}? Херня какая-то. {best} был точнее.', 'Неточность, блять. Мелочь, но бесит. {best}!'],
-    mistake: ['Ну ёпта, {move} — ошибка. {best} был сильнее, разуй глаза.', 'Херово. {move} сливает всё, что было. Играй {best}!', 'Блять, ну почти же было. {best}, а не {move}!'],
-    miss: ['Соперник подставился, а ты, блять, мимо прошёл. {best} выигрывал!', 'Тебе подарок на блюдечке, а ты нос воротишь. {best}, сука, {best}!'],
-    blunder: ['Ёб твою мать, {move}?! {piece} просто так подарил. Надо было {best}.', 'Пиздец. Вот просто пиздец. {best} был очевиден, а ты сыграл {move}.', 'Это что за хуйня — {move}? Минус {drop} одним ходом. {best}, блять!'],
-    walkIntoMate: ['Пиздец, после {move} тебе мат в {n}. {best} спасало, ёб твою мать.'],
-    missedMate: ['Там мат в {n} висел: {best}! А ты, блять, {move}. Охуеть.'],
-    mateGiven: ['Мат, сука! Вот это я понимаю.', '{move} — и мат. Красавчик, ёпта!'],
-    mateTaken: ['Тебе влепили мат. Ну охуеть теперь.'],
+    brilliant: ['Охуеть! Я аж кофе пролил.', 'ЁБАНЫЙ ТЫ ГЕНИЙ!', 'Нихуя себе ты выдал!', 'Горжусь тобой, засранец.', 'Это, блять, искусство.', 'Пиздец как красиво!', 'Жертва просто сказка, сука.', 'Кто ты и куда дел моего ученика, блять?', 'Соперник сейчас сидит и охуевает.', 'Ебать, это в рамку надо!'],
+    great: ['Ебать, нашёл!', 'Вот это, сука, класс.', 'Один ход держал всё, и ты его увидел, блять.', 'Охуенно выкрутился.', 'Ну ты даёшь, чертяка!', 'Остальное было полной жопой.', 'Хладнокровный ублюдок. Уважаю.', 'Вот так, блять, и решают партии!', 'Ни хрена себе точность.', 'Прошёл по самому краю, сука, и не упал.', 'Мозг включился, аллилуйя, блять!', 'Чётко, как удар в челюсть.'],
+    best: ['Лучший ход, ёпта. Не расслабляйся.', 'Охренеть, прямо как движок.', 'Ну наконец-то, блять, нормальный ход.', 'Заебись. Лучше не сыграть.', 'Точно в ебало.', 'Вот так и играй, сука.', 'Придраться, блять, не к чему.', 'Чётко, бля.', 'Голова работает, охуеть.', 'Идеально. Аж подозрительно.', 'Красава. Дальше.', 'Ровно то, что надо, ёпт.', 'Движок сказал бы то же самое, но без мата.', 'Хорош, чертяка.', 'Без пизды лучший ход.', 'Да ты разогрелся, блять!'],
+    excellent: ['Заебись. Почти идеально.', 'Годно, бля. Так держать.', 'Почти лучший, сука. Почти.', 'Нормально ебашишь.', 'Хороший ход, без дураков.', 'Крепко, мать твою.', 'Чуть не дотянул, но похер.', 'Растёшь на глазах, засранец.', 'Уже не стыдно показать людям.', 'Есть чуть точнее, но и так охуенно.', 'Держишь удар, бля.', 'Толково.', 'Ладно, зачёт, ёпт.', 'Вот это уже шахматы, а не хуйня.'],
+    good: ['Сойдёт, хуле.', 'Не шедевр, но и не полная хуйня.', 'Терпимо. Хер с ним.', 'Ну, ход как ход, бля.', 'Можно и лучше, ленивая жопа.', 'Живой, и заебись.', 'Серо, скучно, но крепко.', 'Нормально, блять, но я ждал большего.', 'Не обосрался, и то хлеб.', 'На троечку, ёпт.', 'Осторожничаешь, бля.', 'Пойдёт. Не гордись.', 'Ссышь играть активно?', 'Средненько, сука.'],
+    book: ['Теория, ёпт. Это все знают.', 'По учебнику. Пока не обосрёшься.', 'Списал у классиков, хитрожопый.', 'Книжный ход. Думать пока нахер не надо.', 'Сто лет так ходят, блять.', 'Заучил? Красава.', 'Дальше книга кончится, и начнётся пиздец.', 'По рельсам едем, бля.', 'Классика, мать её.', 'Тут даже ты не облажаешься.', 'Правильно, сука, начинаешь.', 'Гроссмейстер, блять, на первые десять ходов.'],
+    inaccuracy: ['Херня какая-то.', 'Неточность, блять. Мелочь, но бесит.', 'Мимо, сука. Чуть-чуть, но мимо.', 'Куда ты, блять, торопишься?', 'Кривовато, ёпт.', 'Лень было подумать, жопа?', 'Соперник сказал спасибо, бля.', 'Почти. А почти нахер никому не нужно.', 'Ну такое, блять.', 'Сам себе подножку ставишь.', 'Соберись, мать твою.', 'Ход от балды.', 'Половину доски не видишь, что ли?', 'По мелочи проёбываешь.'],
+    mistake: ['Ну ёпта, ошибка. Разуй глаза.', 'Херово.', 'Блять, ну нормально же было!', 'Ты нахуя так сходил?', 'Вот тут ты и проебался.', 'Соперник охуел от такого подарка.', 'Ты за кого, сука, играешь?', 'Жирная, блять, ошибка.', 'План был? Нихера не видно.', 'Это тебе ещё аукнется, бля.', 'Сам яму вырыл и сам туда ебанулся.', 'Полпозиции в унитаз.', 'Думать, блять, надо, а не двигать.', 'Красивый ход. Для соперника, сука.'],
+    miss: ['Он подставился, а ты, блять, мимо прошёл.', 'Тебе подарок, а ты нос воротишь, сука.', 'Проебал такой шанс!', 'Выигрыш лежал под носом, ёпта!', 'Добивать надо, блять, а не гулять!', 'Ты его что, нахер, пожалел?', 'Он обосрался, и ты за компанию.', 'Дверь была открыта, а ты въебался в стену.', 'Второй раз такого, сука, не дадут.', 'Момент просрали. Красиво, блять.'],
+    blunder: ['Ёб твою мать!', 'Пиздец. Вот просто пиздец.', 'Это что за хуйня?', 'Ты ебанулся?', 'Всё просрал одним ходом, блять.', 'Я ахуеваю с тебя.', 'Раздача фигур, сука, налетай!', 'Глаза, блять, для красоты?', 'Соперник ссытся от счастья.', 'Ход года, мать твою.', 'Руки, блять, оторвать мало.', 'Нахера?! Просто скажи, нахера?', 'Была партия, и нет, нахуй, партии.', 'Это даже матом не описать.'],
+    walkIntoMate: ['Пиздец королю.', 'Прямо под мат, блять. Красавец.', 'Короля кто, сука, защищать будет?', 'Сам залез в петлю, ёпта.', 'Шахи соперника смотреть, блять, надо!', 'Король в жопе. Поздравляю.'],
+    missedMate: ['Там мат висел, блять! Охуеть.', 'Мат, сука! Был. Уже нихуя.', 'Партию закончить мог, долбоящер!', 'Не увидел мат? Ну ёб твою мать.', 'Король стоял с голой жопой, а ты мимо.', 'Мат на доске, а он, блять, фигуры двигает.'],
+    mateGiven: ['Мат, сука! Вот это я понимаю.', 'И мат. Красавчик, ёпта!', 'Всё, пиздец ему. Мат!', 'Мат, блять! Добил как надо.', 'Лежать, сука! Мат.', 'Мат. Охуенно закончил.'],
+    mateTaken: ['Тебе влепили мат. Ну охуеть теперь.', 'Мат, блять. Приехали.', 'Нокаут, сука. Вставай, разбираем.', 'Пиздец котёнку. Мат.', 'Мат. Пойдём смотреть, где ты проебался.', 'Всё, накрыли. Мат, ёпта.'],
   },
 };
-// lines about the opponent's moves
+// reactions to the opponent's moves
 const COACH_OPP = {
   polite: {
-    good: ['Соперник сыграл точно: {move}.', '{move} — сильный ответ соперника.'],
-    bad: ['{move} — неточность соперника. Можно воспользоваться.'],
-    awful: ['Соперник ошибся: {move}! Ищите, как наказать.', '{move} — зевок соперника. Ваш шанс!'],
+    super: ['Соперник нашёл очень сильный ход.', 'Надо признать: отлично сыграно соперником.', 'Опасный соперник.', 'Такой ход трудно предвидеть.', 'Соперник поймал свой момент.', 'Сильно. Запомните эту идею.'],
+    good: ['Соперник сыграл точно.', 'Сильный ответ.', 'Соперник не ошибается.', 'Разумный ход соперника.', 'Соперник играет крепко.', 'Хороший ответ, будьте внимательны.', 'Соперник на высоте.', 'Верное решение соперника.', 'Здесь соперник всё сделал правильно.', 'Уверенный ход.', 'Соперник держит позицию.', 'Спокойный и точный ответ.'],
+    book: ['Соперник тоже знает теорию.', 'Ответ по учебнику.', 'Обычный дебютный ход.', 'Соперник идёт по книге.', 'Известный ответ.', 'Теория продолжается.'],
+    bad: ['Неточность соперника.', 'Соперник немного уступил.', 'Можно воспользоваться.', 'Соперник поторопился.', 'Небольшая уступка, берите инициативу.', 'Соперник сыграл не лучшим образом.', 'Здесь у вас появился шанс.', 'Соперник дал вам передышку.'],
+    awful: ['Соперник ошибся!', 'Зевок соперника. Ваш шанс!', 'Ищите, как наказать.', 'Вот он, ваш момент.', 'Соперник оступился.', 'Теперь важно не упустить.', 'Соперник подставился.', 'Подарок от соперника.', 'Такие ошибки надо использовать сразу.', 'Остановитесь и посчитайте: здесь есть удар.'],
   },
   rude: {
-    good: ['Соперник не тупит: {move}. Соберись.', '{move} — бот играет лучше тебя. Пока что.'],
-    bad: ['{move}? Соперник тоже не гений. Дави.'],
-    awful: ['Соперник зевнул: {move}! Только не проспи.', 'О, бот облажался с {move}. Накажи его!'],
+    super: ['Вот так надо играть. Учись.', 'Соперник красавец. Без обид.', 'Он нашёл. А ты бы нашёл?', 'Больно, но красиво.', 'Соперник сегодня в ударе.', 'Снимай шляпу, это было сильно.'],
+    good: ['Соперник не тупит. Соберись.', 'Он играет лучше тебя. Пока что.', 'Нормально ответил.', 'Соперник знает, что делает. А ты?', 'Не жди подарков.', 'Крепкий орешек.', 'Он не спит, и ты не спи.', 'Точный ответ. Неприятно, да?', 'Соперник держится.', 'Тут он не дурак.', 'Хорош, зараза.', 'Не расслабляйся, он в форме.'],
+    book: ['И этот книжку читал.', 'Соперник тоже зубрил.', 'Оба умные, пока по учебнику.', 'Теория. Зеваем дальше.', 'Списал, как и ты.', 'Ничего нового.'],
+    bad: ['Соперник тоже не гений. Дави.', 'О, поплыл.', 'Чуть промазал. Пользуйся.', 'Он поторопился. Ты не торопись.', 'Слабенько. Жми!', 'Трещина пошла.', 'Соперник зевает. В прямом смысле.', 'Кривой ход. Накажи.'],
+    awful: ['Соперник зевнул! Только не проспи.', 'О, облажался! Накажи его!', 'Подарок! Бери, пока дают.', 'Он сам открылся. Бей!', 'Вот это он зря.', 'Челюсть открыта. Ну?', 'Он сломался. Добивай.', 'Такое прощать нельзя.', 'Ха! И он туда же.', 'Лови момент, второго не будет.'],
   },
   uncensored: {
-    good: ['Соперник, сука, точен: {move}. Соберись.', '{move} — бот не тупит, в отличие от тебя.'],
-    bad: ['{move}? Соперник тоже херню творит. Дави!'],
-    awful: ['Бот зевнул, ёпта! {move} — накажи его.', 'О, соперник обосрался: {move}. Твой шанс, не проеби!'],
+    super: ['Соперник, сука, гений.', 'Ебать, красиво он тебя.', 'Вот так, блять, и надо играть.', 'Охуенный ход. Жаль, не твой.', 'Уважаю ублюдка.', 'Больно, блять, но красиво.'],
+    good: ['Соперник, сука, точен. Соберись.', 'Он не тупит, в отличие от тебя.', 'Нормально ответил, падла.', 'Крепкий, зараза.', 'Не жди, блять, подарков.', 'Он знает, что делает. А ты, ёпт?', 'Хорош, сволочь.', 'Соперник не спит, и ты, бля, не спи.', 'Точный ответ, мать его.', 'Держится, гад.', 'Тут он, сука, прав.', 'Не расслабляй булки.'],
+    book: ['И этот, блять, книжку читал.', 'Зубрила хренов.', 'Теория, ёпт. Дальше.', 'Списал, как и ты, бля.', 'Оба умные, пока по учебнику.', 'Нихера нового.'],
+    bad: ['Соперник тоже херню творит. Дави!', 'О, поплыл, сука.', 'Криво, блять. Пользуйся.', 'Мимо, ёпта. Жми!', 'Трещина пошла, бля.', 'Слабенько, мать его. Накажи.', 'Он поторопился. Ты, блять, не торопись.', 'Не гений, сука. Дави его.'],
+    awful: ['Зевнул, ёпта! Накажи его.', 'Соперник обосрался. Не проеби шанс!', 'Подарок, блять! Бери, пока дают.', 'Он сам открылся. Бей, сука!', 'Пиздец он выдал. Добивай!', 'Ха, и он туда же, блять!', 'Вот это он зря, нахуй.', 'Челюсть открыта, ёпт. Ну?', 'Такое, сука, не прощают.', 'Второго шанса не будет, блять. Бей!'],
   },
 };
 const COACH_SUMMARY = {
   polite: {
-    top: 'Отличная партия: точность {acc}. Так держать!',
-    ok: 'Хорошая игра, точность {acc}. Есть над чем поработать.',
-    meh: 'Точность {acc} — средне, зевков: {bl}. Разберём ошибки.',
-    bad: 'Тяжёлая партия: точность {acc}. Пройдёмся по ошибкам вместе.',
-    duo: 'Белые сыграли с точностью {w}, чёрные — {b}. Давайте разберём партию по ходам.',
+    top: ['Точность {acc}. Чистая работа, без лишних движений.', 'Точность {acc}. Партия, которой можно гордиться.', 'Точность {acc}. Почти без помарок, так и продолжайте.', 'Точность {acc}. Уровень, к которому стремятся.'],
+    ok: ['Точность {acc}. Удар держите. Теперь научимся не пропускать.', 'Точность {acc}. Хорошая партия, осталось подтянуть мелочи.', 'Точность {acc}. Крепко. Посмотрим, где ушли очки.', 'Точность {acc}. Основа есть, шлифуем детали.'],
+    meh: ['Точность {acc}, зевков: {bl}. Вы играли на автопилоте. Просыпаемся.', 'Точность {acc}, зевков: {bl}. Перед ходом проверяйте ответ соперника.', 'Точность {acc}, зевков: {bl}. Хорошие ходы были, но их съели ошибки.', 'Точность {acc}, зевков: {bl}. Разберём главное, и станет легче.'],
+    bad: ['Точность {acc}. Вы на дне, и это хорошее место, чтобы начать. Смотрим ошибки.', 'Точность {acc}. Трудная партия. Тем полезнее её разобрать.', 'Точность {acc}. Не расстраивайтесь, начнём с двух главных ошибок.', 'Точность {acc}. Сегодня не ваш день. Зато есть над чем работать.'],
+    duo: ['Белые: {w}, чёрные: {b}. Оба вышли на бой, уже неплохо. Смотрим ходы.', 'Белые: {w}, чёрные: {b}. Посмотрим, кто где ошибся.', 'Белые: {w}, чёрные: {b}. Есть что обсудить обеим сторонам.'],
   },
   rude: {
-    top: 'Точность {acc}?! Признавайся, кто за тебя играл?',
-    ok: 'Точность {acc}. Нормально, но до чемпиона тебе как до Луны.',
-    meh: '{acc} точности и {bl} зевков. Это не шахматы, это лотерея.',
-    bad: 'Точность {acc}. Я такое видел только у голубей.',
-    duo: 'Белые — {w}, чёрные — {b}. Оба хороши, ничего не скажешь.',
+    top: ['Точность {acc}. Вот теперь я тебя вижу.', 'Точность {acc}. Кто-то сегодня проснулся.', 'Точность {acc}. Придраться не к чему. Обидно.', 'Точность {acc}. Можешь ходить с поднятым носом. До завтра.'],
+    ok: ['Точность {acc}. Удар держишь. Бить пока не умеешь.', 'Точность {acc}. Нормально. Но я видел, где ты зевал.', 'Точность {acc}. Уже не стыдно, ещё не гордо.', 'Точность {acc}. Толк будет, если не лениться.'],
+    meh: ['Точность {acc}, зевков: {bl}. Ты спишь за доской. Подъём.', 'Точность {acc}, зевков: {bl}. Играешь руками, а надо головой.', 'Точность {acc}, зевков: {bl}. Хорошие ходы были. Я сам удивился.', 'Точность {acc}, зевков: {bl}. Каша. Будем разгребать.'],
+    bad: ['Точность {acc}. Это дно. Отлично, отсюда только вверх.', 'Точность {acc}. Ты фигуры видел? Или на слух играл?', 'Точность {acc}. Соперник передаёт спасибо.', 'Точность {acc}. Ладно, доставай блокнот, работы много.'],
+    duo: ['Белые: {w}, чёрные: {b}. Подрались как в детском саду. Смотрим.', 'Белые: {w}, чёрные: {b}. Соревновались, кто чаще зевнёт?', 'Белые: {w}, чёрные: {b}. Хороши оба. Разбираем.'],
   },
   uncensored: {
-    top: 'Охуеть, {acc} точности! Кто ты и что ты сделал с моим учеником?',
-    ok: '{acc} точности. Неплохо, бля, но расслабляться рано.',
-    meh: '{acc} точности и {bl} зевков. Хуйня, а не партия, давай разбираться.',
-    bad: 'Пиздец, {acc} точности. Голуби на доске играют лучше. Смотрим ошибки.',
-    duo: 'Белые — {w}, чёрные — {b}. Два сапога пара, блять. Смотрим.',
+    top: ['Точность {acc}. Охуеть. Вот теперь я тебя вижу.', 'Точность {acc}. Ебать ты сегодня зверь.', 'Точность {acc}. Придраться, блять, не к чему.', 'Точность {acc}. Красавчик, сука. Но не расслабляйся.'],
+    ok: ['Точность {acc}. Удар держишь, бля. Бить пока не умеешь.', 'Точность {acc}. Нормально, ёпт. Но где зевал, я видел.', 'Точность {acc}. Уже не хуйня, ещё не класс.', 'Точность {acc}. Толк будет, если жопу поднимешь.'],
+    meh: ['Точность {acc}, зевков: {bl}. Ты, блять, спишь за доской. Подъём.', 'Точность {acc}, зевков: {bl}. Головой, сука, играют, а не руками.', 'Точность {acc}, зевков: {bl}. Каша, блять. Будем разгребать.', 'Точность {acc}, зевков: {bl}. Начал за здравие, кончил через жопу.'],
+    bad: ['Точность {acc}. Это дно, сука. Отлично, отсюда только вверх.', 'Точность {acc}. Пиздец. Доставай блокнот.', 'Точность {acc}. Соперник, блять, открытку тебе пришлёт.', 'Точность {acc}. Ты фигуры видел вообще, нахуй?'],
+    duo: ['Белые: {w}, чёрные: {b}. Подрались, блять, как в детском саду. Смотрим.', 'Белые: {w}, чёрные: {b}. Кто, сука, чаще зевнёт, да?', 'Белые: {w}, чёрные: {b}. Хороши оба, ёпт. Разбираем.'],
   },
 };
 const coachTone = () => (COACH_TONES[prefs.coachTone] ? prefs.coachTone : 'uncensored');
@@ -5460,10 +5570,25 @@ const COACH_START = {
   uncensored: 'Листай ходы стрелками. Посмотрим, какую хуйню ты тут натворил.',
 };
 
-// ----- why a move was good or bad, read off the board -----
+// ----- why a move was good or bad, read off the board and off the engine's line -----
 const PIECE_NOM = { P: 'пешка', N: 'конь', B: 'слон', R: 'ладья', Q: 'ферзь', K: 'король' };
+const PIECE_GEN = { P: 'пешки', N: 'коня', B: 'слона', R: 'ладьи', Q: 'ферзя', K: 'короля' };
+const reviewAn = () => (alt ? alt.an : reviewRecord && reviewRecord.analysis);
+const ownMove = col => (alt ? col === alt.me : !sided(reviewRecord) || col === reviewRecord.human);
 const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
 const mateIn = v => MATE - Math.abs(v);
+const capital = t => t && t[0].toUpperCase() + t.slice(1);
+const sanB = (s, m, L = legalMoves(s)) => `<b class="san">${figurine(toSAN(s, m, L), s.turn)}</b>`;
+const isMated = s => inCheck(s) && !legalMoves(s).length;
+// the same position with the other side to move; null when that makes no sense (the king stands in check)
+const passed = (s, side) => (s.turn === side ? s : inCheck(s) ? null : { ...s, turn: side, ep: -1 });
+// enemy pieces that a side could win if it were its turn
+function winnable(s, side, least = 150) {
+  const p = passed(s, side), out = new Map();
+  if (p) for (const x of legalMoves(p)) if (x.captured) { const v = see(p, x); if (v >= least && v > (out.has(x.to) ? out.get(x.to).v : 0)) out.set(x.to, { sq: x.to, t: x.captured[1], v }); }
+  return [...out.values()].sort((a, b) => b.v - a.v);
+}
+const matesInOne = (s, side) => { const p = passed(s, side); return !!p && legalMoves(p).some(x => isMated(applyMove(p, x))); };
 // valuable pieces the moved piece attacks from its new square, if it can stay there
 function hits(s, m) {
   const ns = applyMove(s, m), me = m.piece[0];
@@ -5476,37 +5601,181 @@ function hits(s, m) {
 }
 const listAcc = h => h.map(x => PIECE_ACC[x.t]).join(' и ');
 const forkText = (m, h) => `${PIECE_NOM[m.promo || m.piece[1]]} нападает сразу на ${listAcc(h.slice(0, 2))}. Это вилка.`;
+const isPassed = (b, sq, c) => {
+  const f = sq & 7, r = sq >> 3, up = c === 'w' ? -1 : 1;
+  for (let y = r + up; y >= 0 && y < 8; y += up) for (let x = Math.max(0, f - 1); x <= Math.min(7, f + 1); x++) if (b[y * 8 + x] === opp(c) + 'P') return false;
+  return true;
+};
+// an enemy piece that cannot leave the line because a dearer one stands behind it
+function pinned(b, m) {
+  const t = m.promo || m.piece[1], me = m.piece[0], r0 = m.to >> 3, f0 = m.to & 7;
+  if (!'BRQ'.includes(t)) return null;
+  for (const [dr, df] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    if (t === 'B' && !(dr && df)) continue;
+    if (t === 'R' && dr && df) continue;
+    let first = null;
+    for (let r = r0 + dr, f = f0 + df; r >= 0 && r < 8 && f >= 0 && f < 8; r += dr, f += df) {
+      const p = b[r * 8 + f];
+      if (!p) continue;
+      if (p[0] === me) break;
+      if (!first) { if (p[1] === 'K' || p[1] === 'P') break; first = p[1]; continue; }
+      if (p[1] === 'K' || (p[1] === 'Q' && first !== 'Q' && t !== 'Q')) return { t: first, to: p[1] };
+      break;
+    }
+  }
+  return null;
+}
+// what a move does, the weightiest first: verb phrases that follow «ход …»
+function ideas(s, m, before, ply = 40) {
+  const me = m.piece[0], en = opp(me), t = m.piece[1], ns = applyMove(s, m), b = ns.board, out = [], add = x => { if (!out.includes(x)) out.push(x); };
+  if (isMated(ns)) return ['ставит мат'];
+  if (!legalMoves(ns).length) return ['ставит пат: партия заканчивается вничью'];
+  const gain = m.captured ? see(s, m) : 0, back = before && before.captured && before.to === m.to && m.captured, lead = materialOf(s.board, me) - materialOf(s.board, en);
+  const wasHit = winnable(s, en), h = hits(s, m), check = inCheck(ns), fr = m.from >> 3, r = m.to >> 3, f = m.to & 7, rank = me === 'w' ? 8 - r : r + 1;
+  const safe = !legalMoves(ns).some(x => x.to === m.to && see(ns, x) > 0);
+  if (m.promo) add(`превращает пешку в ${PIECE_ACC[m.promo]}`);
+  if (back && gain >= -60) add('отыгрывает взятое');
+  else if (gain >= 200) add(`выигрывает ${PIECE_ACC[m.captured[1]]}`);
+  else if (gain >= 90) add('выигрывает пешку');
+  else if (m.captured && gain > -60) add(m.captured[1] === t ? `меняет ${{ P: 'пешки', N: 'коней', B: 'слонов', R: 'ладьи', Q: 'ферзей' }[t]}${lead >= 200 && t !== 'P' ? ': с лишним материалом размены выгодны' : ''}` : `меняет ${PIECE_ACC[t]} на ${PIECE_ACC[m.captured[1]]}`);
+  if (inCheck(s) && t === 'K') add('уводит короля из-под шаха'); else if (inCheck(s) && !m.captured) add('закрывает короля от шаха');
+  if (matesInOne(s, en) && !matesInOne(ns, en) && !legalMoves(ns).some(x => isMated(applyMove(ns, x)))) add('снимает угрозу мата');
+  if (h.length > 1) add(`ставит вилку: под ударом ${h.slice(0, 2).map(x => PIECE_NOM[x.t]).join(' и ')}`);
+  else if (check) add('даёт шах');
+  if (!check && matesInOne(ns, me)) add('угрожает матом');
+  if (wasHit.some(x => x.sq === m.from) && safe && !m.captured) add(`уводит ${PIECE_ACC[t]} из-под удара`);
+  const still = winnable(ns, en), saved = wasHit.find(x => x.sq !== m.from && b[x.sq] && b[x.sq][0] === me && !still.some(y => y.sq === x.sq));
+  if (saved && !inCheck(s)) add(`защищает ${PIECE_ACC[saved.t]}`);
+  if (h.length === 1 && h[0].t !== 'K') add(`нападает на ${PIECE_ACC[h[0].t]}`);
+  if (!check) {
+    const had = winnable(s, me, 200), more = winnable(ns, me, 200).find(x => !had.some(y => y.sq === x.sq) && !h.some(y => y.sq === x.sq) && x.sq !== m.to);
+    if (more) add(`создаёт угрозу: под ударом ${PIECE_NOM[more.t]}`);
+  }
+  const pin = safe && pinned(b, m);
+  if (pin && !pinned(s.board, { ...m, to: m.from, promo: null })) add(`связывает ${PIECE_ACC[pin.t]}: за ${{ N: 'ним', B: 'ним', R: 'ней', Q: 'ним' }[pin.t]} ${PIECE_NOM[pin.to]}`);
+  if (m.flag === 'castleK' || m.flag === 'castleQ') add('прячет короля и вводит в игру ладью');
+  if (t === 'P' && !m.promo) {
+    if (isPassed(b, m.to, me) && rank >= 5) add(rank === 7 ? 'ставит проходную пешку на предпоследнее поле: дальше превращение' : `двигает проходную пешку: до превращения ${nWord(8 - rank, 'ход', 'хода', 'ходов')}`);
+    else if (ply < 20 && f >= 2 && f <= 5 && (rank === 4 || rank === 5)) add('борется за центр');
+    else if (ply < 20 && rank === 3 && (f === 3 || f === 4)) add('укрепляет центр и открывает дорогу слону');
+    else if (ply < 24 && rank === 3 && (f === 1 || f === 6)) add('готовит слону место на длинной диагонали');
+    else if (rank === 3 && !m.captured && (f === 7 || f === 0 || f === 6 || f === 1) && Math.abs((kingSq(b, me) & 7) - f) <= 1 && (kingSq(b, me) >> 3) === (me === 'w' ? 7 : 0)) add('даёт королю форточку');
+  }
+  if ('NB'.includes(t) && fr === (me === 'w' ? 7 : 0) && r !== fr && ply < 30) add(`вводит в игру ${PIECE_ACC[t]}`);
+  if (t === 'N' && safe && f >= 2 && f <= 5 && r >= 2 && r <= 5 && rank >= 4 && !out.some(x => /вводит/.test(x))) add('ставит коня в центр');
+  if (t === 'R') {
+    const file = x => [0, 1, 2, 3, 4, 5, 6, 7].map(y => s.board[y * 8 + x]);
+    if (rank === 7 && safe) add('врывается ладьёй на предпоследнюю горизонталь');
+    else if ((m.from & 7) !== f && !file(f).includes(me + 'P')) add(file(f).includes(en + 'P') ? 'ставит ладью на полуоткрытую линию' : 'ставит ладью на открытую линию');
+  }
+  if (t === 'K' && isEndgame(s) && !out.length) { const c = q => Math.max(Math.abs((q >> 3) - 3.5), Math.abs((q & 7) - 3.5)); if (c(m.to) < c(m.from)) add('ведёт короля к центру: в эндшпиле он боец'); }
+  const foe = t === 'P' && !m.captured && [m.to + (me === 'w' ? -8 : 8)].find(q => b[q] === en + 'P');
+  if (!out.length && foe && isPassed(b, foe, en)) add('останавливает проходную пешку');
+  if (!out.length && 'NB'.includes(t) && fr === (me === 'w' ? 7 : 0) && r !== fr) add(`вводит в игру ${PIECE_ACC[t]}`);
+  if (!out.length && t !== 'P' && !m.captured && [m.to + (me === 'w' ? 8 : -8)].some(q => b[q] === en + 'P' && isPassed(b, q, en))) add('встаёт на пути проходной пешки');
+  if (!out.length && t === 'P' && (kingSq(b, en) & 7) >= f - 1 && (kingSq(b, en) & 7) <= f + 1 && rank >= 4 && ply > 12) add('идёт в наступление на короля');
+  if (!out.length) {
+    const reach = (st, q) => legalMoves({ ...st, turn: me, ep: -1 }).filter(x => x.from === q).length;
+    if ('NBRQ'.includes(t) && !inCheck(s) && !check && reach(ns, m.to) >= reach(s, m.from) + 3) add(`открывает простор для ${PIECE_GEN[t]}`);
+    else add(t === 'P' ? 'берёт больше пространства' : t === 'K' ? 'переставляет короля' : `переводит ${PIECE_ACC[t]} на другое поле`);
+  }
+  return out.slice(0, 3);
+}
+const ideaText = list => (list.length > 1 ? `${list[0]} и ${list[1]}` : list[0] || '');
+const DULL = /^(переставляет|переводит|берёт больше|открывает простор)/;
+// how the material changes for a side along the engine's line, read where the exchanges are over
+function lineGain(s, line, side) {
+  let x = s, at = 0;
+  const start = materialOf(s.board, side) - materialOf(s.board, opp(side)), mv = String(line || '').split(' ').filter(Boolean).slice(0, 8);
+  for (let i = 0; i < mv.length; i++) {
+    const m = legalMoves(x).find(y => uci(y) === mv[i]);
+    if (!m) break;
+    x = applyMove(x, m);
+    const nx = mv[i + 1] && legalMoves(x).find(y => uci(y) === mv[i + 1]);
+    if (nx && !nx.captured && !nx.promo) at = materialOf(x.board, side) - materialOf(x.board, opp(side)) - start;
+  }
+  return at;
+}
+const lossWord = v => (v >= 800 ? 'ферзя' : v >= 450 ? 'ладью' : v >= 250 ? 'фигуру' : v >= 90 ? 'пешку' : '');
 // the opponent's strongest answer to ply k + 1 and what it threatens; arrows are [from, to] pairs
 function whyBad(k) {
-  const an = reviewRecord.analysis, col = states[k].turn, s = states[k + 1], v = an.ev[k + 1];
+  if (reviewAn().ev[k + 1] == null) return { text: '', arrows: [], reply: null };
+  const an = reviewAn(), col = states[k].turn, s = states[k + 1], v = an.ev[k + 1];
   const L = legalMoves(s), r = L.find(x => uci(x) === an.best[k + 1]);
   if (!r) return { text: '', arrows: [], reply: null };
-  const san = `<b class="san">${figurine(toSAN(s, r, L), s.turn)}</b>`, arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
+  const san = sanB(s, r, L), arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
   if (mateFor(v, opp(col))) return out(mateIn(v) === 1 ? `Теперь ${san} ставит мат.` : `Теперь есть мат в ${mateIn(v)}, он начинается с ${san}.`, true);
   if (mateFor(an.ev[k], col)) return { text: `Здесь был мат в ${mateIn(an.ev[k])}.`, arrows: [], reply: null };
   const h = hits(s, r), win = r.captured ? see(s, r) : 0;
   if (h.length > 1) { h.slice(0, 2).forEach(x => arrows.push([r.to, x.sq])); return out(`Дальше ${san}: ${forkText(r, h)}`, true); }
   if (win >= 200) return out(`Теперь можно забрать ${PIECE_ACC[r.captured[1]]}: ${san}.`, true);
+  const gain = lineGain(s, an.line && an.line[k + 1], opp(col));
   if (h.length && h[0].t !== 'K') { arrows.push([r.to, h[0].sq]); return out(`Дальше ${san}, и ${PIECE_NOM[r.promo || r.piece[1]]} нападает на ${listAcc(h)}.`, true); }
+  if (gain >= 250) return out(`Ответ ${san} через несколько ходов выигрывает ${lossWord(gain)}.`, true);
   const b = bestMoveSAN(k);
   if (b && b.move.captured && see(states[k], b.move) >= 200) return { text: `Здесь можно было выиграть ${PIECE_ACC[b.move.captured[1]]}.`, arrows: [], reply: null };
   if (win >= 100) return out(`Теперь можно забрать пешку: ${san}.`, true);
-  return out(`Самый сильный ответ: ${san}.`, false);
+  const i = ideas(s, r, history[k].move, k + 1);
+  if (gain >= 90) return out(`Ответ ${san} через несколько ходов выигрывает пешку.`, true);
+  return out(DULL.test(i[0]) ? `Самый сильный ответ: ${san}.` : `Сильный ответ ${san} ${ideaText(i)}.`, false);
 }
 // why the engine's move at ply k + 1 is better
 function whyGood(k) {
-  const an = reviewRecord.analysis, s = states[k], col = s.turn, b = bestMoveSAN(k);
+  const an = reviewAn(), s = states[k], col = s.turn, b = bestMoveSAN(k);
   if (!b) return '';
   if (mateFor(an.ev[k], col)) return mateIn(an.ev[k]) === 1 ? 'Это мат.' : `Это начало мата в ${mateIn(an.ev[k])}.`;
-  const bad = whyBad(k), ns = applyMove(s, b.move), h = hits(s, b.move);
+  const bad = whyBad(k), ns = applyMove(s, b.move), h = hits(s, b.move), i = ideas(s, b.move, k ? history[k - 1].move : null, k);
   if (b.move.captured && see(s, b.move) >= 200) return `Выигрывает ${PIECE_ACC[b.move.captured[1]]}.`;
-  if (h.length > 1) { const t = forkText(b.move, h); return t[0].toUpperCase() + t.slice(1); }
+  if (h.length > 1) return capital(forkText(b.move, h));
+  const gain = lineGain(s, an.line && an.line[k], col);
+  if (gain >= 250) return `Через несколько ходов это выигрывает ${lossWord(gain)}.`;
   if (bad.reply) {
     const same = legalMoves(ns).find(x => uci(x) === uci(bad.reply));
-    if (!same) return `Теперь ${bad.san} сыграть нельзя.`;
-    if (see(ns, same) < 0) return `Теперь ${bad.san} не работает: фигуру просто заберут.`;
+    if (!same) return `Тогда ${bad.san} сыграть нельзя.`;
+    if (see(ns, same) < 0) return `Тогда ${bad.san} не работает: фигуру просто заберут.`;
   }
-  return 'Так позиция остаётся крепкой.';
+  return DULL.test(i[0]) ? 'Так позиция остаётся крепкой.' : `${capital(ideaText(i))}.`;
+}
+// what the sacrifice is about: the piece offered and what happens if it is taken
+function whyBrilliant(k) {
+  const an = reviewAn(), x = sacrifice(states, history.map(h => h.move), k), col = states[k].turn;
+  if (!x) return `${capital(ideaText(ideas(states[k], history[k].move, null, k)))}.`;
+  const s = states[k + 1], what = `Под боем остаётся ${PIECE_NOM[x.captured[1]]}`, take = sanB(s, x), o = an.offer && an.offer[k];
+  if (!o || o.u !== uci(x)) return `${what}, но взять ${x.captured[1] === 'R' ? 'её' : 'его'} нельзя без последствий.`;
+  const after = applyMove(s, x), r = legalMoves(after).find(y => uci(y) === String(o.line).split(' ')[0]);
+  if (mateFor(o.ev, col)) return `${what}. Если ${take}, то ${r && isMated(applyMove(after, r)) ? sanB(after, r) + ': это мат' : (r ? sanB(after, r) + ' и ' : '') + 'мат в ' + mateIn(o.ev)}.`;
+  const back = lineGain(after, o.line, col), h = r ? hits(after, r) : [];
+  const then = !r ? '' : h.length > 1 ? `${sanB(after, r)} с вилкой` : back >= 250 ? `${sanB(after, r)}, и через несколько ходов возвращается ${lossWord(back) === 'ферзя' ? 'ферзь' : lossWord(back) === 'ладью' ? 'ладья' : 'фигура'}` : (() => { const i = ideas(after, r, x, k + 2); return `${sanB(after, r)}${DULL.test(i[0]) ? '' : ' ' + ideaText(i)}`; })();
+  return `${what}. Если ${take}, то ${then}. ${expPoints(o.ev, col, recElo(reviewRecord)[col]) >= EP.winning ? 'Позиция выиграна.' : 'Жертва окупается.'}`;
+}
+// why nothing else would do
+function whyGreat(k) {
+  const an = reviewAn(), s = states[k], col = s.turn, L = legalMoves(s), list = ideas(s, history[k].move, k ? history[k - 1].move : null, k), gain = lineGain(s, an.line && an.line[k], col);
+  const i = !DULL.test(list[0]) ? ideaText(list) : gain >= 90 ? `через несколько ходов выигрывает ${lossWord(gain)}` : 'держит всю позицию';
+  const m = an.sm && L.find(x => uci(x) === an.sm[k]), e = v => expPoints(v, col, recElo(reviewRecord)[col]), a = zone(e(an.ev[k])), z = zone(e(an.sec[k]));
+  const fate = z === 0 ? 'уже проигрывал' : a === 2 && z === 1 ? 'отпускал выигрыш' : `терял ${Math.round((e(an.ev[k]) - e(an.sec[k])) * 100)}% шансов`;
+  return `${capital(i)}. ${m ? `Даже второй по силе ${sanB(s, m, L)} ${fate}.` : 'Остальные ходы заметно хуже.'}`;
+}
+// what the mistake cost, when it changed who stands better
+function swing(k) {
+  const m = anView.moves[k], a = zone(m.before / 100), z = zone(m.after / 100);
+  return a === 2 && z === 0 ? 'Из выигранной позиция стала проигранной.' : a === 2 && z === 1 ? 'Выигрыш ушёл, игра снова равная.' : a === 1 && z === 0 ? 'Из равной позиция стала проигранной.' : '';
+}
+const QUIET = ['Спокойный ход: угроз нет, но и слабостей тоже.', 'Фигуры стоят чуть лучше, баланс прежний.', 'Ход не торопит события, оценка не меняется.', 'Выжидательный ход, позиция остаётся крепкой.', 'Прямых угроз нет, зато ничего не отдано.', 'Маленькое улучшение без риска.', 'Тихий ход, равновесие сохраняется.'];
+// the facts about ply k + 1, without the coach's tone
+function meaning(k) {
+  const m = anView.moves[k], h = history[k], s = states[k], b = bestMoveSAN(k), better = b && b.san !== h.san, mine = ownMove(m.col);
+  if (h.san.endsWith('#')) return '';
+  const i = ideas(s, h.move, k ? history[k - 1].move : null, k), plain = DULL.test(i[0]) ? '' : `${capital(ideaText(i))}.`, best = better ? `<b class="san">${figurine(b.san, m.col)}</b>` : '';
+  if (m.cls === 'brilliant') return whyBrilliant(k);
+  if (m.cls === 'great') return whyGreat(k);
+  if (m.cls === 'book') { const on = openingName(k + 1); return `${plain}${on && on !== openingName(k) ? ` Это ${esc(on)}.` : ''}`.trim() || 'Так играют по теории.'; }
+  if (mateFor(reviewAn().ev[k], opp(m.col)) && ['best', 'excellent', 'good'].includes(m.cls)) return `${plain} От мата это уже не спасает.`.trim();
+  if (m.cls === 'best' || m.cls === 'excellent') return plain || QUIET[(k + (m.cls === 'best' ? 0 : 3)) % QUIET.length];
+  if (m.cls === 'good') return `${plain}${better && mine ? ` Точнее ${best}. ${whyGood(k)}` : ''}`.trim() || 'Ход ничего не портит.';
+  const bad = whyBad(k).text, told = /^Здесь (был|можно)/.test(bad);
+  if (!mine) return bad;
+  return `${bad} ${swing(k)} ${best ? (told ? `Правильно ${best}.` : `Лучше ${best}. ${whyGood(k)}`) : ''}`.replace(/ +/g, ' ').trim();
 }
 
 // ----- the review as a story: result, key moments, practice -----
@@ -5515,7 +5784,7 @@ let momentIdx = 0, momentMode = 'look'; // look: the move and its punishment, an
 let trying = null;  // { k, origin, busy, done, wrong, hint, shown, text } while the player looks for a better move
 let trainIdx = 0;
 const ERR = ['blunder', 'mistake', 'miss'];
-const ownMoves = () => anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => !sided(reviewRecord) || m.col === reviewRecord.human);
+const ownMoves = () => anView.moves.map((m, k) => ({ ...m, ply: k + 1 })).filter(m => m.cls && ownMove(m.col));
 const byCost = (a, b) => ERR.indexOf(a.cls) - ERR.indexOf(b.cls) || b.loss - a.loss;
 const fixable = m => { const b = bestMoveSAN(m.ply - 1); return !!b && b.san !== history[m.ply - 1].san; };
 // the best move and the costliest mistakes; in a game against a bot only the player's own
@@ -5541,6 +5810,7 @@ function lookAt(ply, animated) {
 function setStep(name) {
   if (!anView && name !== 'report') name = 'moves';
   leaveTry();
+  altLeave();
   if (name === 'moves' && reviewTab !== 'moves' && history.length) viewIdx = history.length > 1 ? 1 : null; // read from the start
   reviewTab = name;
   if (name === 'moments' && keyMoments().length) { showMoment(Math.min(momentIdx, keyMoments().length - 1)); return; }
@@ -5552,7 +5822,7 @@ function setStep(name) {
   render();
 }
 function showMoment(i) {
-  leaveTry();
+  leaveTry(); altLeave();
   reviewTab = 'moments'; momentIdx = i; momentMode = 'look';
   lookAt(keyMoments()[i].ply, true);
 }
@@ -5616,20 +5886,21 @@ function revealTry() {
 }
 
 const COACH_HOOK = {
-  polite: ['Здесь партия повернула не туда.', 'Обратите внимание на этот ход.', 'Вот что здесь упущено.'],
-  rude: ['Ну и зачем?', 'Вот тут голова отключилась.', 'Полюбуйся.'],
-  uncensored: ['Ну ёпта, зачем?', 'Вот тут ты, блять, уснул.', 'Полюбуйся на эту херню.'],
+  polite: ['Вот здесь вы опустили руки.', 'Запомните этот момент.', 'Здесь партия ушла из ваших рук.', 'Остановимся здесь.', 'Этот ход стоил дорого.', 'Посмотрите внимательно.', 'Здесь нужно было притормозить.', 'Поворотный момент.', 'С этого места стало трудно.', 'Вот что вы не заметили.'],
+  rude: ['Вот тут ты раскрылся.', 'Не отворачивайся, смотри.', 'Опять открытая челюсть.', 'Любуйся.', 'А вот и дыра.', 'Здесь ты уснул.', 'Стоп. Смотри, что ты сделал.', 'Вот за это и бьют.', 'Гордиться тут нечем.', 'Самое интересное место.'],
+  uncensored: ['Вот тут ты, блять, раскрылся.', 'Не отворачивайся, смотри на эту херню.', 'Нахрена челюсть подставлять?', 'Любуйся, сука.', 'Стоп, блять. Что это было?', 'Вот тут ты и проебался.', 'Здесь ты, бля, уснул.', 'А вот и жопа.', 'Гордиться тут нехуй.', 'Смотри и запоминай, ёпт.'],
 };
 const hookLine = k => { const h = COACH_HOOK[coachTone()]; return h[hashPick(reviewRecord.id + ':' + k, h.length)]; };
 const chance = m => [Math.round(m.before), Math.round(m.after)];
 // everything a step says about the current position: one source for the side panel and for the phone
+const altActs = () => (alt ? [['altback', 'Вернуться к партии', 1]] : []);
 function stepView() {
   if (reviewTab === 'moves') {
     const vi = viewIndex();
-    if (!vi) return { title: 'Начальная позиция', text: COACH_START[coachTone()], acts: [] };
-    const k = vi - 1, m = anView.moves[k], b = bestMoveSAN(k), own = !sided(reviewRecord) || m.col === reviewRecord.human;
-    const text = own && ERR.includes(m.cls) && b ? `${hookLine(k)} ${whyBad(k).text} Сильнее было <b class="san">${figurine(b.san, m.col)}</b>.` : coachLine(k);
-    return { cls: m.cls, title: CLS[m.cls].name, text, acts: [] };
+    if (!vi) return { title: 'Начальная позиция', text: `${COACH_START[coachTone()]} ${sided(reviewRecord) ? 'Можно ходить своими фигурами прямо здесь, движок ответит за соперника.' : 'Можно ходить фигурами прямо здесь, движок ответит за другую сторону.'}`, acts: altActs() };
+    const k = vi - 1, m = anView.moves[k], name = `${moveNo(vi)} — `, line = alt && k >= alt.from, kicker = line ? (ownMove(m.col) ? 'Ваш вариант' : 'Ответ движка') : '';
+    if (!m || !m.cls) return { title: `${moveNo(vi)}`, kicker, text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
+    return { cls: m.cls, kicker, title: name + CLS[m.cls].short.replace('!', ''), text: coachLine(k), chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
   }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
   if (!list.length) {
@@ -5665,6 +5936,7 @@ document.addEventListener('click', e => {
   if (!b || phase !== 'review') return;
   const go = b.dataset.rev;
   if (STEPS[go] || go === 'moves') setStep(go);
+  else if (go === 'altback') { altLeave(); render(null, true); }
   else if (go === 'moment') showMoment(+b.dataset.i);
   else if (go === 'try') startTry(keyMoments()[momentIdx].ply - 1, 'moment');
   else if (go === 'answer') { leaveTry(); momentMode = 'answer'; viewIdx = keyMoments()[momentIdx].ply - 1; render(); }
@@ -5700,6 +5972,7 @@ function renderCoachScene(el, v, html) {
   if (talk.dataset.html === html) return; // the bubble pops only when he says something new
   talk.dataset.html = html;
   talk.innerHTML = html;
+  talk.classList.toggle('long', talk.textContent.length > 140);
   talk.classList.remove('fresh'); void talk.offsetWidth; talk.classList.add('fresh');
 }
 // phone: the coach stands above the board, because the side panel is not on the screen
@@ -5708,8 +5981,17 @@ function renderCoachBar() {
   el.classList.toggle('on', on);
   if (!on) return;
   const v = anView ? stepView() : waitView();
-  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
+  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "").replace("Ваш вариант", "Вы").replace("Ответ движка", "Движок")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
+  fitCoachBar();
 }
+// when the words do not fit into the bubble, a tap opens it over the board
+function fitCoachBar() {
+  const el = $('coachbar'), t = el.querySelector('.ctxt'), key = t ? t.textContent : '';
+  if (!t) return;
+  if (el.dataset.said !== key) { el.dataset.said = key; el.classList.remove('cb-open'); }
+  el.classList.toggle('cb-more', el.classList.contains('cb-open') || t.scrollHeight > t.clientHeight + 3);
+}
+$('coachbar').addEventListener('click', () => { const el = $('coachbar'); if (el.classList.contains('cb-more')) { el.classList.toggle('cb-open'); fitCoachBar(); } });
 function hashPick(seed, n) {
   let h = 2166136261;
   for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -5717,46 +5999,28 @@ function hashPick(seed, n) {
 }
 function fillLine(t, vars) { return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : '')); }
 
-// the coach's comment on ply k of the reviewed game (stable for the same move)
+// the coach's comment on ply k of the reviewed game (stable for the same move): a word in his own tone, then the facts
 function coachLine(k) {
-  const r = reviewRecord, an = r.analysis, mv = anView.moves[k], h = history[k];
-  const tone = coachTone();
-  const col = states[k].turn;
-  const mine = r.mode === '2p' || col === r.human;
-  const b = bestMoveSAN(k);
-  const bestUseful = b && b.san !== h.san;
-  const vars = {
-    move: `<b class="san">${figurine(h.san, sideOf(k))}</b>`,
-    best: bestUseful ? `<b class="san">${figurine(b.san, sideOf(k))}</b>` : '',
-    piece: PIECE_ACC[h.move.piece[1]],
-    drop: Math.round(mv.loss) + '%',
-  };
-  let pool;
-  if (h.san.endsWith('#')) {
-    pool = COACH_LINES[tone][mine ? 'mateGiven' : 'mateTaken'];
-  } else if (mine) {
-    let key = mv.cls;
-    if (['inaccuracy', 'mistake', 'miss', 'blunder'].includes(mv.cls) && mateFor(an.ev[k + 1], opp(col)) && bestUseful) {
-      key = 'walkIntoMate'; vars.n = MATE - Math.abs(an.ev[k + 1]);
-    } else if (!['best', 'brilliant', 'great'].includes(mv.cls) && mateFor(an.ev[k], col) && !mateFor(an.ev[k + 1], col) && bestUseful) {
-      key = 'missedMate'; vars.n = MATE - Math.abs(an.ev[k]);
-    }
-    pool = COACH_LINES[tone][key];
-  } else {
-    const grp = ['inaccuracy'].includes(mv.cls) ? 'bad' : ['mistake', 'miss', 'blunder'].includes(mv.cls) ? 'awful' : 'good';
-    pool = COACH_OPP[tone][grp];
-  }
-  if (!bestUseful) pool = pool.filter(t => !t.includes('{best}')).length ? pool.filter(t => !t.includes('{best}')) : pool;
-  return fillLine(pool[hashPick(r.id + ':' + k + ':' + tone, pool.length)], vars);
+  const an = reviewAn(), m = anView.moves[k], h = history[k], tone = coachTone(), own = ownMove(m.col), L = COACH_LINES[tone];
+  const bad = ['inaccuracy', ...ERR].includes(m.cls);
+  const pool = h.san.endsWith('#') ? L[own ? 'mateGiven' : 'mateTaken']
+    : !own ? COACH_OPP[tone][m.cls === 'inaccuracy' ? 'bad' : ERR.includes(m.cls) ? 'awful' : m.cls === 'book' ? 'book' : ['brilliant', 'great'].includes(m.cls) ? 'super' : 'good']
+    : bad && mateFor(an.ev[k + 1], opp(m.col)) ? L.walkIntoMate
+    : bad && mateFor(an.ev[k], m.col) ? L.missedMate : L[m.cls];
+  // the neighbouring moves of the same kind get different words
+  let i = hashPick(reviewRecord.id + ':' + m.cls + ':' + tone, pool.length);
+  for (let j = 0; j < k; j++) if (anView.moves[j] && anView.moves[j].cls === m.cls && ownMove(anView.moves[j].col) === own) i++;
+  return `${pool[i % pool.length]} ${meaning(k)}`.trim();
 }
 
 function coachSummary() {
   const r = reviewRecord, tone = coachTone(), S = COACH_SUMMARY[tone];
-  if (!sided(r)) return fillLine(S.duo, { w: anView.acc.w.toFixed(1), b: anView.acc.b.toFixed(1) });
+  const say = band => S[band][hashPick(r.id, S[band].length)];
+  if (!sided(r)) return fillLine(say('duo'), { w: anView.acc.w.toFixed(1), b: anView.acc.b.toFixed(1) });
   const acc = anView.acc[r.human];
   const bl = anView.counts[r.human].blunder || 0;
   const band = acc >= 90 ? 'top' : acc >= 75 ? 'ok' : acc >= 60 ? 'meh' : 'bad';
-  return fillLine(S[band], { acc: acc.toFixed(1), bl });
+  return fillLine(say(band), { acc: acc.toFixed(1), bl });
 }
 function coachToneSwitch() {
   return `<div class="mini-seg tone-seg">${Object.entries(COACH_TONES).map(([k, v]) => `<button data-tone="${k}" class="${coachTone() === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
@@ -5767,6 +6031,106 @@ document.addEventListener('click', e => {
   prefs.coachTone = b.dataset.tone; savePrefs();
   if (screen === 'settings') renderSettings(); else render();
 });
+
+// ----- the player's own line in the review: he moves his colour, the engine answers for the other side with its best moves -----
+let alt = null; // { base: the real game, from: the ply it leaves the game at, me, an, run, failed }
+const altSide = () => (alt ? alt.me : sided(reviewRecord) ? reviewRecord.human : states[viewIndex()].turn);
+const canAlt = () => phase === 'review' && reviewTab === 'moves' && !!anView && !!reviewRecord && !trying && !pendingPromo;
+const altLegal = () => { const s = states[viewIndex()]; return s.turn === altSide() ? legalMoves(s) : []; };
+const altGrade = () => { anView = classifyGame(states, history.map(h => h.move), alt.an, recElo(reviewRecord)); };
+// a line that starts at ply k; what is known about the positions before it is kept
+function altCut(k) {
+  const an = reviewAn(), me = altSide(), base = alt ? alt.base : { states, history, view: anView, at: k }, own = alt && k >= alt.from;
+  const list = (a, n) => (a || []).slice(0, n), map = a => Object.fromEntries(Object.entries(a || {}).filter(([i]) => +i < k + (own ? 1 : 0)));
+  alt = { base, from: own ? alt.from : k, me, run: false, failed: false, an: { ev: list(an.ev, k + 1), best: list(an.best, k + 1), sec: list(an.sec, k + 1), pv: list(an.pv, k), line: map(an.line), sm: map(an.sm), offer: map(an.offer) } };
+  if (!own) alt.stale = k; // weighed again by the engine that weighs the line, so that the numbers compare
+  states = states.slice(0, k + 1); history = history.slice(0, k);
+}
+function altPush(m, dragged) {
+  const s = current(), h = { move: m, san: toSAN(s, m, legalMoves(s)) }, live = isLive();
+  states.push(applyMove(s, m)); history.push(h);
+  altGrade();
+  if (!live) { render(); return; } // he is looking at an earlier move: do not pull him away
+  selected = null; clearMarks();
+  render(dragged ? null : m);
+  moveFx(h, !dragged);
+}
+function altMove(m, dragged) {
+  altCut(viewIndex());
+  viewIdx = null;
+  altPush(m, dragged);
+  altRun();
+}
+// a piece taken while it is the other side's move: his own last move is taken back first
+function altRetry(e, sq) {
+  const k = viewIndex();
+  if (!k) { altCut(0); viewIdx = null; altGrade(); render(); altRun(); return; } // the engine opens the game
+  const last = history[k - 1].move, from = last.to === sq ? last.from : sq;
+  goTo(k - 1);
+  const p = states[k - 1].board[from];
+  if (!p || p[0] !== altSide()) return;
+  selected = from;
+  startDrag(e, from, p, false);
+  renderBoard();
+}
+function altLeave() { // back to the game, to the move the line started from
+  if (!alt) return;
+  const { base } = alt;
+  if (pendingPromo) hidePromo();
+  alt = null;
+  states = base.states; history = base.history; anView = base.view;
+  viewIdx = base.at === states.length - 1 ? null : base.at;
+  selected = null; clearMarks();
+}
+async function altRun() {
+  const A = alt, on = () => alt === A && phase === 'review', lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal, opts = { depth: lim.depth, movetime: Math.min(900, lim.movetime) };
+  let told = performance.now();
+  const paint = () => { altGrade(); render(); };
+  clearTimeout(Lanes.timer);
+  try {
+    while (on()) {
+      const an = A.an, n = history.length, i = states.findIndex((s, j) => j >= A.from && (an.ev[j] == null || j === A.stale || (j < n && an.pv[j] == null)));
+      if (i >= 0) {
+        const s = states[i], fen = toFEN(s), sf = Lanes.pick(0);
+        if (an.ev[i] == null || i === A.stale) {
+          if (!legalMoves(s).length) { an.ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0; an.best[i] = an.sec[i] = null; }
+          else {
+            const r = await sf.run(fen, { ...opts, multipv: 2 });
+            if (!on()) return;
+            an.ev[i] = lineScore(r.lines[0], s.turn); an.best[i] = r.best; an.sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
+            an.line[i] = lineOf(r.lines[0]); if (r.lines[1]) an.sm[i] = r.lines[1].pv[0];
+          }
+          if (i === A.stale) A.stale = -1; else paint();
+        } else {
+          const u = uci(history[i].move);
+          if (u === an.best[i]) an.pv[i] = an.ev[i];
+          else if (u === an.sm[i]) an.pv[i] = an.sec[i];
+          else {
+            const r = await sf.run(fen, { ...opts, searchmoves: u });
+            if (!on()) return;
+            an.pv[i] = lineScore(r.lines[0], s.turn);
+          }
+          altGrade();
+          if (anView.moves[i].cls === 'brilliant') { await weighOffer(sf, states, history.map(h => h.move), an, i, opts); if (!on()) return; }
+          told = performance.now();
+          render();
+        }
+        continue;
+      }
+      if (states[n].turn === A.me || !an.best[n]) return;
+      const c = n > A.from && anView.moves[n - 1].cls; // time to read what the coach said about the player's move
+      await sleep(Math.max(0, (!c ? 300 : ERR.includes(c) || c === 'inaccuracy' ? 2800 : 1500) - (performance.now() - told)));
+      while (on() && (pendingPromo || drag)) await sleep(150);
+      if (!on()) return;
+      const m = legalMoves(states[n]).find(x => uci(x) === an.best[n]);
+      if (!m) return;
+      an.pv[n] = an.ev[n];
+      altPush(m);
+    }
+  } catch (e) {
+    if (on()) { A.failed = true; render(); }
+  } finally { Lanes.rest(); }
+}
 
 // ----- navigation through moves -----
 function goTo(idx) {
@@ -5819,6 +6183,7 @@ function render(animMove, back) {
 
 function renderBoard(animMove, back) {
   const idx = viewIndex();
+  if (canAlt()) legal = altLegal();
   const shown = trying && trying.shown; // the move just tried in the review
   const real = shown ? shown.state : states[idx];
   const pre = premoves.length > 0 && phase === 'play' && isLive();
@@ -5937,7 +6302,7 @@ function renderArrows() {
       const m = keyMoments()[momentIdx], b = bestMoveSAN(m.ply - 1);
       if (momentMode === 'answer') svg = arrowSVG(b.move.from, b.move.to, '#6fbf4a');
       else if (ERR.includes(m.cls)) svg = whyBad(m.ply - 1).arrows.map(([a, z]) => arrowSVG(a, z, '#e0503c')).join('');
-    } else if (reviewTab === 'moves' && idx > 0 && !['best', 'brilliant', 'great', 'book'].includes(anView.moves[idx - 1].cls)) {
+    } else if (reviewTab === 'moves' && idx > 0 && anView.moves[idx - 1].cls && !['best', 'brilliant', 'great', 'book'].includes(anView.moves[idx - 1].cls)) {
       const b = bestMoveSAN(idx - 1);
       if (b) svg = arrowSVG(b.move.from, b.move.to, '#6fbf4a');
     }
@@ -5948,7 +6313,7 @@ function renderArrows() {
 function renderEval() {
   const bar = $('evalbar');
   if (phase !== 'review') return;
-  const an = reviewRecord && reviewRecord.analysis;
+  const an = reviewAn();
   const idx = viewIndex();
   let v = 0, known = false;
   if (an && an.ev && an.ev[idx] != null) { v = an.ev[idx]; known = true; }
@@ -6051,6 +6416,8 @@ function renderPlayers() {
 const figurine = (san, side = 'w') => san.replace(/[KQRBN]/g, p => `<span class="fig p-${side}${p}"></span>`);
 const sideOf = i => (i % 2 ? 'b' : 'w'); // who played history[i]
 
+// the usual good moves carry no sign in the list, except in the player's own line, where every move is graded
+const quiet = (c, i) => ['best', 'excellent', 'good'].includes(c) && !(alt && i >= alt.from);
 function movesListHTML(withCls) {
   const curPly = viewIndex() - 1;
   let html = '';
@@ -6060,9 +6427,9 @@ function movesListHTML(withCls) {
       let badge = '';
       if (withCls && anView) {
         const c = anView.moves[j].cls;
-        if (!['best', 'excellent', 'good'].includes(c)) badge = clsBadge(c);
+        if (c && !quiet(c, j)) badge = clsBadge(c);
       }
-      return `<span class="mv${j === curPly ? ' cur' : ''}" data-idx="${j + 1}">${figurine(history[j].san, sideOf(j))}${badge}</span>`;
+      return `<span class="mv${j === curPly ? ' cur' : ''}${withCls && alt && j >= alt.from ? ' own' : ''}" data-idx="${j + 1}">${figurine(history[j].san, sideOf(j))}${badge}</span>`;
     };
     html += `<div class="mrow"><span class="num">${i / 2 + 1}.</span>${cell(i)}${cell(i + 1)}</div>`;
   }
@@ -6132,9 +6499,9 @@ function renderStrip() {
     let badge = '';
     if (phase === 'review' && anView) {
       const c = anView.moves[i].cls;
-      if (!['best', 'excellent', 'good'].includes(c)) badge = clsBadge(c);
+      if (c && !quiet(c, i)) badge = clsBadge(c);
     }
-    html += `<button class="ms${i === cur ? ' cur' : ''}" data-idx="${i + 1}">${figurine(h.san, sideOf(i))}${badge}</button>`;
+    html += `<button class="ms${i === cur ? ' cur' : ''}${phase === 'review' && alt && i >= alt.from ? ' own' : ''}" data-idx="${i + 1}">${figurine(h.san, sideOf(i))}${badge}</button>`;
   });
   el.innerHTML = html;
   const c = el.querySelector('.ms.cur');
@@ -6159,7 +6526,7 @@ function renderDock() {
   const seen = stripEl.scrollLeft;
   if (phase === 'review') $('coachbar').before(stripEl); else $('mtTitle').before(stripEl);
   let acts;
-  if (phase === 'review') acts = more + act('first', 'first', 'Начало', vi === 0) + prev + next + act('last', 'last', 'Конец', vi === last);
+  if (phase === 'review') acts = more + (alt ? act('altback', 'undo', 'К партии', false, 'main') : act('first', 'first', 'Начало', vi === 0)) + prev + next + act('last', 'last', 'Конец', vi === last);
   else if (over) acts = more + act('rematch', 'refresh', 'Реванш') + act('analyse', 'search', 'Анализ', !lastRecord, 'main') + prev + next;
   else acts = more + act('flip', 'flip', 'Повернуть') + (game.rated || game.mode === 'net' ? '' : act('undo', 'undo', 'Отменить', !history.length)) + prev + next;
   const ask = netSay(), stop = ask && (ask.acts || ask.loud); // a question from the rival takes the place of the buttons
@@ -6228,6 +6595,7 @@ function fitBoard() {
     if (review && $('timeline').clientHeight !== was) renderTimeline(); // it is drawn to its height
   }
   rootStyle.setProperty('--bs-base', size + 'px');
+  if (phase === 'review') fitCoachBar();
   const one = dockPinned && !(review && reviewTab === 'report') && document.querySelector('.layout').offsetHeight <= viewH + 1;
   root.classList.toggle('one-page', one);
   if (one && window.scrollY) window.scrollTo(0, 0);
@@ -6247,6 +6615,7 @@ $('mdock').addEventListener('click', e => {
   const go = b.dataset.go;
   if (go === 'flip') { flipped = !flipped; render(); }
   else if (go === 'undo') undo();
+  else if (go === 'altback') { altLeave(); render(null, true); }
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
   else if (go === 'rematch') playAgain();
   else navTo(go === 'first' ? 0 : go === 'prev' ? viewIndex() - 1 : go === 'next' ? viewIndex() + 1 : states.length - 1);
@@ -6333,24 +6702,24 @@ function renderTimeline() {
     el.innerHTML = `<div class="tl-wait"><div style="width:${pct}%"></div></div>`;
     return;
   }
-  const an = reviewRecord.analysis, n = states.length - 1, W = el.clientWidth || 600, H = el.clientHeight || 56;
-  const xs = i => (n ? 8 + i / n * (W - 16) : 8), ys = v => H - 5 - winPct(v) / 100 * (H - 10);
-  let d = `M0 ${H}V${ys(an.ev[0]).toFixed(1)}H${xs(0)}`;
+  const ev = reviewAn().ev.slice(), n = states.length - 1, W = el.clientWidth || 600, H = el.clientHeight || 56;
+  const xs = i => (n ? 8 + i / n * (W - 16) : 8), at = i => (ev[i] == null ? (ev[i] = at(i - 1)) : ev[i]), ys = v => H - 5 - winPct(v) / 100 * (H - 10);
+  let d = `M0 ${H}V${ys(at(0)).toFixed(1)}H${xs(0)}`;
   for (let i = 1; i <= n; i++) { // a soft curve through every position
-    const a = xs(i - 1), b = xs(i), mid = ((a + b) / 2).toFixed(1), y = ys(an.ev[i]).toFixed(1);
-    d += `C${mid} ${ys(an.ev[i - 1]).toFixed(1)} ${mid} ${y} ${b.toFixed(1)} ${y}`;
+    const a = xs(i - 1), b = xs(i), mid = ((a + b) / 2).toFixed(1), y = ys(at(i)).toFixed(1);
+    d += `C${mid} ${ys(at(i - 1)).toFixed(1)} ${mid} ${y} ${b.toFixed(1)} ${y}`;
   }
   d += `H${W}V${H}z`;
   const cx = xs(viewIndex()).toFixed(1);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График оценки по ходам">
     <rect width="${W}" height="${H}" fill="#1a1f1d"/><path d="${d}" fill="#f4ecd2"/><path d="M0 ${H / 2}H${W}" stroke="#8a8782" stroke-dasharray="3 3" opacity=".6"/>
-    <path d="M${cx} 5V${H - 5}" stroke="#1a1f1d" stroke-width="7" stroke-linecap="round"/><path d="M${cx} 5V${H - 5}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>${keyMoments().map(m =>
-    `<circle cx="${xs(m.ply).toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, ys(an.ev[m.ply]))).toFixed(1)}" r="6.5" fill="${CLS[m.cls].color}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
+    <path d="M${cx} 5V${H - 5}" stroke="#1a1f1d" stroke-width="7" stroke-linecap="round"/><path d="M${cx} 5V${H - 5}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>${(alt ? [] : keyMoments()).map(m =>
+    `<circle cx="${xs(m.ply).toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, ys(at(m.ply)))).toFixed(1)}" r="6.5" fill="${CLS[m.cls].color}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
 }
 $('timeline').addEventListener('click', e => {
   if (!anView) return;
   const r = $('timeline').getBoundingClientRect(), n = states.length - 1, at = (e.clientX - r.left - 8) / (r.width - 16) * n, near = r.width ? 12 / (r.width - 16) * n : 0;
-  const i = keyMoments().findIndex(m => Math.abs(m.ply - at) <= near);
+  const i = alt ? -1 : keyMoments().findIndex(m => Math.abs(m.ply - at) <= near);
   if (i >= 0) showMoment(i); else navTo(Math.round(at));
 });
 
@@ -6543,7 +6912,7 @@ function renderReviewPanel() {
   $('tabMoves').classList.toggle('hidden', reviewTab === 'report');
   if (reviewTab === 'report') renderReport();
   else {
-    const v = anView ? stepView() : waitView(), ev = anView && reviewTab === 'moves' ? reviewRecord.analysis.ev[viewIndex()] : null;
+    const v = anView ? stepView() : waitView(), ev = anView && reviewTab === 'moves' ? reviewAn().ev[viewIndex()] : null;
     renderCoachScene($('coachScene'), v, v.text);
     const c = v.chance, up = c && c[1] > c[0];
     $('verdict').innerHTML = `<div class="vd-top">${v.cls ? clsBadge(v.cls, 'lg') : ''}<div class="tx">${v.kicker ? `<span>${v.kicker}</span>` : ''}<b>${v.title}</b></div>${ev != null ? `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>` : ''}</div>
@@ -7019,10 +7388,15 @@ boardEl.addEventListener('pointerdown', e => {
     renderBoard();
     return;
   }
+  if (canAlt() && states[viewIndex()].turn !== altSide()) {
+    const q = states[viewIndex()].board[sq];
+    if (q && q[0] === altSide()) { e.preventDefault(); altRetry(e, sq); }
+    return;
+  }
   if (!canInteract()) return;
   e.preventDefault();
   premoves = [];
-  const s = trying ? states[trying.k] : current();
+  const s = trying ? states[trying.k] : states[viewIndex()];
   const p = s.board[sq];
   if (selected != null && selected !== sq && legal.some(m => m.from === selected && m.to === sq)) {
     tryMove(selected, sq, false);
@@ -7845,7 +8219,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.14';
+const APP_VERSION = '2026-12-29.15';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
