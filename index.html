@@ -3495,10 +3495,9 @@ function moveFx(h, animated) {
     if (el) el.animate([0, -5, 5, -4, 3, 0].map(x => ({ transform: `translateX(${x}%)` })), { duration: 300, delay: at });
   }
 }
-const lostKing = idx => (over && over.winner && idx === states.length - 1 && (phase === 'play' || over.reason === 'мат')
-  ? kingSq(states[idx].board, opp(over.winner)) : -1);
+const lostKing = s => (inCheck(s) && !legalMoves(s).length ? kingSq(s.board, s.turn) : -1); // the king lies down only when the position on the board is mate
 function kingFall(delay) {
-  const el = boardPiece(lostKing(viewIndex()));
+  const el = boardPiece(lostKing(states[viewIndex()]));
   if (!el) return;
   sound('fall', (delay + 260) / 1000);
   if (fxOn()) {
@@ -5489,7 +5488,7 @@ const COACH_START = 'Листайте ходы стрелками, а я рас�
 const PIECE_NOM = { P: 'пешка', N: 'конь', B: 'слон', R: 'ладья', Q: 'ферзь', K: 'король' };
 const PIECE_GEN = { P: 'пешки', N: 'коня', B: 'слона', R: 'ладьи', Q: 'ферзя', K: 'короля' };
 const reviewAn = () => (alt ? alt.an : reviewRecord && reviewRecord.analysis);
-const ownMove = col => (alt ? col === alt.me : !sided(reviewRecord) || col === reviewRecord.human);
+const ownMove = col => !sided(reviewRecord) || col === reviewRecord.human;
 const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
 const mateIn = v => MATE - Math.abs(v);
 const capital = t => t && t[0].toUpperCase() + t.slice(1);
@@ -5808,8 +5807,8 @@ const altActs = () => (alt ? [['altback', 'Вернуться к партии', 
 function stepView() {
   if (reviewTab === 'moves') {
     const vi = viewIndex();
-    if (!vi) return { title: 'Начальная позиция', text: `${COACH_START} ${sided(reviewRecord) ? 'Можно ходить своими фигурами прямо здесь, движок ответит за соперника.' : 'Можно ходить фигурами прямо здесь, движок ответит за другую сторону.'}`, acts: altActs() };
-    const k = vi - 1, m = anView.moves[k], name = `${moveNo(vi)} — `, line = alt && k >= alt.from, kicker = line ? (ownMove(m.col) ? 'Ваш вариант' : 'Ответ движка') : '';
+    if (!vi) return { title: 'Начальная позиция', text: `${COACH_START} Можно ходить фигурами прямо здесь, за обе стороны: стрелка покажет лучший ход.`, acts: altActs() };
+    const k = vi - 1, m = anView.moves[k], name = `${moveNo(vi)} — `, line = alt && k >= alt.from, kicker = line ? 'Вариант' : '';
     if (!m || !m.cls) return { title: `${moveNo(vi)}`, kicker, text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
     return { cls: m.cls, kicker, title: name + CLS[m.cls].short.replace('!', ''), text: coachLine(k), chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
   }
@@ -5892,7 +5891,7 @@ function renderCoachBar() {
   el.classList.toggle('on', on);
   if (!on) return;
   const v = anView ? stepView() : waitView();
-  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "").replace("Ваш вариант", "Вы").replace("Ответ движка", "Движок")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
+  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
   fitCoachBar();
 }
 // when the words do not fit into the bubble, a tap opens it over the board
@@ -5933,18 +5932,16 @@ function coachSummary() {
   const band = acc >= 90 ? 'top' : acc >= 75 ? 'ok' : acc >= 60 ? 'meh' : 'bad';
   return fillLine(say(band), { acc: acc.toFixed(1), bl });
 }
-// ----- the player's own line in the review: he moves his colour, the engine answers for the other side with its best moves -----
-let alt = null; // { base: the real game, from: the ply it leaves the game at, me, an, run, failed }
-const altSide = () => (alt ? alt.me : sided(reviewRecord) ? reviewRecord.human : states[viewIndex()].turn);
+// ----- the player's own line in the review: he moves both sides, the engine grades each move and shows its best one with an arrow -----
+let alt = null; // { base: the real game, from: the ply it leaves the game at, an, stale, failed }
 const canAlt = () => phase === 'review' && reviewTab === 'moves' && !!anView && !!reviewRecord && !trying && !pendingPromo;
-const altLegal = () => { const s = states[viewIndex()]; return s.turn === altSide() ? legalMoves(s) : []; };
+const altLegal = () => legalMoves(states[viewIndex()]);
 const altGrade = () => { anView = classifyGame(states, history.map(h => h.move), alt.an, recElo(reviewRecord)); };
 // a line that starts at ply k; what is known about the positions before it is kept
 function altCut(k) {
-  const an = reviewAn(), me = altSide(), base = alt ? alt.base : { states, history, view: anView, at: k }, own = alt && k >= alt.from;
+  const an = reviewAn(), base = alt ? alt.base : { states, history, view: anView, at: k }, own = alt && k >= alt.from, stale = own ? alt.stale : k; // the first position is weighed again by the engine that weighs the line, so that the numbers compare
   const list = (a, n) => (a || []).slice(0, n), map = a => Object.fromEntries(Object.entries(a || {}).filter(([i]) => +i < k + (own ? 1 : 0)));
-  alt = { base, from: own ? alt.from : k, me, run: false, failed: false, an: { ev: list(an.ev, k + 1), best: list(an.best, k + 1), sec: list(an.sec, k + 1), pv: list(an.pv, k), line: map(an.line), sm: map(an.sm), offer: map(an.offer) } };
-  if (!own) alt.stale = k; // weighed again by the engine that weighs the line, so that the numbers compare
+  alt = { base, from: own ? alt.from : k, stale, failed: false, an: { ev: list(an.ev, k + 1), best: list(an.best, k + 1), sec: list(an.sec, k + 1), pv: list(an.pv, k), line: map(an.line), sm: map(an.sm), offer: map(an.offer) } };
   states = states.slice(0, k + 1); history = history.slice(0, k);
 }
 function altPush(m, dragged) {
@@ -5957,22 +5954,16 @@ function altPush(m, dragged) {
   moveFx(h, !dragged);
 }
 function altMove(m, dragged) {
+  const k = viewIndex(), h = history[k];
+  if (h && uci(h.move) === uci(m)) { // the move that is already there: just go on along the line
+    viewIdx = k + 1 === states.length - 1 ? null : k + 1; selected = null; clearMarks();
+    render(dragged ? null : m); moveFx(h, !dragged);
+    return;
+  }
   altCut(viewIndex());
   viewIdx = null;
   altPush(m, dragged);
   altRun();
-}
-// a piece taken while it is the other side's move: his own last move is taken back first
-function altRetry(e, sq) {
-  const k = viewIndex();
-  if (!k) { altCut(0); viewIdx = null; altGrade(); render(); altRun(); return; } // the engine opens the game
-  const last = history[k - 1].move, from = last.to === sq ? last.from : sq;
-  goTo(k - 1);
-  const p = states[k - 1].board[from];
-  if (!p || p[0] !== altSide()) return;
-  selected = from;
-  startDrag(e, from, p, false);
-  renderBoard();
 }
 function altLeave() { // back to the game, to the move the line started from
   if (!alt) return;
@@ -5985,7 +5976,6 @@ function altLeave() { // back to the game, to the move the line started from
 }
 async function altRun() {
   const A = alt, on = () => alt === A && phase === 'review', lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal, opts = { depth: lim.depth, movetime: Math.min(900, lim.movetime) };
-  let told = performance.now();
   const paint = () => { altGrade(); render(); };
   clearTimeout(Lanes.timer);
   try {
@@ -6013,20 +6003,11 @@ async function altRun() {
           }
           altGrade();
           if (anView.moves[i].cls === 'brilliant') { await weighOffer(sf, states, history.map(h => h.move), an, i, opts); if (!on()) return; }
-          told = performance.now();
           render();
         }
         continue;
       }
-      if (states[n].turn === A.me || !an.best[n]) return;
-      const c = n > A.from && anView.moves[n - 1].cls; // time to read what the coach said about the player's move
-      await sleep(Math.max(0, (!c ? 300 : ERR.includes(c) || c === 'inaccuracy' ? 2800 : 1500) - (performance.now() - told)));
-      while (on() && (pendingPromo || drag)) await sleep(150);
-      if (!on()) return;
-      const m = legalMoves(states[n]).find(x => uci(x) === an.best[n]);
-      if (!m) return;
-      an.pv[n] = an.ev[n];
-      altPush(m);
+      return;
     }
   } catch (e) {
     if (on()) { A.failed = true; render(); }
@@ -6100,7 +6081,7 @@ function renderBoard(animMove, back) {
   const lastMove = shown ? shown.move : idx > 0 ? history[idx - 1].move : null;
   const last = prefs.highlight ? lastMove : null;
   const checkSq = inCheck(real) ? kingSq(real.board, real.turn) : -1;
-  const fallen = lostKing(idx);
+  const fallen = lostKing(real);
   const before = trying || (reviewTab === 'moments' && momentMode === 'answer'); // the position before the mistake has no verdict
   const reviewCls = phase !== 'review' ? null : shown ? shown.cls : anView && idx > 0 && !before ? anView.moves[idx - 1].cls : null;
   const frag = document.createDocumentFragment();
@@ -6200,12 +6181,12 @@ function renderArrows() {
       const m = keyMoments()[momentIdx], b = bestMoveSAN(m.ply - 1);
       if (momentMode === 'answer') svg = arrowSVG(b.move.from, b.move.to, ARROW.best);
       else if (ERR.includes(m.cls)) svg = whyBad(m.ply - 1).arrows.map(([a, z]) => arrowSVG(a, z, ARROW.threat)).join('');
-    } else if (reviewTab === 'moves' && idx > 0 && anView.moves[idx - 1].cls && !['best', 'brilliant', 'great', 'book'].includes(anView.moves[idx - 1].cls)) {
-      const b = bestMoveSAN(idx - 1);
-      const m = anView.moves[idx - 1], next = m.cls === 'inaccuracy' || ERR.includes(m.cls) ? bestMoveSAN(idx) : null;
-      // what follows the mistake: the opponent's answer in red, the player's own chance in blue; the better move in green lies on top
-      if (next) svg = arrowSVG(next.move.from, next.move.to, ownMove(m.col) ? ARROW.threat : ARROW.chance);
-      if (b) svg += arrowSVG(b.move.from, b.move.to, ARROW.best);
+    } else if (reviewTab === 'moves') {
+      const m = idx > 0 ? anView.moves[idx - 1] : null, cls = m && m.cls, bad = cls === 'inaccuracy' || ERR.includes(cls);
+      const next = bestMoveSAN(idx), better = cls && (cls === 'good' || bad) ? bestMoveSAN(idx - 1) : null;
+      // the best move now, for whichever side is to move: blue, or red when it punishes the player's own mistake; what was better a move ago lies on top in green
+      if (next) svg = arrowSVG(next.move.from, next.move.to, bad && ownMove(m.col) ? ARROW.threat : ARROW.chance);
+      if (better) svg += arrowSVG(better.move.from, better.move.to, ARROW.best);
     }
   }
   $('arrows').innerHTML = svg + marks.arrows.map(markArrowSVG).join('');
@@ -7288,11 +7269,6 @@ boardEl.addEventListener('pointerdown', e => {
     renderBoard();
     return;
   }
-  if (canAlt() && states[viewIndex()].turn !== altSide()) {
-    const q = states[viewIndex()].board[sq];
-    if (q && q[0] === altSide()) { e.preventDefault(); altRetry(e, sq); }
-    return;
-  }
   if (!canInteract()) return;
   e.preventDefault();
   premoves = [];
@@ -8119,7 +8095,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.17';
+const APP_VERSION = '2026-12-29.18';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
