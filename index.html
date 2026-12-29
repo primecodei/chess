@@ -1634,7 +1634,7 @@
   <div class="content">
     <!-- phone app bar -->
     <header class="mtop">
-      <button class="mt-back" id="mtBack" aria-label="На главную"><i data-i="chevL"></i></button>
+      <button class="mt-back" id="mtBack" aria-label="Назад"><i data-i="chevL"></i></button>
       <div class="mt-brand"><span class="wm">Roque<i>CHESS</i></span></div>
       <div class="mt-title" id="mtTitle"></div>
       <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
@@ -5341,7 +5341,23 @@ async function resign() {
 }
 
 // ---------- Review & analysis ----------
+// where the analysis was opened from: "back" leads there again, to the same place of the page
+let reviewFrom = { to: 'home', y: 0 };
+function closeReview() {
+  const { to, y } = reviewFrom;
+  if (anState.status !== 'running') { // an unfinished analysis goes on and waits under "Играть"
+    stopBackground();
+    phase = 'setup'; reviewRecord = null; anView = null; trying = null;
+    game = previewGame();
+    resetBoardState();
+  }
+  showScreen(to);
+  window.scrollTo(0, y);
+}
+
 function openReview(rec) {
+  if (screen !== 'game') reviewFrom = { to: screen, y: window.scrollY };
+  else if (phase !== 'review') reviewFrom = { to: game && game.camp ? 'campaign' : 'home', y: 0 }; // straight after a game
   stopBackground();
   phase = 'review';
   reviewRecord = rec;
@@ -7561,7 +7577,7 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
-$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : screen === 'awards' ? awardsBack() : showScreen(phase === 'review' ? 'profile' : 'home');
+$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : screen === 'awards' ? awardsBack() : phase === 'review' ? closeReview() : showScreen('home');
 $('homePgn').onclick = () => $('pgnOpen').click();
 $('homeFriend').onclick = async () => {
   if (!(await confirmAbandon())) return;
@@ -8311,7 +8327,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.23';
+const APP_VERSION = '2026-12-29.24';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
