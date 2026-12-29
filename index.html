@@ -40,7 +40,8 @@
   @media (max-width: 1100px) {
     :root { --side-w: 0px; --bs-base: min(680px, calc(100vw - 32px)); }
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
   html, body { margin: 0; min-height: 100%; }
   body {
     background: var(--bg);
@@ -229,45 +230,9 @@
   .sf-tag svg.i { width: 12px; height: 12px; }
 
   /* ---------- Home ---------- */
-  .path { border-radius: 12px; overflow: hidden; background: var(--card); }
-  #homeHero { height: clamp(290px, 40vh, 400px); }
-  #homeHero .hero { left: 44%; bottom: -3%; height: 92%; }
-  #homeHero.duo .hero { left: auto; right: 24%; height: 78%; } #homeHero.duo .hero.two { right: 3%; }
-  #homeHero .talk { left: calc(44% + clamp(290px, 40vh, 400px) * .84); right: 24px; top: 22%; max-width: 300px; width: fit-content; font-size: 17px; padding: 14px 16px; }
-  #homeHero .vs { right: auto; max-width: 46%; top: 50%; transform: translateY(-50%); }
-  .vs .go { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
-  .vs .go .primary { padding-left: 34px; padding-right: 38px; }
-  .vs .go .secondary { background: rgba(24,28,27,.82); color: #fff; }
-  .vs .go .secondary:hover { background: #181c1b; }
-  .path .ladder { padding: 16px 20px; }
-  @media (min-width: 641px) { #homeHero .place { width: 122%; } }
-  @media (min-width: 641px) and (max-width: 1100px) { #homeHero .place, #arenaScene .place { width: 140%; } }
-  .me-card { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
-  .form-empty { margin: auto 0; padding-top: 14px; color: var(--muted); }
   .goal .medal { width: 58px; flex: none; }
   .tx small { color: var(--muted); font-size: 13px; font-weight: 700; }
   .page { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-  .home-top { display: grid; grid-template-columns: var(--show) minmax(0, 1fr); gap: 32px; align-items: stretch; --show: clamp(340px, min(46vw, calc(100vh - 170px)), 600px); }
-  .show { min-width: 0; --bs: var(--show); }
-  .puz-head { display: flex; align-items: center; gap: 12px; height: 60px; padding-bottom: 8px; }
-  .puz-head > svg.i { width: 44px; height: 44px; flex: none; }
-  .puz-streak { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .puz-streak b { color: var(--text); }
-  .puz-streak svg.i { width: 24px; height: 24px; }
-  .puz-foot { display: flex; align-items: center; gap: 14px; padding-top: 12px; }
-  .puz-foot .ava { width: 60px; height: 60px; border-radius: 10px; flex: none; }
-  .puz-foot .talk { padding: 10px 12px; font-size: 14.5px; min-height: 60px; display: flex; align-items: center; }
-  .puz-foot button { flex: none; }
-  .mini-board.puz { pointer-events: auto; cursor: default; overflow: visible; touch-action: manipulation; }
-  .puz .sq:first-child { border-radius: 5px 0 0; } .puz .sq:nth-child(8) { border-radius: 0 5px 0 0; } .puz .sq:nth-child(57) { border-radius: 0 0 0 5px; } .puz .sq:last-child { border-radius: 0 0 5px; }
-  .puz .sq.tip { box-shadow: inset 0 0 0 calc(var(--bs) / 8 * .08) var(--accent); }
-  .show .player { height: 56px; margin: 0; }
-  .show-sub { color: var(--muted); font-size: 13px; }
-  .show-tag { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .show .clock { min-width: 124px; justify-content: center; color: var(--text); font-size: 17px; }
-  .home-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .me { display: flex; align-items: center; gap: 14px; cursor: pointer; padding: 0 0 8px; }
-  .me .ava { width: 64px; height: 64px; }
   .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
   .tx b { font: 700 19px/1.25 var(--display); }
   .tx span { color: var(--muted); font-size: 14px; line-height: 1.35; font-weight: 500; }
@@ -283,17 +248,8 @@
   .act:active { padding: 18px 18px 17px; box-shadow: inset 0 -1px 0 rgba(0,0,0,.22); }
   .act > svg.i.art { width: 52px; height: 52px; }
   .act > svg.i:last-child { width: 20px; height: 20px; color: var(--faint); }
-  .act.main { background: var(--accent); color: var(--on-accent); padding-block: 22px 26px; box-shadow: inset 0 -4px 0 var(--accent-dark); }
-  .act.main:hover { background: var(--accent-hi); }
-  .act.main:active { padding-block: 24px; box-shadow: inset 0 -2px 0 var(--accent-dark); }
-  .act.main > svg.i.art { width: 64px; height: 64px; }
-  .act.main .tx b { font-size: 26px; font-weight: 800; }
-  .act.main .tx span { color: #6b4a0c; font-size: 15px; font-weight: 600; }
-  .act.main > svg.i:last-child { color: #8a5d0d; width: 24px; height: 24px; }
-  @media (max-width: 1280px) { .act.main .tx b { font-size: 21px; } .act.main > svg.i.art { width: 54px; height: 54px; } .act { gap: 14px; } }
-  #homeForm { padding-top: 8px; flex: 1; display: flex; flex-direction: column; }
-  .form-graph { margin-top: auto; padding-top: 14px; line-height: 0; }
-  .form-graph svg { width: 100%; height: auto; }
+  @media (max-width: 1280px) { .act { gap: 14px; } }
+  .form-empty { margin: auto 0; padding-top: 14px; color: var(--muted); }
   .mini-board {
     width: 100%; aspect-ratio: 1; display: grid; position: relative; isolation: isolate;
     grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
@@ -301,41 +257,12 @@
   }
   .mini-board > div { position: relative; }
 
-  .rivals { padding-bottom: 18px; }
-  .rival-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px; padding: 4px 20px 0; }
-  .rival { border: none; background: none; padding: 0; cursor: pointer; text-align: center; min-width: 0; border-radius: 10px; }
-  .rival .ava { width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; transition: transform .18s cubic-bezier(.2,.9,.3,1.5); }
-  .rival:hover .ava { transform: translateY(-5px) rotate(-2deg); }
-  .rival .nm { font-weight: 700; font-size: 13px; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rival .rt { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  .rival.fit .ava { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent); }
-  .rival.fit .rt { color: var(--sel); font-weight: 700; }
-
   .form-nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; font-size: 13px; color: var(--muted); }
   .form-nums > div { display: flex; flex-direction: column; gap: 1px; }
   .form-nums b { font: 700 24px/1.2 var(--display); }
   .form-nums .w b { color: var(--win); } .form-nums .d b { color: var(--draw); } .form-nums .l b { color: var(--loss); }
-  @media (max-width: 1100px) { .home-top { gap: 22px; --show: clamp(300px, 48vw, 560px); } }
-  @media (max-width: 820px) {
-    .home-top { display: flex; flex-direction: column; align-items: stretch; }
-    #homeHero { height: clamp(300px, 46vh, 400px); }
-    #homeHero .hero { left: auto; right: -4%; height: min(72%, 62vw); }
-    #homeHero .vs { top: 18px; transform: none; max-width: calc(100% - 36px); }
-    #homeHero .talk { display: none; }
-    #homeHero .go { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .show { width: 100%; max-width: 480px; margin: 0 auto; --bs: min(100vw, 480px); }
-    .puz-foot { gap: 11px; }
-    .puz-foot .ava { width: 52px; height: 52px; }
-    .puz-foot .talk { font-size: 13.5px; min-height: 52px; padding: 8px 11px; }
-    .puz-foot button { padding-left: 12px; padding-right: 12px; }
-    .show .player { padding: 0; }
-    .act.main .tx b { font-size: 22px; }
-    .act.main > svg.i.art { width: 54px; height: 54px; }
-    .act > svg.i.art { width: 44px; height: 44px; }
-    .act { gap: 14px; }
-    .rival-row { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding: 8px 16px 0; scroll-padding: 16px; }
-    .rival { flex: 0 0 92px; scroll-snap-align: start; }
-  }
+  @media (max-width: 820px) { .act > svg.i.art { width: 44px; height: 44px; } }
+
   .tile {
     width: 42px; height: 42px; border-radius: 13px; flex: none;
     display: flex; align-items: center; justify-content: center; background: var(--card-2); color: var(--text-2);
@@ -397,7 +324,6 @@
   .li-row { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-top: 1px solid var(--line); }
   .li-tx { flex: 1; min-width: 0; } .li-tx b, .li-tx span { display: block; } .li-tx span { margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
   .li-go { display: flex; gap: 8px; flex: none; } .li-go > * { white-space: nowrap; text-decoration: none; }
-  .me-rt small { display: block; margin-top: 4px; font-family: 'Onest', sans-serif; font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--muted); text-align: right; }
   @media (max-width: 700px) { .profile-body { align-items: flex-start; } .li-row { flex-direction: column; align-items: stretch; padding: 14px 16px 16px; gap: 12px; } .li-go > * { flex: 1; justify-content: center; } }
   .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; background: var(--card-2); font-weight: 700; font-size: 13px; }
   .chip svg.i { width: 20px; height: 20px; }
@@ -416,7 +342,7 @@
   .ava-note { padding: 0 18px 16px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .ava-note .link { color: #ffb3a8; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .two-col > *, .ava-pick > button, .home-top > * { min-width: 0; }
+  .two-col > *, .ava-pick > button { min-width: 0; }
   @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
   .wld { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
   .wld-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1110,13 +1036,13 @@
       background: rgba(24,28,27,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
     }
     .mt-brand { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin-top: 2px; pointer-events: none; }
-    body.top-logo::before { background: var(--bg); }
-    body.top-logo .mtop { position: relative; top: 0; height: 58px; padding: 4px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); background: none; backdrop-filter: none; border: none; }
+    html { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+    body.top-logo .mtop { height: 56px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
     body.top-logo .mt-brand { display: flex; } body.top-logo .mt-title { display: none; }
     body.top-logo .mt-user { background: none; padding: 0; border-radius: 10px; font: 700 15px/1 var(--display); gap: 8px; } body.top-logo .mt-user .ava { width: 36px; height: 36px; border-radius: 10px; }
     body.top-logo .mt-gear { width: 40px; height: 40px; margin-right: -6px; } body.top-logo .mt-gear svg.i { width: 26px; height: 26px; }
     body.top-logo .mt-gear { order: 3; margin-left: auto; }
-    body.top-logo .content > .screen { padding-top: 6px; }
+    body.top-logo .content > .screen { padding-top: 14px; }
     .mt-title { flex: 1; min-width: 0; font: 600 15px/1.3 var(--display); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mt-user { display: flex; align-items: center; gap: 7px; background: none; border: none; border-radius: 10px; padding: 0; cursor: pointer; font-weight: 750; font-size: 13px; color: #fff; }
     .mt-user .ava { width: 26px; height: 26px; border-radius: 50%; }
@@ -1490,32 +1416,73 @@
   .net-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   @media (min-width: 560px) and (max-width: 1100px) { .net-art { width: 132%; } }
   @media (max-width: 1100px) { .net-scene .vs p { max-width: min(74%, 300px); } }
-  .bots-head { display: flex; align-items: center; gap: 10px; padding: 16px 22px 0; font: 700 18px/1.3 var(--display); }
-  .bots-head svg.i { width: 28px; height: 28px; flex: none; }
-  .bots-head span { margin-left: auto; color: var(--muted); font: 600 14px/1.3 "Onest", system-ui, sans-serif; white-space: nowrap; }
-  .bots-head + .ladder { padding-top: 14px; }
-  #homeHero.duo .vs { z-index: 3; }
   .home-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .net-panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 22px; background: rgba(30,19,50,.86); color: #fff; }
+  .net-home { height: clamp(320px, 44vh, 420px); border-radius: 16px; background: #241838; color: #fff; }
+  .net-home::after { content: ''; position: absolute; inset: 66% 0 0; background: linear-gradient(transparent, rgba(30,19,50,.7) 46%, rgba(30,19,50,.92)); pointer-events: none; }
+  .net-panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px 24px; padding: 0 28px 28px; }
+  .net-panel .ava { width: 58px; height: 58px; flex: none; border-radius: 14px; }
   .net-who { flex: 1; min-width: 0; }
   .net-who b, .net-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .net-who b { font: 800 19px/1.25 var(--display, inherit); } .net-who small { margin-top: 2px; font-size: 14px; font-weight: 600; color: #d8cbe8; }
-  .net-quick { display: flex; gap: 6px; }
-  .net-quick button, .net-opts { border: none; border-radius: 10px; cursor: pointer; min-height: 44px; padding: 0 14px; background: rgba(255,255,255,.13); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; }
-  .net-quick button:hover, .net-opts:hover { background: rgba(255,255,255,.22); }
-  .net-quick button.on { background: #fff; color: #1d1830; }
-  .net-opts { display: flex; align-items: center; gap: 8px; } .net-opts svg.i { width: 20px; height: 20px; }
-  .net-panel .primary { white-space: nowrap; margin-left: 4px; }
+  .net-who b { font: 800 28px/1.2 var(--display); letter-spacing: -.02em; } .net-who small { margin-top: 4px; font-size: 15.5px; font-weight: 600; color: #ddd0ec; }
+  .net-panel .primary { flex: none; justify-content: center; min-width: 230px; white-space: nowrap; }
   @media (max-width: 860px) {
-    #homeHero.net-home { height: auto; } .net-home .home-art { position: relative; height: 204px; }
-    .net-panel { position: relative; flex-wrap: wrap; gap: 10px; padding: 14px 16px 18px; background: #2a1c44; }
-    .net-who { flex: 1 1 0; } .net-panel.live .net-who { flex-basis: 100%; }
-    .net-quick { order: 1; flex: 1 0 100%; } .net-quick button { flex: 1; padding: 0 4px; }
-    .net-opts { font-size: 14px; padding: 0 12px; }
-    .net-panel .primary { order: 2; flex: 1 0 100%; margin: 2px 0 0; justify-content: center; }
+    .net-home { height: auto; } .net-home .home-art { position: relative; height: 226px; }
+    .net-home::after { inset: 150px 0 auto; height: 77px; background: linear-gradient(transparent, #241838 90%); }
+    .net-panel { position: relative; flex-wrap: wrap; margin-top: -14px; padding: 0 16px 18px; }
+    .net-who b { font-size: 25px; } .net-who small { font-size: 14.5px; }
+    .net-panel .primary { flex: 1 0 100%; }
   }
-  @media (max-width: 820px) { .bots-head { padding: 14px 16px 0; font-size: 17px; gap: 9px; } }
-  @media (max-width: 640px) { .bots-head span { display: none; } }
+  @media (max-width: 350px) { .net-who b { font-size: 22px; } .net-who small { font-size: 13.5px; } }
+  /* the ratings: four numbers at a glance */
+  .rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .rate { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; border: none; border-radius: 14px; padding: 15px 16px 16px; background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: background .12s; }
+  .rate:hover { background: var(--card-2); }
+  .rate .nm { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14.5px; font-weight: 650; } .rate .nm svg.i { width: 24px; height: 24px; }
+  .rate b { margin-top: 9px; font: 800 34px/1.05 var(--display); letter-spacing: -.025em; font-variant-numeric: tabular-nums; } .rate b.no { color: var(--faint); }
+  .rate small { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.3; font-weight: 500; }
+  .rate { --tint: #9fb0aa; } .rate[data-stat="rapid"] { --tint: #74d79c; } .rate[data-stat="blitz"] { --tint: #f3b562; } .rate[data-stat="bullet"] { --tint: #7fb4f2; } .rate[data-stat="puz"] { --tint: #f58d7c; } .rate[data-stat="ai"] { --tint: #6ccfdb; }
+  .rate svg.ln { position: absolute; right: 16px; bottom: 8px; width: 42%; max-width: 170px; height: 56px; color: var(--tint); fill: none; stroke: var(--tint); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .rate svg.ln .ar { stroke: none; } .rate svg.ln .pt { stroke-width: 8; }
+  @media (max-width: 700px) { .rate svg.ln { right: 15px; width: 29%; } .rate b { font-size: 31px; } }
+  .rate.in { grid-column: span 2; flex-direction: row; align-items: center; gap: 16px; }
+  .rate.in .ics { display: flex; flex: none; } .rate.in .ics svg.i { width: 34px; height: 34px; } .rate.in .ics svg.i + svg.i { margin-left: -5px; }
+  .rate.in .tx b { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: 0; } .rate.in .tx small { margin-top: 2px; font-size: 13.5px; } .rate.in > svg.i { flex: none; width: 20px; height: 20px; color: var(--faint); }
+  @media (max-width: 700px) { .rate.in { gap: 12px; } .rate.in .ics svg.i { width: 28px; height: 28px; } .rate.in .tx b { font-size: 17px; } }
+  @media (max-width: 350px) { .rate.in { gap: 9px; } .rate.in .tx b { font-size: 15.5px; } .rate.in .ics svg.i { width: 21px; height: 21px; } }
+  /* what else to do: the daily puzzle is one button with its own position on it */
+  .home-acts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } .home-acts .act { grid-column: span 3; }
+  .home-acts .act:last-child:nth-child(4), #homeCoach:has(+ .hidden) { grid-column: 1 / -1; }
+  /* three small scenes in the colours of the banner's evening */
+  .home-acts .sc { grid-column: span 2; position: relative; overflow: hidden; isolation: isolate; align-items: flex-end; min-height: 188px; padding: 16px; box-shadow: none; background: var(--deep); color: #fff; }
+  .sc.day { --deep: #4a2442; } #homeCamp { --deep: #14403f; } #homePgn { --deep: #23265a; }
+  .sc .bg { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.8,.3,1); }
+  .sc::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 46%, color-mix(in srgb, var(--deep) 80%, transparent) 70%, var(--deep)); }
+  @media (hover: hover) { .sc:hover .bg { transform: scale(1.04); } }
+  .home-acts .sc:active { padding: 16px; filter: brightness(.92); }
+  .sc .tx span { color: rgba(255,255,255,.82); }
+  .sc .pic { position: relative; } .sc .pic > svg.i { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; padding: 7px; border-radius: 50%; background: var(--win); color: #12301d; } .sc .pic.done .mini-board { opacity: .55; }
+  .home-acts .act { border-radius: 14px; }
+  .home-acts .pic { flex: none; display: block; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; } .home-acts .pic .mini-board { width: 200%; border-radius: 0; }
+  .home-acts .medal, #homeCoach .ava, .home-acts .act > svg.i.art { flex: none; width: 52px; }
+  .home .glist .opp > div:last-child { max-width: min(300px, calc(100vw - 200px)); }
+  .day .tx em { font-style: normal; color: var(--sel); font-weight: 650; }
+  #homeRecent { border-radius: 14px; }
+  @media (max-width: 1100px) { .home { gap: 22px; } }
+  @media (max-width: 700px) {
+    .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .rate { padding: 13px 14px 14px; }
+    .home-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .home-acts .act { grid-column: 1 / -1; padding: 13px 14px 16px; }
+    .home-acts .sc.day { min-height: 0; align-items: center; padding: 14px; } .sc.day::after { background: linear-gradient(90deg, var(--deep) 34%, color-mix(in srgb, var(--deep) 70%, transparent) 62%, transparent 92%); } .sc.day .bg, .sc.day:hover .bg { transform: translateX(14%); }
+    .home-acts .half { grid-column: auto; min-height: 164px; padding: 14px; } .home-acts .half .bg { height: 128px; } .home-acts .half::after { background: linear-gradient(transparent 38%, color-mix(in srgb, var(--deep) 74%, transparent) 60%, var(--deep) 77%); } .home-acts .half .tx b { font-size: 17px; } .home-acts .half .tx span { font-size: 13.5px; }
+  }
+  @media (max-width: 350px) { .rate b { font-size: 26px; } .rate svg.ln { display: none; } }
+  /* ---------- Statistics ---------- */
+  .fp-perfs.st-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 2px; }
+  .st-in { padding: 0 16px 18px; } .st-in .form-nums b { color: var(--text); } .st-in .form-nums .w b { color: var(--win); } .st-in .form-nums .d b { color: var(--draw); } .st-in .form-nums .l b { color: var(--loss); }
+  .st-in .fp-graph { padding: 0 0 6px; } .st-in .fr-msg { padding: 0 0 6px; }
+  .st-t { margin: 14px 0 10px; display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; font-weight: 650; } .st-t span { color: var(--muted); font-weight: 550; }
+  .st-t:first-child { margin-top: 2px; } #statPage .aw-count { white-space: nowrap; }
+  @media (max-width: 1100px) { body.in-stats .mt-back { display: flex; } }
+  @media (max-width: 700px) { .fp-perfs.st-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .setup.online { justify-content: flex-start; }
   .net-card { display: flex; align-items: center; gap: 14px; background: var(--card-2); border-radius: 12px; padding: 12px 14px; }
   .net-card .ava { width: 46px; height: 46px; flex: none; }
@@ -1729,35 +1696,23 @@
     </header>
     <!-- HOME -->
     <section class="screen" id="screen-home">
-      <div class="page">
-        <div class="path">
-          <div class="scene" id="homeHero"></div>
-          <div class="bots-head"><i data-i="cpu"></i><b>Играть с компьютером</b><span id="homeNext"></span></div>
-          <div class="ladder" id="homeBots"></div>
-        </div>
+      <div class="page home">
+        <div class="scene net-home" id="homeHero"></div>
+        <section class="pals-sec" aria-label="Рейтинг">
+          <div class="pals-head"><i data-i="trend"></i>Рейтинг<button class="link" data-nav="stats">Вся статистика<i data-i="chevR"></i></button></div>
+          <div class="rates" id="homeRates"></div>
+        </section>
         <section class="pals-sec" id="homePals" aria-label="Друзья"></section>
-        <div class="home-top">
-          <div class="show">
-            <div class="puz-head"><i data-i="target"></i><div class="tx"><b id="puzTitle">Задача дня</b><span>Белые: мат в 2 хода</span></div><div class="puz-streak" id="puzStreak"></div></div>
-            <div class="mini-board puz" id="puzBoard" role="group" aria-label="Задача: белые ставят мат в 2 хода"></div>
-            <div class="puz-foot" id="puzFoot"></div>
-          </div>
-          <div class="home-side">
-            <div class="card me-card"><div class="me" id="homeMe" data-nav="profile"></div><div id="homeForm"></div></div>
-            <button class="act goal" id="homeGoal" data-nav="profile"></button>
-            <button class="act" id="homeCamp" data-nav="campaign"></button>
-            <button class="act" data-nav="puzzles">
-              <i data-i="target"></i><span class="tx"><b>Решать задачи</b><span>Вилки, маты, эндшпиль и спринт</span></span><i data-i="chevR"></i></button>
-            <button class="act" id="homeFriend">
-              <i data-i="users"></i><span class="tx"><b>Сыграть с другом</b><span>Вдвоём за одной доской</span></span><i data-i="chevR"></i></button>
-            <button class="act" id="homePgn">
-              <i data-i="search"></i><span class="tx"><b>Разобрать партию</b><span>Вставьте PGN, тренер найдёт ошибки</span></span><i data-i="chevR"></i></button>
-          </div>
+        <div class="home-acts">
+          <button class="act sc day" id="homeDay" data-pz="daily"></button>
+          <button class="act sc half" id="homeCamp" data-nav="campaign"></button>
+          <button class="act sc half" id="homePgn"></button>
+          <button class="act goal" id="homeGoal" data-nav="profile"></button>
         </div>
-        <div class="card">
-          <div class="card-head"><i data-i="history"></i>Последние партии<span class="spacer"></span><button class="link" data-nav="profile">Все партии<i data-i="chevR"></i></button></div>
-          <div id="homeRecent"></div>
-        </div>
+        <section class="pals-sec" aria-label="Последние партии">
+          <div class="pals-head"><i data-i="history"></i>Последние партии<button class="link" data-nav="profile">Все<i data-i="chevR"></i></button></div>
+          <div class="card" id="homeRecent"></div>
+        </section>
       </div>
     </section>
 
@@ -1983,7 +1938,7 @@
             <div class="ava-note" id="avaNote"></div>
           </div>
           <div class="card">
-            <div class="card-head"><i data-i="chart"></i><span id="wldTitle"></span></div>
+            <div class="card-head"><i data-i="chart"></i><span id="wldTitle"></span><span class="spacer"></span><button class="link" data-nav="stats">Подробнее<i data-i="chevR"></i></button></div>
             <div class="wld" id="wld"></div>
           </div>
         </div>
@@ -1993,6 +1948,11 @@
           <div id="gamesPager"></div>
         </div>
       </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="screen hidden" id="screen-stats">
+      <div class="page" id="statPage"></div>
     </section>
 
     <!-- FRIENDS -->
@@ -4244,7 +4204,6 @@ const PUZZLES = [
 const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const puzzleStreak = () => { const p = profile.puzzle; return p && p.last >= dayNo() - 1 ? p.streak : 0; };
 const solvedToday = () => !!profile.puzzle && profile.puzzle.last === dayNo();
-let puz = null;
 function placement(p) {
   const board = Array(64).fill(null);
   let i = 0;
@@ -4257,135 +4216,7 @@ function placement(p) {
 const isMate = s => inCheck(s) && !legalMoves(s).length;
 const puzMoves = s => legalMoves(s).filter(m => !m.promo || m.promo === 'Q');
 const matingMoves = s => puzMoves(s).filter(m => isMate(applyMove(s, m)));
-function loadPuzzle() {
-  const n = dayNo(), [pos, best] = PUZZLES[n % PUZZLES.length].split(' ');
-  puz = { best, day: dayNo(), s: placement(pos), step: 0, sel: null, last: null, wrong: 0, hint: 0, busy: false, done: false, mood: '',
-    text: solvedToday() ? 'На сегодня решено. Хотите ещё?' : 'Белые начинают. Найдёте мат в 2 хода?' };
-}
-function renderPuzzle() {
-  if (!puz || (puz.day !== dayNo() && !puz.step)) loadPuzzle();
-  const { s, sel, last, hint, done, step, best } = puz, el = $('puzBoard');
-  const to = sel == null ? [] : puzMoves(s).filter(m => m.from === sel).map(m => m.to);
-  const tip = !hint || done ? [] : step ? matingMoves(s).slice(0, 1).flatMap(m => (hint > 1 ? [m.from, m.to] : [m.from])) : [sqIndex(best.slice(0, 2)), ...(hint > 1 ? [sqIndex(best.slice(2, 4))] : [])];
-  const chk = inCheck(s) ? kingSq(s.board, s.turn) : -1;
-  let html = '';
-  for (let i = 0; i < 64; i++) {
-    const p = s.board[i], cls = ((i >> 3) + (i & 7)) & 1 ? 'dark' : 'light';
-    html += `<div class="sq ${cls}${i === sel || (last && (i === last.from || i === last.to)) ? ' last' : ''}${tip.includes(i) ? ' tip' : ''}${i === chk ? ' check' : ''}">` +
-      (p ? `<div class="piece p-${p}${done && i === chk ? ' fallen' : ''}"></div>` : '') + (to.includes(i) ? `<div class="hint${p ? ' cap' : ''}"></div>` : '') + '</div>';
-  }
-  el.innerHTML = html;
-  el.classList.toggle('locked', done || puz.busy);
-  const n = puzzleStreak();
-  $('puzStreak').innerHTML = n > 1 ? `${icon('zap')}<span><b>${n}</b> ${plural(n, 'день', 'дня', 'дней')} подряд</span>` : '';
-  const more = done || (solvedToday() && !step);
-  $('puzFoot').innerHTML = `<div class="ava coach-art rig live">${coachArt(puz.mood)}</div><div class="talk">${puz.text}</div>` +
-    `<button class="secondary" id="puzBtn">${more ? 'Ещё задачи' : hint > 1 ? 'Сначала' : 'Подсказка'}</button>`;
-  $('puzBtn').onclick = () => {
-    if (puz.busy) return;
-    if (more) { showScreen('puzzles'); return; }
-    if (hint > 1) loadPuzzle();
-    else { puz.hint++; puz.sel = null; puz.text = puz.hint > 1 ? 'Вот этот ход. Посмотрите, что останется у чёрных.' : 'Ходите этой фигурой.'; }
-    renderPuzzle();
-  };
-}
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20) ? b : c);
-function puzSlide(m, dragged) {
-  const p = $('puzBoard').children[m.to].querySelector('.piece');
-  if (!p || dragged || !fxOn()) return;
-  p.style.zIndex = 5;
-  p.animate([{ transform: `translate(${((m.from & 7) - (m.to & 7)) * 100}%, ${((m.from >> 3) - (m.to >> 3)) * 100}%)` }, { transform: 'none' }], { duration: 230, easing: 'cubic-bezier(.3,.7,.2,1)' });
-}
-function puzApply(m) {
-  const s = puz.s, san = toSAN(s, m, legalMoves(s));
-  puz.s = applyMove(s, m); puz.last = m; puz.sel = null; puz.hint = 0;
-  moveSound({ move: m, san });
-}
-async function puzTry(m, dragged) {
-  const p = puz, before = p.s, lastBefore = p.last, rest = ms => new Promise(r => setTimeout(r, ms));
-  const right = p.step ? isMate(applyMove(before, m)) : uci(m).slice(0, 4) === p.best.slice(0, 4);
-  p.busy = true;
-  puzApply(m);
-  if (!right) {
-    p.wrong++; p.mood = 'sad';
-    p.text = p.step ? 'Это ещё не мат. Есть ход точнее.' : ['Чёрные успевают защититься.', 'Король убегает. Попробуйте другой фигурой.', 'Не то. Можно взять подсказку.'][Math.min(p.wrong - 1, 2)];
-    renderPuzzle(); puzSlide(m, dragged);
-    await rest(750);
-    if (puz !== p) return;
-    Object.assign(p, { s: before, last: lastBefore, busy: false });
-    renderPuzzle(); puzSlide({ from: m.to, to: m.from });
-    return;
-  }
-  p.mood = 'happy';
-  if (p.step) {
-    p.done = true; p.busy = false;
-    const fresh = !solvedToday(), medals = creditDaily();
-    p.text = !fresh ? 'Мат! Отлично решено.' : puzzleStreak() > 1 ? 'Мат! Серия продолжается.' : 'Мат! Завтра будет новая задача.';
-    renderPuzzle(); puzSlide(m, dragged);
-    sound('win', .5);
-    toastAwards(medals);
-    return;
-  }
-  p.text = 'Точно!';
-  renderPuzzle(); puzSlide(m, dragged);
-  await rest(700);
-  if (puz !== p) return;
-  // the reply that leaves white the fewest ways to finish
-  const replies = legalMoves(p.s).map(x => [x, matingMoves(applyMove(p.s, x)).length]).sort((a, b) => a[1] - b[1]);
-  const reply = replies[0][0];
-  puzApply(reply);
-  Object.assign(p, { step: 1, busy: false, text: 'Точно! Теперь мат в один ход.' });
-  renderPuzzle(); puzSlide(reply);
-}
-(function puzzleInput() {
-  const el = $('puzBoard');
-  let drag = null, touch = false;
-  const at = e => {
-    const r = el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
-    return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : y * 8 + x;
-  };
-  const target = sq => puz.sel != null && puzMoves(puz.s).find(m => m.from === puz.sel && m.to === sq);
-  const own = sq => sq >= 0 && puz.s.board[sq] && puz.s.board[sq][0] === 'w';
-  const free = () => puz && !puz.busy && !puz.done;
-  const tap = sq => { // returns true when a piece has just been picked up
-    const m = target(sq);
-    if (m) { puzTry(m); return false; }
-    const fresh = own(sq) && puz.sel !== sq;
-    puz.sel = fresh ? sq : null;
-    renderPuzzle();
-    return fresh;
-  };
-  el.addEventListener('pointerdown', e => {
-    touch = e.pointerType !== 'mouse';
-    if (touch || e.button || !free()) return; // a finger may be scrolling the page: wait for the click
-    const sq = at(e);
-    if (own(sq) && !target(sq)) {
-      const was = puz.sel === sq;
-      if (!was) tap(sq);
-      drag = { sq, was, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
-      el.setPointerCapture(e.pointerId);
-    } else tap(sq);
-  });
-  el.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
-    drag.moved = true;
-    const p = el.children[drag.sq].querySelector('.piece');
-    if (p) { p.style.zIndex = 9; p.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`; }
-  });
-  const drop = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null;
-    if (!free()) return;
-    if (!d.moved) { if (d.was) { puz.sel = null; renderPuzzle(); } return; }
-    const m = e.type === 'pointerup' && target(at(e));
-    if (m) puzTry(m, true); else renderPuzzle();
-  };
-  el.addEventListener('pointerup', drop);
-  el.addEventListener('pointercancel', drop);
-  el.addEventListener('click', e => { if (touch && free()) tap(at(e)); });
-})();
 // ---------- Puzzles section: 5800 Lichess puzzles in puzzles.js ----------
 // name, explanation, little picture (3 × 3 squares)
 const THEME = {
@@ -4485,6 +4316,13 @@ function pzAdvice() { // the weakest theme, or something new to try
   const fresh = [...'abqcdoehgsftwjr'].find(k => !th[k]);
   return fresh ? [fresh, THEME[fresh][1]] : null;
 }
+function pzStatsHTML() {
+  const P = pzP();
+  const today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
+  return `<div class="form-nums"><div><b>${P.ok}</b>Решено</div><div><b>${P.all ? Math.round(P.ok / P.all * 100) + '%' : '—'}</b>С первой попытки</div><div><b>${P.best || '—'}</b>Лучший рейтинг</div></div>
+    <div class="pz-charts"><div><small>Рейтинг</small>${P.hist.length > 1 ? sparkline(P.hist, 460, 110) : '<p class="form-empty">Решите пару задач по уровню, и здесь появится график.</p>'}</div>
+    <div><small>Решено за неделю</small><div class="pz-days">${days.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.max(4, v / top * 78)}px" class="${v ? 'on' : ''}"></i><em>${i === 6 ? 'сегодня' : new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ru-RU', { weekday: 'short' })}</em></div>`).join('')}</div></div></div>`;
+}
 function renderPuzzles() {
   const P = pzP(), due = pzDue().length, waiting = Object.values(P.wrong), first = P.r == null;
   const lines = first ? 'Подберу задачи под вас. С чего начнём?' : due > 4 ? `Накопилось ${nWord(due, 'ошибка', 'ошибки', 'ошибок')}. Давайте разберём.` : P.all ? 'Десять задач в день, и тактику начинаешь видеть сразу.' : 'Не спешите: сначала найдите, что под ударом.';
@@ -4505,10 +4343,7 @@ function renderPuzzles() {
     const h = P.th[k];
     return `<button class="th" data-pz="theme" data-t="${k}">${themeArt(k)}<span class="tx"><b>${THEME[k][0].replace('Промежуточный', 'Промежу&shy;точный').replace('Превращение', 'Превра&shy;щение')}</b><span>${h ? `${h[0]} из ${h[1]}` : 'Новая тема'}</span></span></button>`;
   }).join('')}</div>`).join('');
-  const today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
-  $('pzStats').innerHTML = `<div class="form-nums"><div><b>${P.ok}</b>Решено</div><div><b>${P.all ? Math.round(P.ok / P.all * 100) + '%' : '—'}</b>С первой попытки</div><div><b>${P.best || '—'}</b>Лучший рейтинг</div></div>
-    <div class="pz-charts"><div><small>Рейтинг</small>${P.hist.length > 1 ? sparkline(P.hist, 460, 110) : '<p class="form-empty">Решите пару задач по уровню, и здесь появится график.</p>'}</div>
-    <div><small>Решено за неделю</small><div class="pz-days">${days.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.max(4, v / top * 78)}px" class="${v ? 'on' : ''}"></i><em>${i === 6 ? 'сегодня' : new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ru-RU', { weekday: 'short' })}</em></div>`).join('')}</div></div></div>`;
+  $('pzStats').innerHTML = pzStatsHTML();
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-pz]');
@@ -4539,7 +4374,7 @@ const pzTitle = () => (!pzRun ? 'Задачи' : pzRun.mode === 'theme' ? THEME[
 async function pzOpen(mode, opt = {}) {
   if (mode !== 'daily' && PZ.state !== 'ready' && !(await loadPZ())) { note('Задачи не загрузились. Проверьте интернет'); return; }
   if (mode === 'fix' && !pzDue().length) { showScreen('puzzles'); return; }
-  pzRun = { mode, theme: opt.theme, log: [], tried: new Set(), held: null };
+  pzRun = { mode, home: screen === 'home', theme: opt.theme, log: [], tried: new Set(), held: null };
   if (mode === 'rush') pzRun.rush = { k: +opt.k, score: 0, lives: 3, end: 0, left: RUSH[opt.k][1] * 1000, over: false, best: pzP().rush[opt.k] || 0 };
   pzNext(true);
   showScreen('solve');
@@ -4732,7 +4567,7 @@ async function pzAct(go, b) {
 async function pzLeave() {
   const r = pzRun && pzRun.rush;
   if (r && !r.over && r.score && !(await ask('Закончить спринт?', `Решено ${r.score}. Результат сохранится.`, 'Закончить', 'zap'))) return;
-  showScreen('puzzles');
+  showScreen(pzRun && pzRun.home ? 'home' : 'puzzles');
 }
 
 // ----- sprint -----
@@ -6831,15 +6666,16 @@ function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : game.mode === 'net' ? 'Игра онлайн' : 'Игра вдвоём')
-    : { home: 'Roque Chess', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', awards: 'Награды', friends: 'Друзья', friend: 'Профиль игрока', settings: 'Настройки' }[screen];
+    : { home: 'Roque Chess', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', awards: 'Награды', stats: 'Статистика', friends: 'Друзья', friend: 'Профиль игрока', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
-  const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'friend'].includes(screen); // no bar here, only the logo
+  const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'stats', 'friend'].includes(screen); // no bar here, only the logo
   document.body.classList.toggle('top-logo', plain);
-  document.querySelector('meta[name="theme-color"]').content = plain ? '#242927' : '#181c1b';
+  document.querySelector('meta[name="theme-color"]').content = '#181c1b';
   document.body.classList.toggle('solving', screen === 'solve');
   document.body.classList.toggle('in-awards', screen === 'awards');
   document.body.classList.toggle('in-friend', screen === 'friend');
+  document.body.classList.toggle('in-stats', screen === 'stats');
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
@@ -7352,8 +7188,8 @@ function showScreen(name) {
   screen = name;
   if (left === 'solve' && name !== 'solve') pzStop();
   if (left === 'friend' && name !== 'friend') frSeen();
-  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'awards', 'friends', 'friend', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name === 'awards' ? 'profile' : name === 'friend' ? 'friends' : name)));
+  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'awards', 'stats', 'friends', 'friend', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name === 'awards' ? 'profile' : name === 'stats' ? 'home' : name === 'friend' ? 'friends' : name)));
   if (name === 'home') renderHome();
   if (name === 'game') {
     const resumed = resumePending;
@@ -7366,6 +7202,7 @@ function showScreen(name) {
   if (name === 'campaign') renderCampaign();
   if (name === 'profile') { if (!['profile', 'awards', 'game'].includes(left)) pages.aw = pages.games = 0; renderProfile(); }
   if (name === 'awards') renderAllAwards();
+  if (name === 'stats') { if (left === 'home' || left === 'profile') statFrom = left; renderStats(); }
   if (name === 'friends') renderFriends();
   if (name === 'friend') renderFriend();
   if (name === 'settings') renderSettings();
@@ -7399,37 +7236,24 @@ function gamesWord(n) {
 }
 function renderHome() {
   renderHomePals();
-  if (puz && solvedToday() && !puz.done && !puz.busy) puz = null; // solved on the puzzles page meanwhile
-  renderPuzzle();
-  const live = gameInProgress(), ai = !live || game.mode === 'ai', lv = live && ai ? game.level : nextRival(), bot = botOf(lv);
-  const all = !live && !!(profile.awards || {})['bot' + lv];
-  const hero = $('homeHero');
-  $('homeNext').textContent = all ? 'Все побеждены' : live ? '' : `Следующий: ${bot.name}`;
-  hero.className = `scene tone-${ai ? lv : 0}${ai ? '' : ' duo'}`;
-  const who = `<div class="vs"><small>${live ? `Партия идёт, ход ${Math.ceil((history.length + 1) / 2)}` : all ? 'Все соперники побеждены' : 'Ваш следующий соперник'}</small><h2>${ai ? bot.name : 'Игра вдвоём'}</h2>${ai ? `<div class="rt">${icon('trophy')}${bot.rating}</div>` : ''}
-    <div class="go"><button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть'}</button><button class="secondary" id="homePick">Все соперники</button></div></div>`;
-  hero.innerHTML = ai ? sceneHTML(lv, '', `${who}<div class="talk">${live ? 'Твой ход? Я подожду.' : bot.greet}</div>`, 'meet')
-    : `${PLACE(2, 'meet')}<div class="hero live">${MASCOT(2)}</div><div class="hero two live">${MASCOT(4)}</div>${who}`;
-  $('homePlay').onclick = () => { if (live) { showScreen('game'); return; } setupOpts.level = lv; enterSetup('ai'); };
-  $('homePick').onclick = async () => { if (await confirmAbandon()) enterSetup('ai'); };
-  if (!live || game.mode === 'net') renderHomeNet(hero, live); // nothing is being played: the banner invites to play people
+  renderHomeHero();
+  renderHomeRates();
   renderHomeRecent();
-  renderHomeMe();
+  const n = puzzleStreak(), done = solvedToday(), day = placement(PUZZLES[dayNo() % PUZZLES.length].split(' ')[0]);
+  // a quarter of the board around the black king, where most is going on
+  const k = kingSq(day.board, 'b'), near = [];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (k >> 3 >= i && k >> 3 < i + 4 && (k & 7) >= j && (k & 7) < j + 4) near.push([day.board.filter((p, q) => p && q >> 3 >= i && q >> 3 < i + 4 && (q & 7) >= j && (q & 7) < j + 4).length, i, j]);
+  const [, top, side] = near.sort((a, b) => b[0] - a[0])[0];
+  $('homeDay').innerHTML = `${cardArtHTML('day')}<span class="pic${done ? ' done' : ''}"><span class="mini-board" style="transform:translate(${side * -12.5}%, ${top * -12.5}%)">${miniBoardHTML(day)}</span>${done ? icon('check') : ''}</span><span class="tx"><b>Задача дня</b><span>${done ? 'Решена, завтра будет новая' : 'Белые: мат в 2 хода'}</span>${n > 1 ? `<em>${nWord(n, 'день', 'дня', 'дней')} подряд</em>` : ''}</span>`;
+  $('homePgn').innerHTML = `${cardArtHTML('pgn')}<span class="tx"><b>Разбор партии</b><span>По записи PGN</span></span>`;
   const step = campNext();
-  $('homeCamp').innerHTML = `${icon('road')}<span class="tx"><b>${step ? 'Путь пешки' : 'Путь пройден'}</b><span>${step ? `Глава ${step.ch + 1}. ${step.t}` : `Звёзд: ${campStars()} из ${campMax}`}</span></span>${icon('chevR')}`;
+  $('homeCamp').innerHTML = `${cardArtHTML('camp')}<span class="tx"><b>${step ? 'Путь пешки' : 'Путь пройден'}</b><span>${step ? `Глава ${step.ch + 1}. ${step.t}` : `Звёзд: ${campStars()} из ${campMax}`}</span></span>`;
   const goal = nextAward();
   $('homeGoal').classList.toggle('hidden', !goal);
   if (goal) {
     const a = AWARDS[goal], n = a.need ? Math.min(a.need, awardHave(goal)) : 0;
     $('homeGoal').innerHTML = `${medalHTML(goal)}<span class="tx"><small>Ближайшая награда</small><b>${a.t}</b><span>${a.d || 'Победите его в честной партии'}${a.need ? `: ${n} из ${a.need}` : ''}</span></span>${icon('chevR')}`;
   }
-  $('homeBots').innerHTML = ladderHTML(lv);
-  centerStep($('homeBots'));
-  document.querySelectorAll('#screen-home [data-bot]').forEach(b => b.onclick = async () => {
-    if (!(await confirmAbandon())) return;
-    setupOpts.level = b.dataset.bot;
-    enterSetup('ai');
-  });
 }
 
 // the year is shown only when it is not the current one
@@ -7465,7 +7289,7 @@ function gamesTableHTML(games, compact) {
     rows += `<tr data-game="${g.id}">
       <td><span class="res ${ri.cls}">${icon(ri.ic)}</span></td>
       <td><div class="opp">${oppAva}<div><div>${oppName}</div><div class="sub">${side ? 'Вы играли ' + side : esc(g.reason)}</div></div></div></td>
-      <td><div class="res-txt">${ri.text}</div><div class="sub muted" style="font-size:12px">${esc(g.reason)}</div></td>
+      <td${compact ? ' class="hide-sm"' : ''}><div class="res-txt">${ri.text}</div><div class="sub muted" style="font-size:12px">${esc(g.reason)}</div></td>
       ${compact ? '' : `<td class="hide-sm opening">${esc(g.opening || '—')}</td>`}
       <td class="hide-sm">${accCell}</td>
       <td>${delta}</td>
@@ -7831,13 +7655,8 @@ function onDragEnd(e) {
 hydrateIcons();
 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.nav)));
 
-$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : screen === 'awards' ? awardsBack() : screen === 'friend' ? frBack() : phase === 'review' ? closeReview() : showScreen('home');
+$('mtBack').onclick = () => screen === 'solve' ? pzLeave() : screen === 'awards' ? awardsBack() : screen === 'stats' ? showScreen(statFrom) : screen === 'friend' ? frBack() : phase === 'review' ? closeReview() : showScreen('home');
 $('homePgn').onclick = () => $('pgnOpen').click();
-$('homeFriend').onclick = async () => {
-  if (!(await confirmAbandon())) return;
-  enterSetup('2p');
-};
-
 document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
   group.addEventListener('click', e => {
     const btn = e.target.closest('button[data-value]');
@@ -8059,15 +7878,57 @@ function myStats() {
   const rated = profile.games.filter(g => g.ratingAfter != null).reverse(), { wins, draws, losses } = profile;
   return { wins, draws, losses, total: wins + draws + losses, line: rated.length ? [800, ...rated.map(g => g.ratingAfter)].slice(-30) : [], empty: 'После первой рейтинговой партии здесь появится график рейтинга.' };
 }
-function renderHomeMe() {
-  const { wins, draws, losses, total, line, empty } = myStats(), sum = wins + draws + losses;
-  const part = (n, c) => (n ? `<div style="width:${n / sum * 100}%;background:var(--${c})"></div>` : '');
-  $('homeMe').innerHTML = `${avatarHTML(profile.avatar)}<div class="tx"><b>${esc(myName())}${flairHTML()}</b><span>${gamesWord(total)}${linked() && total ? ' на Lichess' : ''}</span></div>
-    <div class="me-rt">${icon('trophy')}<span>${myRating()}${linked() ? `<small>${PERFS[mainPerf()]}</small>` : ''}</span></div>`;
-  $('homeForm').innerHTML = `<div class="form-nums"><div class="w"><b>${wins}</b>Победы</div><div class="d"><b>${draws}</b>Ничьи</div><div class="l"><b>${losses}</b>Поражения</div></div>
-    <div class="wld-bar">${part(wins, 'win')}${part(draws, 'draw')}${part(losses, 'loss')}</div>
-    ${line.length > 1 ? `<div class="form-graph">${sparkline(line, 460, 110)}</div>` : `<p class="form-empty">${empty}</p>`}`;
+// ----- ratings: the short form on the home page, everything on a page of its own -----
+const STAT = { rapid: 'Рапид', blitz: 'Блиц', bullet: 'Пуля', puz: 'Задачи', classical: 'Классика', ai: 'Компьютер' };
+const statIcon = k => icon(k === 'puz' ? 'target' : k === 'ai' ? 'cpu' : PERF_IC[k]);
+let statMode = null, statFrom = 'home';
+const aiLine = () => { const g = profile.games.filter(x => x.ratingAfter != null).reverse(); return g.length ? [800, ...g.map(x => x.ratingAfter)].slice(-30) : []; };
+function statOf(k) { // { v: the number now, n: games or puzzles, line }
+  if (k === 'puz') { const P = pzP(); return { v: P.r, n: P.ok, line: P.hist.slice(-30) }; }
+  if (k === 'ai') return { v: profile.rating, n: profile.wins + profile.draws + profile.losses, line: aiLine() };
+  const p = linked() ? perfOf(k) : null;
+  return { v: p && p.n ? perfText(k) : null, n: p ? p.n : 0, line: p && p.n ? perfLine(k).slice(-30) : [] };
 }
+function tinyLine(v, id) {
+  if (v.length < 2) return '';
+  const lo = Math.min(...v), d = Math.max(...v) - lo || 1, p = v.map((x, i) => `${(i / (v.length - 1) * 100).toFixed(1)} ${(38 - (x - lo) / d * 32).toFixed(1)}`), one = 'vector-effect="non-scaling-stroke"';
+  return `<svg class="ln" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tl-${id}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ar" fill="url(#tl-${id})" d="M${p.join('L')}V62H0z"/><path ${one} d="M${p.join('L')}"/><path class="pt" ${one} d="M${p[p.length - 1]}h.01"/></svg>`;
+}
+function renderHomeRates() {
+  const on = linked(); // without an account only the computer and the puzzles have a number: the other three share one tile
+  setHTML($('homeRates'), (on ? ['rapid', 'blitz', 'bullet', 'puz'] : ['ai', 'puz']).map(k => {
+    const { v, n, line } = statOf(k), sub = k === 'puz' ? (n ? `Решено ${n}` : 'Ещё не решали') : gamesWord(n);
+    return `<button class="rate" data-stat="${k}"><span class="nm">${statIcon(k)}${STAT[k]}</span><b class="${v == null ? 'no' : ''}">${v ?? '—'}</b><small>${sub}</small>${tinyLine(line, k)}</button>`;
+  }).join('') + (on ? '' : `<button class="rate in" ${net.signing ? 'disabled' : 'data-net="login"'}><span class="ics">${['rapid', 'blitz', 'bullet'].map(statIcon).join('')}</span><span class="tx"><b>${net.signing ? 'Входим…' : 'Рапид, блиц и пуля'}</b><small>${net.signing ? 'Получаю рейтинг с Lichess' : 'Войдите через Lichess'}</small></span>${net.signing ? '' : icon('chevR')}</button>`));
+}
+const wldBar = (w, d, l) => { const all = w + d + l, part = (n, c) => (n ? `<div style="width:${n / all * 100}%;background:var(--${c})"></div>` : ''); return `<div class="wld-bar">${part(w, 'win')}${part(d, 'draw')}${part(l, 'loss')}</div>`; };
+const wldNums = (w, d, l) => `<div class="form-nums"><div class="w"><b>${w}</b>Победы</div><div class="d"><b>${d}</b>Ничьи</div><div class="l"><b>${l}</b>Поражения</div></div>${wldBar(w, d, l)}`;
+const wldOf = list => ['win', 'draw', 'loss'].map(x => list.filter(g => g.result === x).length);
+function renderStats() {
+  const k = statMode || (linked() ? 'rapid' : 'ai'), on = linked(), { v, n, line } = statOf(k), mine = playedGames().filter(g => sided(g) && g.result), perf = !['puz', 'ai'].includes(k);
+  const card = h => `<div class="card">${h}</div>`, head = (ic, t, more = '') => `<div class="card-head">${icon(ic)}${t}<span class="spacer"></span>${more}</div>`;
+  const nums = list => `<div class="form-nums">${list.map(([x, t]) => `<div><b>${x}</b>${t}</div>`).join('')}</div>`, graph = none => (line.length > 1 ? `<div class="fp-graph">${sparkline(line, ...(innerWidth > 860 ? [1160, 190] : [640, 200]))}</div>` : `<div class="fr-msg">${none}</div>`);
+  const last = perf ? mine.filter(g => g.mode === 'net' && netSpeed(g.tc, g.inc || 0) === k) : [], best = line.length ? Math.max(...line) : null;
+  const info = k === 'puz' ? pzStatsHTML()
+    : k === 'ai' ? nums([[v, 'Рейтинг'], [Math.max(800, v, ...line), 'Лучший'], [n, 'Партий']]) + graph('После первой рейтинговой партии с ботом здесь появится график.') + (n ? wldNums(profile.wins, profile.draws, profile.losses) : '')
+    : !on ? frAsk('Рейтинг ведёт Lichess', 'Войдите, и здесь появятся рапид, блиц и пуля.', frLogin())
+    : !n ? '<div class="fr-msg">В этом режиме вы ещё не играли.</div>'
+    : nums([[v, 'Рейтинг'], [best ?? '—', 'Недавний пик'], [n, 'Партий']]) + graph('Для графика пока мало рейтинговых партий.') + (perfOf(k).new ? '<div class="fr-msg">Знак «?» значит, что Lichess ещё уточняет рейтинг.</div>' : '')
+      + (last.length ? `<div class="st-t">Последние партии<span>${gamesWord(last.length)}</span></div>${wldNums(...wldOf(last))}` : '');
+  const all = myStats(), sum = all.wins + all.draws + all.losses, acc = mine.filter(g => g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
+  const side = (c, t) => { const L = mine.filter(g => g.human === c), w = wldOf(L); return `<div class="st-t">${t}<span>${L.length ? `${gamesWord(L.length)}, побед ${Math.round(w[0] / L.length * 100)}%` : 'партий нет'}</span></div>${wldBar(...w)}`; };
+  setHTML($('statPage'), `<button class="fp-back" data-stat="back">${icon('chevL')}Назад</button>`
+    + card(head('trend', 'Рейтинг') + `<div class="fp-perfs st-modes">${Object.keys(STAT).map(x => `<button data-stat="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${statIcon(x)}<b>${statOf(x).v ?? '—'}</b>${STAT[x]}</button>`).join('')}</div><div class="st-in">${info}</div>`)
+    + `<div class="two-col">${card(head('chart', on ? 'Все партии' : 'С компьютером', `<span class="aw-count">${sum ? Math.round(all.wins / sum * 100) + '% побед' : ''}</span>`) + `<div class="st-in">${sum ? wldNums(all.wins, all.draws, all.losses) : '<div class="fr-msg">Партий пока нет.</div>'}</div>`)}
+      ${card(head('pawn', 'Как вы играете') + `<div class="st-in">${side('w', 'Белыми')}${side('b', 'Чёрными')}<div class="st-t">Средняя точность<span>${acc.length ? `${(acc.reduce((a, b) => a + b, 0) / acc.length).toFixed(1)}, разобрано партий: ${acc.length}` : 'нет разобранных партий'}</span></div></div>`)}</div>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stat]');
+  if (!b) return;
+  if (b.dataset.stat === 'back') { showScreen(statFrom); return; }
+  statMode = b.dataset.stat;
+  if (screen === 'stats') renderStats(); else showScreen('stats');
+});
 function renderHomeRecent() {
   $('homeRecent').innerHTML = gamesTableHTML(profile.games.slice(0, 5), true);
   bindGameRows($('homeRecent'));
@@ -8082,7 +7943,8 @@ function renderProfLi() {
 // after signing in or out, and when fresh numbers have come
 function renderMe() {
   renderSideUser();
-  if (screen === 'home') { renderHomePals(); renderHomeMe(); renderHomeRecent(); if (!gameInProgress()) renderHomeNet($('homeHero'), false); }
+  if (screen === 'home') { renderHomePals(); renderHomeRates(); renderHomeRecent(); }
+  if (screen === 'stats') renderStats();
   if (screen === 'profile') renderProfile();
   if (screen === 'friends') { renderFriends(); frLoad(); }
   if (screen === 'friend') { renderFriend(); if (fr.view) frFill(fr.view); }
@@ -8544,23 +8406,39 @@ function homeArtHTML() {
   return homeArt;
 }
 const NET_QUICK = ['10', '15+10', '30']; // what Lichess allows with a random rival
-function renderHomeNet(hero, live) {
-  const me = net.auth && net.auth.id ? net.auth : null, now = quickTime();
-  const who = live ? [`Партия с ${esc(game.names[opp(game.human)])}`, `Ход ${Math.floor(history.length / 2) + 1}, ${tcLabel(game)}, ${game.rated ? 'на рейтинг' : 'без рейтинга'}`]
-    : me ? [esc(me.name) + flairHTML(), `${PERFS[mainPerf()]} ${perfText(mainPerf())}`] : ['Живые соперники', 'Через бесплатный аккаунт Lichess'];
-  hero.className = 'scene net-home';
-  hero.innerHTML = `${homeArtHTML()}<div class="net-panel${live ? ' live' : ''}"><div class="net-who"><b>${who[0]}</b><small>${who[1]}</small></div>
-    ${live ? '' : `<div class="net-quick" role="group" aria-label="Контроль времени">${NET_QUICK.map(v => `<button data-t="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${tcLabel(parseTC(v))}</button>`).join('')}</div>
-    ${me ? `<button class="net-opts" id="homePick" title="Настройки партии">${icon('settings')}${setupOpts.nrated === '1' ? 'На рейтинг' : 'Без рейтинга'}</button>` : ''}`}
-    <button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть онлайн'}</button></div>`;
-  hero.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setupOpts.ntime = b.dataset.t; store.set('chess.setup', setupOpts); renderHomeNet(hero); renderSideUser(); renderHomeMe(); });
-  $('homePlay').onclick = () => {
-    if (live) { showScreen('game'); return; }
-    setupOpts.nwho = 'any'; setupOpts.ntime = now;
-    enterSetup('net');
-    if (me) netStart(); // searches at once; without an account the page explains the sign-in first
+// one button: into the game that is going on, or to the choice of a new one
+// small scenes for the cards below: an evening for the daily puzzle, a green road for the campaign, a night desk for the review
+const cardArt = {};
+function cardArtHTML(kind) {
+  if (cardArt[kind]) return cardArt[kind];
+  let n = 0;
+  const piece = (k, x, y, size, rot = 0) => { const id = `ca${kind}${n++}`; return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${size / 100}) translate(-50 -90)">${neoPiece(k, 'art').replace('id="g"', `id="${id}"`).replace(/url\(#g\)/g, `url(#${id})`)}</g>`; };
+  const sky = (...c) => `<defs><linearGradient id="cs${kind}" x2="0" y2="1">${c.map((q, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${q}"/>`).join('')}</linearGradient></defs><path d="M0 0h400v200H0z" fill="url(#cs${kind})"/>`;
+  const art = {
+    day: () => `${sky('#5a3468', '#b9566f', '#f2a06f')}
+      <circle cx="322" cy="70" r="76" fill="#ffd792" opacity=".16"/><circle cx="322" cy="70" r="54" fill="#ffd792" opacity=".24"/><circle cx="322" cy="70" r="34" fill="#fff0c4"/>
+      <path d="M0 200v-78l52-26 40 24 58-38 60 44 46-22 54 26 50-30 40 22v78z" fill="#8f4a72"/><path d="M0 200v-52c70-22 130-12 200-6s130-18 200-4v62z" fill="#5f3257"/>`,
+    camp: () => `${sky('#1f5a66', '#4fa08a', '#b9dc9c')}
+      <circle cx="222" cy="40" r="17" fill="#fdf3c8"/><path d="M0 200V92c50-26 96-22 150 2s110 8 158-14 66-14 92-6v126z" fill="#3f8f78"/><path d="M0 200v-76c70-24 130-10 196 6s134-8 204-26v96z" fill="#2c7265"/>
+      <path d="M352 88c-34 6-62 12-54 22s74 8 62 26-112 14-132 64h84c6-34 86-36 88-70 2-26-66-20-62-30 2-6 12-8 22-10z" fill="#f3e3b4"/>
+      <path d="M349 90V44" stroke="#f7ecd0" stroke-width="4" stroke-linecap="round"/><path d="M351 44l31 10-31 11z" fill="#f0604f"/>${piece('wP', 268, 126, 88)}`,
+    pgn: () => `${sky('#23265a', '#3d4590', '#5963b4')}
+      ${[[222, 30], [262, 16], [388, 74], [206, 88], [120, 40], [60, 70], [160, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".6"/>`).join('')}
+      <g transform="translate(240 24) rotate(-7)"><rect x="4" y="6" width="112" height="122" rx="9" fill="#171a44" opacity=".45"/><rect width="112" height="122" rx="9" fill="#f6efdc"/><path d="M0 9a9 9 0 0 1 9-9h94a9 9 0 0 1 9 9v13H0z" fill="#e4825f"/>
+        <g font-family="Rubik,sans-serif" font-weight="700" font-size="13.5" fill="#4a4674">${[['e4', 'e5'], ['Nf3', 'Nc6'], ['Bb5', 'a6'], ['Ba4', 'Nf6']].map(([a, b], i) => `<text x="11" y="${43 + i * 20}" fill="#a79fb5">${i + 1}</text><text x="28" y="${43 + i * 20}">${a}</text><text x="70" y="${43 + i * 20}">${b}</text>`).join('')}</g></g>
+      <path d="M354 118l27 31" stroke="#171a44" stroke-width="17" stroke-linecap="round" opacity=".4"/><path d="M352 112l27 31" stroke="#f0a94e" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="328" cy="84" r="37" fill="#bfe3f5"/>${piece('bN', 328, 111, 60)}<circle cx="328" cy="84" r="37" fill="none" stroke="#fdf6e6" stroke-width="8"/><path d="M305 74a25 25 0 0 1 14-14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/>`,
   };
-  if (me && !live) $('homePick').onclick = () => enterSetup('net');
+  return cardArt[kind] = `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="${'xMaxYMin'} slice" aria-hidden="true">${art[kind]()}</svg>`;
+}
+function renderHomeHero() {
+  const live = gameInProgress(), ai = live && game.mode === 'ai', duo = live && game.mode === '2p', move = live ? `Партия идёт, ход ${Math.floor(history.length / 2) + 1}` : '';
+  const [t, sub] = !live ? ['Сыграем партию?', 'Онлайн, с компьютером или вдвоём']
+    : ai ? [botOf(game.level).name, move] : duo ? ['Игра вдвоём', move]
+      : [esc(game.names[opp(game.human)]), move];
+  $('homeHero').innerHTML = `${homeArtHTML()}<div class="net-panel${live ? ' live' : ''}">${ai ? botAvatar(game.level) : live && !duo ? netAva(game.names[opp(game.human)]) : ''}<div class="net-who"><b>${t}</b><small>${sub}</small></div>
+    <button class="primary big" id="homePlay">${icon('play')}${live ? 'Продолжить' : 'Играть'}</button></div>`;
+  $('homePlay').onclick = () => { if (live) showScreen('game'); else enterSetup(); };
 }
 const netClock = () => { const s = Math.floor((Date.now() - net.since) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function setHTML(el, html) { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
@@ -8914,7 +8792,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.31';
+const APP_VERSION = '2026-12-29.34';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
