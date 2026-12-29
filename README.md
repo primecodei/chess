@@ -1,4 +1,4 @@
-# Roque chess
+# Roque Chess
 
 Игра в шахматы в браузере: 9 ботов, Stockfish и анализ партий.
 
