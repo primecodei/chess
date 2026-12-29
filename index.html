@@ -599,7 +599,7 @@
   /* in the review the last move leaves a trail in the colour of its sign, over the board's own square */
   .sq.trail:not(.sel)::before { content: ''; position: absolute; inset: 0; background: var(--trail); opacity: .5; pointer-events: none; }
   /* where the sign and the dark square are almost the same colour, the trail is a lighter shade of it */
-  html[data-board="green"] .sq.dark:is(.t-good, .t-brilliant)::before, html[data-board="marble"] .sq.dark.t-good::before, html:is([data-board="blue"], [data-board="miami"]) .sq.dark.t-great::before, html:is([data-board="brown"], [data-board="wood"], [data-board="candy"]) .sq.dark.t-book::before { background: color-mix(in srgb, var(--trail) 50%, #fff); opacity: .6; }
+  html[data-board="green"] .sq.dark:is(.t-good, .t-brilliant, .t-forced)::before, html[data-board="marble"] .sq.dark:is(.t-good, .t-forced)::before, html:is([data-board="blue"], [data-board="miami"]) .sq.dark.t-great::before, html:is([data-board="brown"], [data-board="wood"], [data-board="candy"]) .sq.dark.t-book::before { background: color-mix(in srgb, var(--trail) 50%, #fff); opacity: .6; }
   /* warm colours turn muddy over blue squares: a little less of the blue comes through */
   html:is([data-board="blue"], [data-board="miami"]) .sq.dark:is(.t-inaccuracy, .t-mistake, .t-miss, .t-blunder)::before { opacity: .66; }
   .sq.light.pre, .sq.dark.pre { background: color-mix(in srgb, #e0503c 62%, var(--light)); }
@@ -2700,8 +2700,49 @@ const isEndgame = s => ['w', 'b'].every(c => s.board.reduce((n, p) => n + (p && 
 // where a side stands, in expected points; "completely winning" is a game that is already decided
 const EP = { winning: .7, losing: .3, decided: .85, bad: .45 }, zone = p => (p >= EP.winning ? 2 : p > EP.losing ? 1 : 0);
 // states: positions 0..n, moves: n moves, an: { ev[], best[], sec[], pv[] } with White-POV scores, elo: { w, b }
+// material given away for nothing in a game that is decided anyway: the expected points hardly move there, but a lost queen is a lost queen.
+// Both lines of the engine are played on the board: how the best move ends and how the played one does
+function thrownAway(states, moves, an, k, playedEv) {
+  const col = states[k].turn, L = an.line || {}, sgn = col === 'w' ? 1 : -1;
+  if (!L[k] || !L[k + 1] || Math.abs(an.ev[k]) >= MATE - 1000 || Math.abs(playedEv) >= MATE - 1000 || sgn * (an.ev[k] - playedEv) < 200) return 0;
+  const got = lineGain(states[k], `${uci(moves[k])} ${L[k + 1]}`, col), could = lineGain(states[k], L[k], col);
+  return got <= -250 && could - got >= 250 ? could - got : 0;
+}
+// how many times the position has been on the board, this time included
+function seenTimes(st, i) {
+  const key = positionKey(st[i]);
+  let n = 1;
+  for (let j = i - 2; j >= 0 && j >= i - st[i].half; j -= 2) if (positionKey(st[j]) === key) n++;
+  return n;
+}
+// the game is over here and nobody has won: why
+function drawnAt(st, i) {
+  const s = st[i], stuck = !legalMoves(s).length;
+  return stuck ? (inCheck(s) ? '' : 'stale') : insufficientMaterial(s.board) ? 'few' : s.half >= 100 ? 'fifty' : seenTimes(st, i) >= 3 ? 'rep' : '';
+}
+// a draw nobody can avoid, read off the engine's line: { k: check (perpetual), rep, stale, few; by: who makes it }
+function drawPlan(st, i, pv, ev, sec) {
+  if (ev !== 0 || !pv || !pv.length || drawnAt(st, i)) return null;
+  const path = st.slice(Math.max(0, i - st[i].half), i + 1), keys = path.map(positionKey), side = st[i].turn;
+  let x = st[i];
+  for (let n = 0; n < Math.min(pv.length, 24); n++) {
+    const m = legalMoves(x).find(y => uci(y) === pv[n]);
+    if (!m) return null;
+    x = applyMove(x, m);
+    if (!legalMoves(x).length) return !inCheck(x) && n < 8 ? { k: 'stale', by: x.turn } : null;
+    if (insufficientMaterial(x.board)) return n < 6 ? { k: 'few', by: opp(x.turn) } : null;
+    const key = positionKey(x), j = keys.lastIndexOf(key);
+    path.push(x); keys.push(key);
+    if (j < 0) continue;
+    const loop = path.slice(j + 1);
+    for (const c of ['w', 'b']) { const his = loop.filter(p => p.turn !== c); if (his.length > 1 && his.every(inCheck)) return { k: 'check', by: c }; }
+    // moves going to and fro are a forced draw only when the side to move has nothing else
+    return sec != null && expPoints(ev, side) - expPoints(sec, side) >= .2 ? { k: 'rep', by: side } : null;
+  }
+  return null;
+}
 function classifyGame(states, moves, an, elo = {}) {
-  const out = [];
+  const out = [], met = new Set();
   let inBook = true;
   for (let k = 0; k < moves.length; k++) {
     const s = states[k], m = moves[k], col = s.turn, played = uci(m), isBest = played === an.best[k];
@@ -2714,14 +2755,17 @@ function classifyGame(states, moves, an, elo = {}) {
     inBook = inBook && !!bookSet && bookSet.has(played);
     const second = an.sec[k] != null ? ep(an.sec[k]) : null, prev = out[k - 1];
     const without = isBest ? second : before; // what the player had, had this move not been found
-    let cls;
+    const same = positionKey(s) + played, again = met.has(same); // the same move in the same position is found only once
+    met.add(same);
+    let cls, thrown = 0;
     if (inBook) cls = 'book';
+    else if (legalMoves(s).length === 1) cls = 'forced'; // nothing else is allowed by the rules
     // Brilliant: a good piece sacrifice; the best or nearly the best move; no bad position after it; not completely winning
     // without it. In an endgame it must also be the only good move.
     else if (loss <= .02 && after >= EP.bad && without != null && without <= EP.decided && (!isEndgame(s) || after - without > .05) && sacrifice(states, moves, k)) cls = 'brilliant';
     // Great: critical to the outcome: every other move is a mistake that turns a win into an equal game or an equal game into a lost one,
     // or simply a blunder. Taking back and stepping out of check with nowhere else to go are not finds.
-    else if (isBest && second != null && after >= EP.losing && second <= EP.decided && before - second >= (zone(before) !== zone(second) ? .10 : .20) &&
+    else if (isBest && !again && second != null && after >= EP.losing && second <= EP.decided && before - second >= (zone(before) !== zone(second) ? .10 : .20) &&
              !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !(inCheck(s) && legalMoves(s).length <= 3)) cls = 'great';
     else if (loss < .003) cls = 'best';
     else if (loss <= .02) cls = 'excellent';
@@ -2730,10 +2774,12 @@ function classifyGame(states, moves, an, elo = {}) {
     // Miss: the opponent has just gone wrong and a winning position was there to take; after the move it is gone again
     else if (prev && prev.loss >= 10 && before >= EP.winning && after < EP.winning && ep(an.ev[k - 1]) < EP.winning && after >= ep(an.ev[k - 1]) - .10) cls = 'miss';
     else cls = loss <= .20 ? 'mistake' : 'blunder';
+    if (!isBest && ['best', 'excellent', 'good', 'inaccuracy'].includes(cls) && (thrown = thrownAway(states, moves, an, k, playedEv)))
+      cls = after >= EP.decided ? (thrown >= 450 ? 'mistake' : 'inaccuracy') : thrown >= 450 ? 'blunder' : 'mistake';
     // accuracy keeps its own scale, so that the numbers of earlier games still compare
     const cpBefore = povCp(an.ev[k], col), cpAfter = povCp(playedEv, col), settled = cpAfter >= 500 || cpBefore <= -900;
     const cpLoss = Math.min(Math.max(0, cpBefore - cpAfter), settled ? 139 : Infinity), wl = Math.max(0, (col === 'w' ? 1 : -1) * (winPct(an.ev[k]) - winPct(playedEv)));
-    out.push({ cls, loss: loss * 100, cpLoss, before: before * 100, after: after * 100, acc: cls === 'book' ? 100 : moveAccuracy(Math.max(wl, cpLoss / 12)), col });
+    out.push({ cls, thrown, loss: loss * 100, cpLoss, before: before * 100, after: after * 100, acc: cls === 'book' ? 100 : moveAccuracy(Math.max(wl, cpLoss / 12)), col });
   }
   const acc = { w: 0, b: 0 }, counts = { w: {}, b: {} }, n = { w: 0, b: 0 };
   for (const r of out) {
@@ -2814,13 +2860,14 @@ function hydrateIcons(root = document) {
 }
 
 // ---------- Classification meta ----------
-const CLS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
+const CLS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'forced', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 const CLS = {
   brilliant:  { name: 'Бриллиантовый', short: 'бриллиантовый ход!',    color: '#17b5a6' },
   great:      { name: 'Отличный',      short: 'отличный ход!',         color: '#4f86d6' },
   best:       { name: 'Лучший',        short: 'лучший ход',            color: '#6fae3c' },
   excellent:  { name: 'Очень хороший', short: 'очень хороший ход',     color: '#7fb84e' },
   good:       { name: 'Хороший',       short: 'хороший ход',           color: '#6f9f74' },
+  forced:     { name: 'Вынужденный',   short: 'вынужденный ход',       color: '#7d8c7e' },
   book:       { name: 'Теоретический', short: 'теоретический ход',     color: '#a98256' },
   inaccuracy: { name: 'Неточность',    short: 'неточность',            color: '#eeb01f' },
   mistake:    { name: 'Ошибка',        short: 'ошибка',                color: '#ee8431' },
@@ -2839,6 +2886,7 @@ const badgeSVG = (() => {
     best: '<path d="m20 5.800 4.100 8.900 9.700 1.200-7.200 6.700 1.900 9.600-8.500-4.800-8.500 4.800 1.900-9.600-7.200-6.700 9.700-1.200z"/>',
     excellent: '<path d="M15.800 17.600 20.200 7.800h2.200l2.700 2.700-1.100 6.100h7.200l1.900 2.300-2.100 9.300-2.100 1.900H15.800zM7.800 17.600h5.700v12.500H7.800z"/>',
     good: line('M10.600 19.200l7 7L30 13.800'), miss: line('M12 11.500l16 16M28 11.500l-16 16'),
+    forced: '<path d="M8.200 14.200h11.300V8.400L32.800 18.600 19.500 28.800V23H8.200z" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/>',
     book: '<path d="M7.400 9.800l11.300 2.400v16.600L7.400 26.400zM32.600 9.800l-11.300 2.400v16.600l11.300-2.400z"/>',
     inaccuracy: up(at(13, ask, .94) + at(27.400, bang, .94)), mistake: up(at(20, ask, 1.120)), blunder: up(at(12.700, ask, .9) + at(27.100, ask, .9)),
   };
@@ -3318,7 +3366,7 @@ const makeEngine = (kinds, onStatus = () => {}) => ({
     this.post(`setoption name Skill Level value ${o.skill != null ? o.skill : 20}`);
     if (this.kind !== 'old') this.post(`setoption name UCI_LimitStrength value ${!!o.elo}`);
     if (o.elo && this.kind !== 'old') this.post(`setoption name UCI_Elo value ${o.elo}`);
-    this.post('position fen ' + j.fen);
+    this.post('position fen ' + (o.from ? `${o.from} moves ${o.moves}` : j.fen));
     this.post('go' + (o.elo && this.kind !== 'old' ? ' depth ' + eloDepth(o.elo) : o.depth ? ' depth ' + o.depth : '') + (o.movetime ? ' movetime ' + o.movetime : '') + (o.searchmoves ? ' searchmoves ' + o.searchmoves : ''));
   },
   cancelAll() {
@@ -5480,7 +5528,7 @@ function openReview(rec) {
     legal = legalMoves(current());
   }
   over = { winner: rec.winner, reason: rec.reason };
-  flipped = sided(rec) && rec.human === 'b';
+  flipped = sideAtOpening(rec) === 'b';
   viewIdx = null;
   reviewTab = 'report';
   trying = null; momentIdx = 0; momentMode = 'look';
@@ -5551,7 +5599,7 @@ function savePGN() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 const MORE = {
-  flip: ['flip', 'Перевернуть доску', () => { flipped = !flipped; render(); }],
+  flip: ['flip', 'Перевернуть доску', () => flipBoard()],
   first: ['first', 'К началу партии', () => navTo(0)],
   last: ['last', 'К последнему ходу', () => navTo(states.length - 1)],
   resign: ['flag', 'Сдаться', () => resign()],
@@ -5649,31 +5697,39 @@ async function weighOffer(sf, st, mv, an, k, opts) {
   const q = await sf.run(toFEN(s), { depth: opts.depth, movetime: opts.movetime, multipv: 1 });
   if (q.lines[0]) (an.offer = an.offer || {})[k] = { u: uci(x), ev: lineScore(q.lines[0], s.turn), line: lineOf(q.lines[0]) };
 }
+// the way to position i since the last capture or pawn move: with it the engine sees repetitions
+function wayTo(st, mv, i) {
+  const n = Math.min(st[i].half, i);
+  return n < 4 ? {} : { from: toFEN(st[i - n]), moves: mv.slice(i - n, i).map(uci).join(' ') };
+}
 // the engine goes through a game; true when it got to the end
 async function analyseGame(rec, st, mv, alive, tick) {
-  const n = st.length, ev = [], best = [], sec = [], pv = [], lines = [], seconds = [], lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
+  const n = st.length, ev = [], best = [], sec = [], pv = [], lines = [], seconds = [], dr = {}, lim = ANALYSIS_DEPTH[prefs.depth] || ANALYSIS_DEPTH.normal;
   const one = async (sf, i) => {
     const s = st[i];
     if (!legalMoves(s).length) {
       ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0;
       best[i] = null; sec[i] = null;
     } else {
-      const fen = toFEN(s);
-      const r = await sf.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 2 });
+      const fen = toFEN(s), way = wayTo(st, mv, i);
+      const r = await sf.run(fen, { ...way, depth: lim.depth, movetime: lim.movetime, multipv: 2 });
       if (!alive()) return;
       ev[i] = r.lines[0] ? lineScore(r.lines[0], s.turn) : 0;
       sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
       best[i] = r.best;
       lines[i] = lineOf(r.lines[0]); seconds[i] = r.lines[1] && r.lines[1].pv[0];
+      const plan = r.lines[0] && drawPlan(st, i, r.lines[0].pv, ev[i], sec[i]);
+      if (plan) dr[i] = plan;
       if (i === n - 1 && rec.winner == null && !rec.unfinished && rec.reason !== 'пат') ev[i] = 0;
       // score of the move actually played, measured from this same position so that it is
       // directly comparable with the best move (separate searches drift by up to a pawn)
       if (i < n - 1) {
         const played = uci(mv[i]);
-        if (played === r.best) pv[i] = ev[i];
+        if (i === n - 2 && drawnAt(st, n - 1)) pv[i] = 0; // this very move makes the draw
+        else if (played === r.best) pv[i] = ev[i];
         else if (r.lines[1] && r.lines[1].pv[0] === played) pv[i] = sec[i];
         else {
-          const rp = await sf.run(fen, { depth: lim.depth, movetime: lim.movetime, multipv: 1, searchmoves: played });
+          const rp = await sf.run(fen, { ...way, depth: lim.depth, movetime: lim.movetime, multipv: 1, searchmoves: played });
           if (!alive()) return;
           pv[i] = rp.lines[0] ? lineScore(rp.lines[0], s.turn) : ev[i + 1];
         }
@@ -5697,7 +5753,7 @@ async function analyseGame(rec, st, mv, alive, tick) {
   };
   try { await Promise.all(Array.from({ length: LANES }, (_, k) => lane(k))); } finally { Lanes.rest(); }
   if (!alive()) return false;
-  const an = { v: 3, ev, best, sec, pv, line: {}, sm: {}, offer: {} }, view = classifyGame(st, mv, an, recElo(rec)), acc = view.acc;
+  const an = { v: 3, ev, best, sec, pv, line: {}, sm: {}, offer: {}, dr }, view = classifyGame(st, mv, { ...an, line: lines }, recElo(rec)), acc = view.acc;
   for (let k = 0; k < mv.length; k++) { // the engine's lines are kept only where the coach will talk about them
     const c = view.moves[k].cls;
     if (c === 'great') { an.sm[k] = seconds[k]; an.line[k] = lines[k]; }
@@ -5770,6 +5826,9 @@ const COACH_LINES = {
   mistake: ['Это ошибка.', 'Здесь вы свернули не туда.', 'Позиция заметно ухудшилась.', 'Дорогой ход.', 'Тут важно было проверить ответ соперника.', 'Замысел понятен, но он не работает.', 'Вот здесь игра и повернулась.', 'Ошибка, но полезная: разберём её.', 'Ход выглядит естественно, но он ошибочный.', 'Красивый ход. Для соперника.', 'Соперник такой помощи не ждал.', 'Смело. Не верно, но смело.', 'План был хорош, пока не встретился с доской.', 'Вы сейчас играли за обе стороны.', 'Доска намекала. Но тихо.', 'Ничего, на этом и учатся. Обычно.'],
   miss: ['Упущенный шанс.', 'Соперник ошибся, а вы прошли мимо.', 'Здесь лежал выигрыш.', 'Подарок остался на доске.', 'Момент был ваш.', 'Возможность появилась и исчезла.', 'Очень жаль: победа была рядом.', 'Здесь стоило остановиться и посчитать.', 'Соперник ошибся, вы вежливо не заметили.', 'Благородно. Но это шахматы.', 'Дверь была открыта, вы постучали и ушли.', 'Такие подарки обычно распаковывают.'],
   blunder: ['Это серьёзный зевок.', 'К сожалению, зевок.', 'Самый дорогой ход партии.', 'Больно, но такое бывает у всех.', 'Здесь партия перевернулась.', 'Не спешите в таких позициях.', 'Вот этот момент надо запомнить.', 'Угроза осталась незамеченной.', 'Перед ходом проверяйте, что останется под боем.', 'Я ненадолго отвернусь.', 'Соперник перепроверил, не ловушка ли это. Нет.', 'Щедро. Даже слишком.', 'Давайте считать, что соскользнула рука.', 'Партия была спокойной. Была.', 'Бывает и хуже. Правда, не часто.', 'Этот ход лучше разобрать, чем вспоминать.'],
+  forced: ['Единственный возможный ход.', 'Выбора не было: ход здесь всего один.', 'Вынужденно: других ходов просто нет.', 'Тут не ошибёшься, ход единственный.', 'Думать не пришлось: всё остальное запрещено правилами.', 'Правила решили за вас.'],
+  thrown: ['Ещё одна потеря.', 'Позиция тяжёлая, но фигуры ещё пригодились бы.', 'Даже в трудной позиции фигуры отдавать жалко.', 'Это уже лишнее.', 'Так партия закончится быстрее. Не в вашу пользу.', 'Положение было плохим, стало хуже.'],
+  thrownAhead: ['Перевес большой, но зачем же раздавать?', 'Выигрыш никуда не делся, а фигура делась.', 'Запас прочности есть. Был больше.', 'Партия ещё ваша, но это была лишняя щедрость.'],
   walkIntoMate: ['Король остался без защиты.', 'Этот ход пропускает мат.', 'Опасность была рядом с королём.', 'Прежде всего проверяйте шахи соперника.', 'Здесь надо было спасать короля.', 'Король просил о помощи. Негромко, но просил.', 'Король вышел прогуляться не в тот район.', 'Все фигуры при деле, кроме охраны короля.'],
   missedMate: ['Мат был на доске.', 'Можно было закончить партию.', 'Проверяйте шахи: здесь был мат.', 'Победа ждала одного хода.', 'Король соперника уже был пойман.', 'Мат был, но вы решили продлить удовольствие.', 'Соперник выдохнул. Вы только что пропустили мат.', 'Партия могла закончиться здесь. Но куда спешить?'],
   mateGiven: ['Мат! Отличное завершение партии.', 'И мат. Поздравляю!', 'Мат. Прекрасная работа.', 'Точка поставлена. Мат!', 'Мат! Король пойман, браво!', 'Мат. Возражений от короля не поступило.', 'Мат! Можно выдохнуть и немного позадаваться.', 'Мат. Комментарии излишни, но мне приятно.'],
@@ -5780,6 +5839,8 @@ const COACH_OPP = {
   super: ['Соперник нашёл очень сильный ход.', 'Надо признать: отлично сыграно соперником.', 'Такой ход трудно предвидеть.', 'Соперник поймал свой момент.', 'Сильно. Запомните эту идею.', 'Неприятно, но красиво.', 'Хороший ход. Жаль, что не ваш.', 'Соперник сегодня завтракал.'],
   good: ['Соперник сыграл точно.', 'Сильный ответ.', 'Соперник не ошибается.', 'Разумный ход соперника.', 'Соперник играет крепко.', 'Хороший ответ, будьте внимательны.', 'Здесь соперник всё сделал правильно.', 'Соперник держит позицию.', 'Спокойный и точный ответ.', 'Подарков пока не раздают.', 'Соперник, похоже, тоже умеет.', 'Увы, ход хороший.', 'Соперник не спит. Проверил.', 'Всё по делу. Ждём, когда устанет.'],
   book: ['Соперник тоже знает теорию.', 'Ответ по учебнику.', 'Обычный дебютный ход.', 'Соперник идёт по книге.', 'Известный ответ.', 'Теория продолжается.', 'Соперник читал ту же книгу.', 'Пока никто никого не удивил.'],
+  forced: ['У соперника был только один ход.', 'Соперник ходит вынужденно: других ходов нет.', 'Выбора у соперника не было.', 'Единственный ход соперника, всё остальное запрещено правилами.', 'Правила решили за соперника.'],
+  thrown: ['Соперник отдаёт ещё больше.', 'Соперник сыпется.', 'Ещё один подарок от соперника.', 'Сопернику и так было тяжело, а теперь ещё хуже.', 'Соперник помогает как может.'],
   bad: ['Неточность соперника.', 'Соперник немного уступил.', 'Можно воспользоваться.', 'Соперник поторопился.', 'Небольшая уступка, берите инициативу.', 'Здесь у вас появился шанс.', 'Соперник дал вам передышку.', 'Мелочь, а приятно.', 'Соперник тоже человек. Даже если он бот.', 'Не лучший его ход. Не будем поправлять.'],
   awful: ['Соперник ошибся!', 'Зевок соперника. Ваш шанс!', 'Ищите, как наказать.', 'Вот он, ваш момент.', 'Соперник оступился.', 'Теперь важно не упустить.', 'Подарок от соперника.', 'Остановитесь и посчитайте: здесь есть удар.', 'Соперник сегодня щедр.', 'Не благодарите. Просто воспользуйтесь.', 'Кажется, это нам.', 'Редкий случай, когда ошибка радует.'],
 };
@@ -5797,7 +5858,7 @@ const COACH_IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QCwRXhpZg
   st.textContent = `.coach-pic{background:#04080c url("${COACH_IMG}") center/cover no-repeat}`;
   document.head.appendChild(st);
 })();
-const COACH_MOOD = { brilliant: 'wow', great: 'happy', best: 'proud', excellent: 'soft', good: '', book: 'book', inaccuracy: 'doubt', mistake: 'sad', miss: 'miss', blunder: 'shock' };
+const COACH_MOOD = { brilliant: 'wow', great: 'happy', best: 'proud', excellent: 'soft', good: '', forced: '', book: 'book', inaccuracy: 'doubt', mistake: 'sad', miss: 'miss', blunder: 'shock' };
 const COACH_MOOD_OPP = { brilliant: 'alarm', great: 'alarm', best: '', excellent: '', good: '', book: 'book', inaccuracy: 'proud', mistake: 'happy', miss: 'happy', blunder: 'happy' }; // what is bad for the opponent pleases him
 const coachAvatar = (mood = '') => (prefs.coachPhoto
   ? `<div class="ava coach-pic" role="img" aria-label="${COACH_NAME}"></div>`
@@ -5808,7 +5869,26 @@ const COACH_START = 'Листайте ходы стрелками, а я рас�
 const PIECE_NOM = { P: 'пешка', N: 'конь', B: 'слон', R: 'ладья', Q: 'ферзь', K: 'король' };
 const PIECE_GEN = { P: 'пешки', N: 'коня', B: 'слона', R: 'ладьи', Q: 'ферзя', K: 'короля' };
 const reviewAn = () => (alt ? alt.an : reviewRecord && reviewRecord.analysis);
-const ownMove = col => !sided(reviewRecord) || col === reviewRecord.human;
+// the side of the one who reads the review: his own in his games; in a game for two or an imported one, the side at the bottom of the board
+const mySide = () => (sided(reviewRecord) ? reviewRecord.human : flipped ? 'b' : 'w');
+const ownMove = col => col === mySide();
+function sideAtOpening(rec) {
+  if (sided(rec)) return rec.human;
+  if (rec.me) return rec.me;
+  const nicks = [profile.name, net.auth && net.auth.name, prefs.myNick].filter(Boolean).map(x => x.toLowerCase()), is = c => rec.names && nicks.includes(String(rec.names[c]).toLowerCase());
+  return is('b') && !is('w') ? 'b' : 'w';
+}
+function flipBoard() {
+  flipped = !flipped;
+  if (phase === 'review' && reviewRecord && !sided(reviewRecord) && screen === 'game') { // the coach now talks to the other side
+    reviewRecord.me = flipped ? 'b' : 'w';
+    if (reviewRecord.names) { prefs.myNick = reviewRecord.names[reviewRecord.me]; savePrefs(); }
+    saveProfile();
+    momentIdx = 0;
+    if (anView && (reviewTab === 'moments' || reviewTab === 'train')) { momentMode = 'look'; setStep(reviewTab); return; }
+  }
+  render();
+}
 const mateFor = (v, c) => (c === 'w' ? v >= MATE - 1000 : v <= -MATE + 1000);
 const mateIn = v => MATE - Math.abs(v);
 const capital = t => t && t[0].toUpperCase() + t.slice(1);
@@ -5832,6 +5912,20 @@ function hits(s, m) {
     if (x.from === m.to && x.captured && !seen.has(x.to) && (x.captured[1] === 'K' || see(mine, x) >= 200)) seen.set(x.to, x.captured[1]);
   }
   return [...seen].map(([sq, t]) => ({ sq, t })).sort((a, b) => 'KQRBN'.indexOf(a.t) - 'KQRBN'.indexOf(b.t));
+}
+// a check along a line with a dearer piece right behind the king: he steps aside and the piece is lost
+function skewer(s, m) {
+  const ns = applyMove(s, m), t = m.promo || m.piece[1], me = m.piece[0], r0 = m.to >> 3, f0 = m.to & 7, k = kingSq(ns.board, opp(me));
+  if (!'BRQ'.includes(t) || !inCheck(ns) || legalMoves(ns).some(x => x.to === m.to && see(ns, x) > 0)) return null;
+  const dr = Math.sign((k >> 3) - r0), df = Math.sign((k & 7) - f0);
+  if ((dr && df && Math.abs((k >> 3) - r0) !== Math.abs((k & 7) - f0)) || (t === 'B' && !(dr && df)) || (t === 'R' && dr && df)) return null;
+  for (let r = r0 + dr, f = f0 + df, king = false; r >= 0 && r < 8 && f >= 0 && f < 8; r += dr, f += df) {
+    const p = ns.board[r * 8 + f];
+    if (!p) continue;
+    if (!king) { if (p !== opp(me) + 'K') return null; king = true; continue; }
+    return p[0] !== me && VAL[p[1]] >= VAL[t] + 150 ? { t: p[1], sq: r * 8 + f } : null;
+  }
+  return null;
 }
 const listAcc = h => h.map(x => PIECE_ACC[x.t]).join(' и ');
 const forkText = (m, h) => `${PIECE_NOM[m.promo || m.piece[1]]} нападает сразу на ${listAcc(h.slice(0, 2))}. Это вилка.`;
@@ -5875,7 +5969,7 @@ function ideas(s, m, before, ply = 40) {
   if (inCheck(s) && t === 'K') add('уводит короля из-под шаха'); else if (inCheck(s) && !m.captured) add('закрывает короля от шаха');
   if (matesInOne(s, en) && !matesInOne(ns, en) && !legalMoves(ns).some(x => isMated(applyMove(ns, x)))) add('снимает угрозу мата');
   if (h.length > 1) add(`ставит вилку: под ударом ${h.slice(0, 2).map(x => PIECE_NOM[x.t]).join(' и ')}`);
-  else if (check) add('даёт шах');
+  else if (check) { const sk = skewer(s, m); add(sk ? `даёт шах, а за королём стоит ${PIECE_NOM[sk.t]}` : 'даёт шах'); }
   if (!check && matesInOne(ns, me)) add('угрожает матом');
   if (wasHit.some(x => x.sq === m.from) && safe && !m.captured) add(`уводит ${PIECE_ACC[t]} из-под удара`);
   const still = winnable(ns, en), saved = wasHit.find(x => x.sq !== m.from && b[x.sq] && b[x.sq][0] === me && !still.some(y => y.sq === x.sq));
@@ -5915,7 +6009,7 @@ function ideas(s, m, before, ply = 40) {
   }
   return out.slice(0, 3);
 }
-const ideaText = list => (list.length > 1 ? `${list[0]} и ${list[1]}` : list[0] || '');
+const ideaText = list => (list.length > 1 && !/, а за королём/.test(list[0]) ? `${list[0]} и ${list[1]}` : list[0] || '');
 const DULL = /^(переставляет|переводит|берёт больше|открывает простор)/;
 // how the material changes for a side along the engine's line, read where the exchanges are over
 function lineGain(s, line, side) {
@@ -5934,24 +6028,47 @@ const lossWord = v => (v >= 800 ? 'ферзя' : v >= 450 ? 'ладью' : v >= 
 // the opponent's strongest answer to ply k + 1 and what it threatens; arrows are [from, to] pairs
 function whyBad(k) {
   if (reviewAn().ev[k + 1] == null) return { text: '', arrows: [], reply: null };
-  const an = reviewAn(), col = states[k].turn, s = states[k + 1], v = an.ev[k + 1];
+  const an = reviewAn(), col = states[k].turn, s = states[k + 1], v = an.ev[k + 1], mine = ownMove(col); // mine: the mistake is the player's, the answer is the opponent's
   const L = legalMoves(s), r = L.find(x => uci(x) === an.best[k + 1]);
   if (!r) return { text: '', arrows: [], reply: null };
-  const san = sanB(s, r, L), arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san });
-  if (mateFor(v, opp(col))) return out(mateIn(v) === 1 ? `Теперь ${san} ставит мат.` : `Теперь есть мат в ${mateIn(v)}, он начинается с ${san}.`, true);
-  if (mateFor(an.ev[k], col)) return { text: `Здесь был мат в ${mateIn(an.ev[k])}.`, arrows: [], reply: null };
-  const h = hits(s, r), win = r.captured ? see(s, r) : 0;
-  if (h.length > 1) { h.slice(0, 2).forEach(x => arrows.push([r.to, x.sq])); return out(`Дальше ${san}: ${forkText(r, h)}`, true); }
-  if (win >= 200) return out(`Теперь можно забрать ${PIECE_ACC[r.captured[1]]}: ${san}.`, true);
+  const san = sanB(s, r, L), arrows = [[r.from, r.to]], out = (text, reply) => ({ text, arrows, reply: reply ? r : null, san }), missed = text => ({ text, arrows: [], reply: null, told: true });
+  const can = mine ? 'Теперь соперник может' : 'Теперь вы можете', whose = mine ? 'Ответ соперника' : 'Ваш ответ';
+  if (mateFor(v, opp(col))) return out(mateIn(v) === 1 ? `${mine ? 'Теперь соперник ставит мат' : 'Теперь у вас есть мат'}: ${san}.` : `Теперь у ${mine ? 'соперника' : 'вас'} мат в ${mateIn(v)}, он начинается с ${san}.`, true);
+  if (mateFor(an.ev[k], col)) return missed(mine ? `Здесь у вас был мат в ${mateIn(an.ev[k])}.` : `Соперник мог поставить мат в ${mateIn(an.ev[k])}.`);
+  const had = an.dr && an.dr[k], draw = an.dr && an.dr[k + 1];
+  if (draw) return out(drawWords(k + 1), false);
+  if (had && had.by === col) return missed(`Здесь ${mine ? 'у вас' : 'у соперника'} была форсированная ничья: ${{ check: 'вечный шах', rep: 'повторение ходов', stale: 'пат', few: 'размен последних фигур' }[had.k]}.`);
+  const h = hits(s, r), win = r.captured ? see(s, r) : 0, sk = skewer(s, r);
+  if (h.length > 1) { h.slice(0, 2).forEach(x => arrows.push([r.to, x.sq])); return out(`${can} сыграть ${san}: ${forkText(r, h)}`, true); }
+  if (sk) { arrows.push([r.to, sk.sq]); return out(`${can} сыграть ${san}: это шах, а за королём стоит ${PIECE_NOM[sk.t]}. Король уйдёт, и ${PIECE_NOM[r.promo || r.piece[1]]} заберёт ${PIECE_ACC[sk.t]}.`, true); }
+  if (win >= 200) return out(`${can} забрать ${PIECE_ACC[r.captured[1]]}: ${san}.`, true);
   const gain = lineGain(s, an.line && an.line[k + 1], opp(col));
-  if (h.length && h[0].t !== 'K') { arrows.push([r.to, h[0].sq]); return out(`Дальше ${san}, и ${PIECE_NOM[r.promo || r.piece[1]]} нападает на ${listAcc(h)}.`, true); }
-  if (gain >= 250) return out(`Ответ ${san} через несколько ходов выигрывает ${lossWord(gain)}.`, true);
+  if (h.length && h[0].t !== 'K') { arrows.push([r.to, h[0].sq]); return out(`${can} сыграть ${san}, и ${PIECE_NOM[r.promo || r.piece[1]]} нападает на ${listAcc(h)}.`, true); }
+  if (gain >= 250) return out(`${whose} ${san} через несколько ходов выигрывает ${lossWord(gain)}.`, true);
   const b = bestMoveSAN(k);
-  if (b && b.move.captured && see(states[k], b.move) >= 200) return { text: `Здесь можно было выиграть ${PIECE_ACC[b.move.captured[1]]}.`, arrows: [], reply: null };
-  if (win >= 100) return out(`Теперь можно забрать пешку: ${san}.`, true);
+  if (b && b.move.captured && see(states[k], b.move) >= 200) return missed(`Здесь ${mine ? 'вы могли' : 'соперник мог'} выиграть ${PIECE_ACC[b.move.captured[1]]}.`);
+  if (win >= 100) return out(`${can} забрать пешку: ${san}.`, true);
   const i = ideas(s, r, history[k].move, k + 1);
-  if (gain >= 90) return out(`Ответ ${san} через несколько ходов выигрывает пешку.`, true);
-  return out(DULL.test(i[0]) ? `Самый сильный ответ: ${san}.` : `Сильный ответ ${san} ${ideaText(i)}.`, false);
+  if (gain >= 90) return out(`${whose} ${san} через несколько ходов выигрывает пешку.`, true);
+  return out(DULL.test(i[0]) ? `${mine ? 'Самый сильный ответ соперника' : 'Ваш лучший ответ'}: ${san}.` : `${whose} ${san} ${ideaText(i)}.`, false);
+}
+// a draw that cannot be avoided from position i on, in words
+function drawWords(i) {
+  const an = reviewAn(), d = an.dr && an.dr[i], b = d && bestMoveSAN(i);
+  if (!b) return '';
+  const me = d.by === mySide(), go = states[i].turn === mySide(), san = `<b class="san">${figurine(b.san, states[i].turn)}</b>`;
+  if (d.k === 'check') return me ? (go ? `У вас есть вечный шах: ${san}. Ничья форсирована.` : 'Это ваш вечный шах: сопернику от него не уйти. Ничья форсирована.')
+    : go ? 'Это вечный шах соперника, уйти от него нельзя. Ничья форсирована.' : `У соперника есть вечный шах: ${san}. Ничья форсирована.`;
+  if (d.k === 'rep') return me ? `Вас спасает повторение ходов: ${san}. Это ничья, всё остальное проигрывает.` : `Соперника спасает повторение ходов: ${san}. Это ничья.`;
+  return `Ничья уже неизбежна: ${d.k === 'stale' ? 'всё идёт к пату' : 'мат поставить будет нечем'}. ${go ? 'Ваш ход' : 'Ход соперника'} ${san}.`;
+}
+// the move that ended the game in a draw
+function drawnWords(k, why) {
+  const me = mySide(), m = anView.moves[k], mine = ownMove(m.col), was = mine ? m.before : 100 - m.before, more = materialOf(states[k + 1].board, me) - materialOf(states[k + 1].board, opp(me)), b = bestMoveSAN(k);
+  if (why === 'rep' && k + 1 < states.length - 1) return 'Позиция повторилась в третий раз. Здесь уже можно было потребовать ничью.';
+  const what = { rep: 'Ничья: позиция повторилась в третий раз.', few: 'Ничья: мат поставить больше нечем.', fifty: 'Ничья: 50 ходов подряд без взятий и ходов пешкой.', stale: `Ничья: пат. ${mine ? 'Сопернику' : 'Вам'} нечем ходить, а шаха нет.` }[why];
+  if (was >= EP.winning * 100) return `${what} Жаль, позиция у вас была выиграна.${mine && b && b.san !== history[k].san ? ` Лучше <b class="san">${figurine(b.san, m.col)}</b>.` : ''}`;
+  return `${what} ${was <= EP.losing * 100 || more <= -250 ? 'Для вас это спасение: вы стояли хуже.' : more >= 250 ? 'Фигур у вас больше, но выиграть не получилось.' : 'Никто не проиграл, и это честно.'}`;
 }
 // why the engine's move at ply k + 1 is better
 function whyGood(k) {
@@ -5965,10 +6082,10 @@ function whyGood(k) {
   if (gain >= 250) return `Через несколько ходов это выигрывает ${lossWord(gain)}.`;
   if (bad.reply) {
     const same = legalMoves(ns).find(x => uci(x) === uci(bad.reply));
-    if (!same) return `Тогда ${bad.san} сыграть нельзя.`;
-    if (see(ns, same) < 0) return `Тогда ${bad.san} не работает: фигуру просто заберут.`;
+    if (!same) return `Тогда соперник не сыграет ${bad.san}.`;
+    if (see(ns, same) < 0) return `Тогда ${bad.san} сопернику не поможет: фигуру вы просто заберёте.`;
   }
-  return DULL.test(i[0]) ? 'Так позиция остаётся крепкой.' : `${capital(ideaText(i))}.`;
+  return DULL.test(i[0]) ? (expPoints(an.ev[k], col) <= EP.losing ? 'Так потерь меньше.' : 'Так позиция остаётся крепкой.') : `${capital(ideaText(i))}.`;
 }
 // what the sacrifice is about: the piece offered and what happens if it is taken
 function whyBrilliant(k) {
@@ -5995,21 +6112,37 @@ function swing(k) {
   const m = anView.moves[k], a = zone(m.before / 100), z = zone(m.after / 100);
   return a === 2 && z === 0 ? 'Из выигранной позиция стала проигранной.' : a === 2 && z === 1 ? 'Выигрыш ушёл, игра снова равная.' : a === 1 && z === 0 ? 'Из равной позиция стала проигранной.' : '';
 }
+const QUIET_FAR = ['Тихий ход, оценка от него не меняется.', 'Прямых угроз этот ход не создаёт.', 'Спокойный ход, расклад прежний.', 'На оценку этот ход не влияет.'];
 const QUIET = ['Спокойный ход: угроз нет, но и слабостей тоже.', 'Фигуры стоят чуть лучше, баланс прежний.', 'Ход не торопит события, оценка не меняется.', 'Выжидательный ход, позиция остаётся крепкой.', 'Прямых угроз нет, зато ничего не отдано.', 'Маленькое улучшение без риска.', 'Тихий ход, равновесие сохраняется.'];
+// what the player should answer to the opponent's move
+function yourAnswer(k) {
+  const b = bestMoveSAN(k + 1), v = reviewAn().ev[k + 1];
+  if (!b) return '';
+  const san = `<b class="san">${figurine(b.san, mySide())}</b>`;
+  if (mateFor(v, mySide())) return `У вас мат в ${mateIn(v)}, начните с ${san}.`;
+  if (legalMoves(states[k + 1]).length === 1) return `У вас один ход: ${san}.`;
+  const i = ideas(states[k + 1], b.move, history[k].move, k + 1)[0];
+  return DULL.test(i) ? `Ваш лучший ответ: ${san}.` : `Ваш лучший ответ ${san} ${i}.`;
+}
 // the facts about ply k + 1, without the coach's tone
 function meaning(k) {
   const m = anView.moves[k], h = history[k], s = states[k], b = bestMoveSAN(k), better = b && b.san !== h.san, mine = ownMove(m.col);
   if (h.san.endsWith('#')) return '';
   const i = ideas(s, h.move, k ? history[k - 1].move : null, k), plain = DULL.test(i[0]) ? '' : `${capital(ideaText(i))}.`, best = better ? `<b class="san">${figurine(b.san, m.col)}</b>` : '';
-  if (m.cls === 'brilliant') return whyBrilliant(k);
-  if (m.cls === 'great') return whyGreat(k);
+  const soon = drawWords(k + 1), twice = seenTimes(states, k + 1) === 2 ? 'Позиция повторилась второй раз: ещё раз, и будет ничья.' : '', ERRS = ['inaccuracy', ...ERR];
+  if (soon && !ERRS.includes(m.cls)) return `${soon} ${twice}`.trim();
+  const reply = mine || ERRS.includes(m.cls) || m.cls === 'book' ? '' : yourAnswer(k), more = [reply, twice].filter(Boolean).join(' '), full = t => `${t} ${more}`.trim();
+  if (m.cls === 'brilliant') return full(whyBrilliant(k));
+  if (m.cls === 'great') return full(whyGreat(k));
   if (m.cls === 'book') { const on = openingName(k + 1); return `${plain}${on && on !== openingName(k) ? ` Это ${esc(on)}.` : ''}`.trim() || 'Так играют по теории.'; }
-  if (mateFor(reviewAn().ev[k], opp(m.col)) && ['best', 'excellent', 'good'].includes(m.cls)) return `${plain} От мата это уже не спасает.`.trim();
-  if (m.cls === 'best' || m.cls === 'excellent') return plain || QUIET[(k + (m.cls === 'best' ? 0 : 3)) % QUIET.length];
-  if (m.cls === 'good') return `${plain}${better && mine ? ` Точнее ${best}. ${whyGood(k)}` : ''}`.trim() || 'Ход ничего не портит.';
-  const bad = whyBad(k).text, told = /^Здесь (был|можно)/.test(bad);
-  if (!mine) return bad;
-  return `${bad} ${swing(k)} ${best ? (told ? `Правильно ${best}.` : `Лучше ${best}. ${whyGood(k)}`) : ''}`.replace(/ +/g, ' ').trim();
+  if (m.cls === 'forced') return full(plain);
+  if (mateFor(reviewAn().ev[k], opp(m.col)) && ['best', 'excellent', 'good'].includes(m.cls)) return mine ? `${plain} От мата это уже не спасает.`.trim() : full(plain);
+  const calm = zone(m.before / 100) === 1 ? QUIET : QUIET_FAR;
+  if (m.cls === 'best' || m.cls === 'excellent') return full(plain || (reply ? '' : calm[(k + (m.cls === 'best' ? 0 : 3)) % calm.length]));
+  if (m.cls === 'good') return full(`${plain}${better && mine ? ` Точнее ${best}. ${whyGood(k)}` : ''}`) || 'Ход ничего не портит.';
+  const bad = whyBad(k);
+  if (!mine) return bad.text;
+  return `${bad.text} ${swing(k)} ${best ? (bad.told ? `Правильно ${best}.` : `Лучше ${best}. ${whyGood(k)}`) : ''}`.replace(/ +/g, ' ').trim();
 }
 
 // ----- the review as a story: result, key moments, practice -----
@@ -6023,12 +6156,12 @@ const byCost = (a, b) => ERR.indexOf(a.cls) - ERR.indexOf(b.cls) || b.loss - a.l
 const fixable = m => { const b = bestMoveSAN(m.ply - 1); return !!b && b.san !== history[m.ply - 1].san; };
 // the best move and the costliest mistakes; in a game against a bot only the player's own
 function keyMoments() {
-  const own = ownMoves(), best = own.find(m => m.cls === 'brilliant') || own.find(m => m.cls === 'great');
+  const own = ownMoves().filter(m => !m.thrown), best = own.find(m => m.cls === 'brilliant') || own.find(m => m.cls === 'great');
   const bad = own.filter(m => ERR.includes(m.cls) && fixable(m)).sort(byCost).slice(0, best ? 2 : 3);
   return bad.concat(best || []).sort((a, b) => a.ply - b.ply);
 }
 function trainList() {
-  const own = ownMoves().filter(fixable), big = own.filter(m => ERR.includes(m.cls)).sort(byCost);
+  const own = ownMoves().filter(m => !m.thrown && fixable(m)), big = own.filter(m => ERR.includes(m.cls)).sort(byCost);
   const small = own.filter(m => m.cls === 'inaccuracy').sort((a, b) => b.loss - a.loss);
   return big.concat(small).slice(0, 6).sort((a, b) => a.ply - b.ply);
 }
@@ -6138,7 +6271,8 @@ function stepView() {
     const k = vi - 1, m = anView.moves[k], san = figurine(history[k].san, sideOf(k)), ev = reviewAn().ev[vi];
     if (!m || !m.cls) return { title: san, mood: 'think', text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
     const mate = history[k].san.endsWith('#'), own = ownMove(m.col), card = m.cls === 'book' ? openingCard(k) : '';
-    return { cls: m.cls, opp: !own, mood: mate ? (own ? 'wow' : 'sad') : undefined, title: `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: card ? coachLine(k, true) : coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
+    const drawn = drawnAt(states, vi);
+    return { cls: m.cls, opp: !own, mood: mate ? (own ? 'wow' : 'sad') : drawn ? 'soft' : undefined, title: drawn ? `${san} — ничья` : `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: card ? coachLine(k, true) : coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
   }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
   if (!list.length) {
@@ -6248,7 +6382,11 @@ function fillLine(t, vars) { return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !
 function coachLine(k, brief) {
   const an = reviewAn(), m = anView.moves[k], h = history[k], own = ownMove(m.col), L = COACH_LINES;
   const bad = ['inaccuracy', ...ERR].includes(m.cls);
+  const draw = drawnAt(states, k + 1);
+  if (draw) return drawnWords(k, draw);
   const pool = h.san.endsWith('#') ? L[own ? 'mateGiven' : 'mateTaken']
+    : m.thrown ? (own ? L[m.after >= EP.decided * 100 ? 'thrownAhead' : 'thrown'] : COACH_OPP.thrown)
+    : m.cls === 'forced' ? (own ? L : COACH_OPP).forced
     : !own ? COACH_OPP[m.cls === 'inaccuracy' ? 'bad' : ERR.includes(m.cls) ? 'awful' : m.cls === 'book' ? 'book' : ['brilliant', 'great'].includes(m.cls) ? 'super' : 'good']
     : bad && mateFor(an.ev[k + 1], opp(m.col)) ? L.walkIntoMate
     : bad && mateFor(an.ev[k], m.col) ? L.missedMate : L[m.cls];
@@ -6270,13 +6408,13 @@ function coachSummary() {
 // ----- the player's own line in the review: he moves both sides, the engine grades each move and shows its best one with an arrow -----
 let alt = null; // { base: the real game, from: the ply it leaves the game at, an, stale, failed }
 const canAlt = () => phase === 'review' && reviewTab === 'moves' && !!anView && !!reviewRecord && !trying && !pendingPromo;
-const altLegal = () => legalMoves(states[viewIndex()]);
+const altLegal = () => (alt && viewIndex() > alt.from && drawnAt(states, viewIndex()) ? [] : legalMoves(states[viewIndex()])); // after a draw nobody moves
 const altGrade = () => { anView = classifyGame(states, history.map(h => h.move), alt.an, recElo(reviewRecord)); };
 // a line that starts at ply k; what is known about the positions before it is kept
 function altCut(k) {
   const an = reviewAn(), base = alt ? alt.base : { states, history, view: anView, at: k }, own = alt && k >= alt.from, stale = own ? alt.stale : k; // the first position is weighed again by the engine that weighs the line, so that the numbers compare
   const list = (a, n) => (a || []).slice(0, n), map = a => Object.fromEntries(Object.entries(a || {}).filter(([i]) => +i < k + (own ? 1 : 0)));
-  alt = { base, from: own ? alt.from : k, stale, failed: false, an: { ev: list(an.ev, k + 1), best: list(an.best, k + 1), sec: list(an.sec, k + 1), pv: list(an.pv, k), line: map(an.line), sm: map(an.sm), offer: map(an.offer) } };
+  alt = { base, from: own ? alt.from : k, stale, failed: false, an: { ev: list(an.ev, k + 1), best: list(an.best, k + 1), sec: list(an.sec, k + 1), pv: list(an.pv, k), line: map(an.line), sm: map(an.sm), offer: map(an.offer), dr: map(an.dr) } };
   states = states.slice(0, k + 1); history = history.slice(0, k);
 }
 function altPush(m, dragged) {
@@ -6317,22 +6455,25 @@ async function altRun() {
     while (on()) {
       const an = A.an, n = history.length, i = states.findIndex((s, j) => j >= A.from && (an.ev[j] == null || j === A.stale || (j < n && an.pv[j] == null)));
       if (i >= 0) {
-        const s = states[i], fen = toFEN(s), sf = Lanes.pick(0);
+        const s = states[i], fen = toFEN(s), sf = Lanes.pick(0), way = wayTo(states, history.map(h => h.move), i);
         if (an.ev[i] == null || i === A.stale) {
-          if (!legalMoves(s).length) { an.ev[i] = inCheck(s) ? (s.turn === 'w' ? -MATE : MATE) : 0; an.best[i] = an.sec[i] = null; }
+          if (!legalMoves(s).length || (i > A.from && drawnAt(states, i))) { an.ev[i] = inCheck(s) && !legalMoves(s).length ? (s.turn === 'w' ? -MATE : MATE) : 0; an.best[i] = an.sec[i] = null; }
           else {
-            const r = await sf.run(fen, { ...opts, multipv: 2 });
+            const r = await sf.run(fen, { ...opts, ...way, multipv: 2 });
             if (!on()) return;
             an.ev[i] = lineScore(r.lines[0], s.turn); an.best[i] = r.best; an.sec[i] = r.lines[1] ? lineScore(r.lines[1], s.turn) : null;
             an.line[i] = lineOf(r.lines[0]); if (r.lines[1]) an.sm[i] = r.lines[1].pv[0];
+            const plan = drawPlan(states, i, r.lines[0].pv, an.ev[i], an.sec[i]);
+            if (plan) an.dr[i] = plan; else delete an.dr[i];
           }
           if (i === A.stale) A.stale = -1; else paint();
         } else {
           const u = uci(history[i].move);
-          if (u === an.best[i]) an.pv[i] = an.ev[i];
+          if (drawnAt(states, i + 1)) an.pv[i] = 0;
+          else if (u === an.best[i]) an.pv[i] = an.ev[i];
           else if (u === an.sm[i]) an.pv[i] = an.sec[i];
           else {
-            const r = await sf.run(fen, { ...opts, searchmoves: u });
+            const r = await sf.run(fen, { ...opts, ...way, searchmoves: u });
             if (!on()) return;
             an.pv[i] = lineScore(r.lines[0], s.turn);
           }
@@ -6637,7 +6778,7 @@ const figurine = (san, side = 'w') => san.replace(/[KQRBN]/g, p => `<span class=
 const sideOf = i => (i % 2 ? 'b' : 'w'); // who played history[i]
 
 // the usual good moves carry no sign in the list, except in the player's own line, where every move is graded
-const quiet = (c, i) => ['best', 'excellent', 'good'].includes(c) && !(alt && i >= alt.from);
+const quiet = (c, i) => ['best', 'excellent', 'good', 'forced'].includes(c) && !(alt && i >= alt.from);
 function movesListHTML(withCls) {
   const curPly = viewIndex() - 1;
   let html = '';
@@ -6837,7 +6978,7 @@ $('mdock').addEventListener('click', e => {
   const b = e.target.closest('button[data-go]');
   if (!b || b.disabled) return;
   const go = b.dataset.go;
-  if (go === 'flip') { flipped = !flipped; render(); }
+  if (go === 'flip') flipBoard();
   else if (go === 'undo') undo();
   else if (go === 'altback') { altLeave(); render(null, true); }
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
@@ -7125,7 +7266,7 @@ function renderReport() {
     <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
     <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
     ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
-      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, sided(r) && r.human === 'b', k.cls)}</span>${clsBadge(k.cls)}</span>
+      <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, mySide() === 'b', k.cls)}</span>${clsBadge(k.cls)}</span>
         <b>${moveNo(k.ply)}</b><span>${CLS[k.cls].name}</span></button>`).join('')}</div>` : ''}
     <div class="an-title">Качество ходов</div>
     <div class="cls-bars">${used.map(c => { const w = side(c, 'w'), b = side(c, 'b'); return `<div>${w[0]}${w[1]}<span>${clsBadge(c)}${CLS[c].name}</span>${b[1]}${b[0]}</div>`; }).join('')}</div>`;
@@ -7754,7 +7895,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); navTo(0); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); navTo(states.length - 1); }
   else if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
-  else if ((e.key === 'f' || e.code === 'KeyF') && !e.metaKey && !e.ctrlKey) { flipped = !flipped; render(); }
+  else if ((e.key === 'f' || e.code === 'KeyF') && !e.metaKey && !e.ctrlKey) flipBoard();
 });
 
 // ---------- Online play through Lichess ----------
@@ -8773,7 +8914,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.30';
+const APP_VERSION = '2026-12-29.31';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
