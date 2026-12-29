@@ -1183,6 +1183,55 @@
   .pz-charts svg { width: 100%; height: auto; display: block; margin-top: 8px; }
   .pz-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 126px; text-align: center; font-size: 12px; color: var(--muted); }
   .pz-days span { display: block; font-weight: 700; color: var(--text); height: 18px; } .pz-days i { display: block; border-radius: 5px; background: var(--card-2); } .pz-days i.on { background: #4fae7b; } .pz-days em { font-style: normal; display: block; margin-top: 5px; white-space: nowrap; font-size: 11.5px; }
+  /* ---------- Coach ---------- */
+  .coach-scene.ch-hero { --tone: #2f5a54; color: #fff; } .ch-hero .vs :is(h2, small) { color: #fff; }
+  .ch-hero .vs h2.ask { font-size: 40px; line-height: 1.08; } .ch-hero .vs .go { margin-top: 20px; } .ch-hero .hero.live { height: 63%; right: 3%; }
+  .ch-run { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 600; font-size: 14px; }
+  .hb-dots { display: inline-flex; gap: 4px; } .hb-dots i { width: 9px; height: 9px; border-radius: 50%; background: #5fc48a; } .hb-dots i.bad { background: #ff7d66; }
+  .ch-run .hb-dots { background: rgba(24,28,27,.82); border-radius: 99px; padding: 6px 9px; }
+  .pz-hero .vs .ch-say { display: none; }
+  .ch-side { display: flex; flex-direction: column; gap: 12px; }
+  .ch-plan { flex: 1; background: var(--card); border-radius: var(--radius); padding: 0 0 18px; display: flex; flex-direction: column; }
+  .ch-task { display: flex; align-items: center; gap: 14px; margin: 0 14px 8px; padding: 13px 14px; border: none; border-radius: 10px; background: var(--card-2); color: var(--text); font-size: 15.5px; text-align: left; cursor: pointer; }
+  .ch-task:hover { filter: brightness(1.12); } .ch-task b { flex: 1; font-weight: 600; } .ch-task svg.i.art { width: 32px; height: 32px; flex: none; }
+  .ch-task span { color: var(--muted); font-weight: 600; white-space: nowrap; } .ch-task.done b { color: var(--muted); } .ch-task.done > svg:last-child { width: 22px; height: 22px; color: var(--win); }
+  .ch-tip { margin: auto 20px 0; padding-top: 12px; color: var(--text-2); line-height: 1.45; } .ch-tip b { display: block; color: var(--text); margin-bottom: 2px; }
+  .act.ch-read { cursor: default; background: var(--card); } .ch-read .tx { flex: 1; } .ch-read .secondary { flex: none; } .ch-read .bar { margin: 8px 0 0; }
+  .ch-habits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 20px 20px; }
+  .ch-habits > .form-empty, #chPhases > .form-empty, #chGood > .form-empty, .ch-diary > .form-empty { padding: 4px 20px 20px; margin: 0; }
+  .ch-habits > .form-empty, .ch-diary > .form-empty { padding: 0; grid-column: 1 / -1; }
+  .hb { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 12px; background: var(--card-2); min-width: 0; }
+  .hb.on { box-shadow: inset 0 0 0 2px var(--accent); }
+  .hb .mini-board { width: 104px; flex: none; border: none; padding: 0; cursor: pointer; } .hb-ic { width: 104px; display: grid; place-items: center; flex: none; } .hb-ic svg.i { width: 52px; height: 52px; }
+  .hb .tx { flex: 1; min-width: 0; } .hb .tx b { display: block; font-size: 17px; line-height: 1.25; } .hb .tx > span:not(.hb-dots) { display: block; color: var(--muted); margin: 4px 0 8px; font-size: 14px; }
+  .hb .secondary { flex: none; white-space: nowrap; background: var(--card); }
+  .ch-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ch-ph { padding: 4px 20px 6px; display: grid; gap: 14px; } .ch-ph > div { display: grid; grid-template-columns: 118px 1fr 34px; align-items: center; gap: 12px; font-weight: 600; }
+  .ch-ph i { height: 12px; border-radius: 6px; background: var(--under); overflow: hidden; } .ch-ph u { display: block; height: 100%; border-radius: 6px; background: #5fc48a; } .ch-ph .low u { background: #f3a14b; } .ch-ph b { text-align: right; font: 700 17px/1 var(--display); }
+  .ch-note { margin: 8px 20px 20px; color: var(--muted); }
+  .ch-good { display: flex; align-items: center; gap: 14px; padding: 6px 20px 10px; } .ch-good:last-child { padding-bottom: 20px; } .ch-good svg.i { width: 36px; height: 36px; flex: none; } .ch-good > svg:not(.art) { padding: 6px; color: var(--win); }
+  .ch-good .tx b, .ch-good .tx span, .ch-day .tx b, .ch-day .tx span { display: block; } .ch-good .tx span { color: var(--muted); font-size: 14px; }
+  .ch-diary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 20px 20px; }
+  .ch-day { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: none; border-radius: 12px; background: var(--card-2); color: var(--text); text-align: left; cursor: pointer; font-size: 15px; min-width: 0; } .ch-day:hover { filter: brightness(1.12); }
+  .ch-day .ava { width: 48px; height: 48px; flex: none; border-radius: 10px; } .ch-day .tx { flex: 1; min-width: 0; } .ch-day .tx span { font-size: 13.5px; color: var(--muted); } .ch-day .tx span.win { color: var(--win); } .ch-day .tx span.loss { color: var(--loss); }
+  .ch-day .ac { font: 700 20px/1 var(--display); text-align: center; } .ch-day .ac small { display: block; font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--muted); margin-top: 3px; }
+  #homeCoach .ava { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .say .talk p { margin: 8px 0 0; }
+  .mt-gear { display: none; }
+  @media (max-width: 1100px) {
+    .nav-item[data-nav="settings"] { display: none; }
+    .mt-gear { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; } .mt-gear svg.i { width: 20px; height: 20px; }
+    .pz-hero.ch-hero .vs { position: relative; inset: auto; padding: 18px; min-height: 440px; transform: none; max-width: none; display: flex; flex-direction: column; align-items: flex-start; z-index: 3; } .pz-hero.ch-hero > .talk { display: none; } .pz-hero.ch-hero .vs h2.ask { font-size: 30px; }
+    .pz-hero.ch-hero .hero { height: 292px; right: -44px; } .pz-hero.ch-hero .hero.coach-pic { height: 130px; right: 18px; bottom: 104px; }
+    .pz-hero.ch-hero .vs .go { margin: auto 0 0; width: 100%; max-width: 440px; } .pz-hero.ch-hero .vs .go .primary { width: 100%; }
+    .pz-hero .vs .talk.ch-say { display: block; position: relative; inset: auto; translate: none; flex: none; width: calc(100% - 190px); max-width: 330px; margin: 22px 0; font-size: 14.5px; font-weight: 500; }
+    .pz-hero .vs .talk.ch-say::before { left: auto; right: -6px; top: 50%; bottom: auto; border-radius: 0 3px 0 0; }
+    .ch-read .tx b { font-size: 18px; }
+    @media (max-width: 350px) { .pz-hero.ch-hero .hero { height: 262px; right: -52px; } .pz-hero .vs .talk.ch-say { width: calc(100% - 138px); padding: 10px; font-size: 13.5px; } .pz-hero.ch-hero .vs h2.ask { font-size: 26px; } }
+    .ch-habits, .ch-two, .ch-diary { grid-template-columns: 1fr; } .ch-two { gap: 14px; }
+    .ch-habits, .ch-diary { padding: 4px 12px 14px; }
+    .hb { gap: 12px; padding: 10px; flex-wrap: wrap; } .hb .mini-board, .hb-ic { width: 84px; } .hb .tx { flex: 1 1 140px; } .hb .secondary { flex: 1 1 100%; }
+  }
   .pz-credit { color: var(--faint); font-size: 12.5px; margin: 0; text-align: center; }
 
   /* solving: the board on the left, the coach and the buttons on the right */
@@ -1686,6 +1735,7 @@
     <button class="nav-item" data-nav="game"><i data-i="pawn"></i>Играть</button>
     <button class="nav-item" data-nav="campaign"><i data-i="road"></i>Кампания</button>
     <button class="nav-item" data-nav="puzzles"><i data-i="target"></i>Задачи</button>
+    <button class="nav-item" data-nav="coach"><i data-i="cap"></i>Тренер</button>
     <button class="nav-item" data-nav="friends"><i data-i="users"></i>Друзья</button>
     <button class="nav-item" data-nav="profile"><i data-i="user"></i>Профиль</button>
     <button class="nav-item" data-nav="settings"><i data-i="settings"></i>Настройки</button>
@@ -1701,6 +1751,7 @@
       <div class="mt-title" id="mtTitle"></div>
       <nav class="steps" id="stepsTop" aria-label="Шаги разбора"></nav>
       <span class="pz-pill mt-pz" id="mtPz"></span>
+      <button class="mt-user mt-gear" data-nav="settings" aria-label="Настройки"><i data-i="settings"></i></button>
       <button class="mt-fr" data-nav="friends" aria-label="Друзья"><i data-i="users"></i></button>
       <button class="mt-user" id="mtUser" data-nav="profile" aria-label="Профиль"></button>
     </header>
@@ -1717,6 +1768,7 @@
           <button class="act sc day" id="homeDay" data-pz="daily"></button>
           <button class="act sc half" id="homeCamp" data-nav="campaign"></button>
           <button class="act sc half" id="homePgn"></button>
+          <button class="act" id="homeCoach" data-nav="coach"></button>
           <button class="act goal" id="homeGoal" data-nav="profile"></button>
         </div>
         <section class="pals-sec" aria-label="Последние партии">
@@ -1915,6 +1967,22 @@
       </div>
     </section>
 
+    <!-- COACH -->
+    <section class="screen hidden" id="screen-coach">
+      <div class="page">
+        <div class="pz-top">
+          <div class="scene coach-scene pz-hero ch-hero" id="chHero"></div>
+          <div class="ch-side" id="chPlan"></div>
+        </div>
+        <div class="card"><div class="card-head"><i data-i="search"></i>Что повторяется</div><div class="ch-habits" id="chHabits"></div></div>
+        <div class="ch-two">
+          <div class="card"><div class="card-head"><i data-i="chart"></i>Точность по ходу партии</div><div id="chPhases"></div></div>
+          <div class="card"><div class="card-head"><i data-i="trophy"></i>Что получается</div><div id="chGood"></div></div>
+        </div>
+        <div class="card"><div class="card-head"><i data-i="book"></i>Дневник тренера</div><div class="ch-diary" id="chDiary"></div></div>
+      </div>
+    </section>
+
     <!-- PROFILE -->
     <section class="screen hidden" id="screen-profile">
       <div class="page">
@@ -2011,7 +2079,7 @@
           <div class="card-head"><i data-i="crown"></i>Тренер</div>
           <div class="set-row" style="flex-wrap:wrap">
             <div id="coachFace"></div>
-            <div class="txt"><div class="t">Тренер</div><div class="d">Объясняет ходы при разборе партий, спокойно и иногда с иронией. Персонаж вымышленный.</div></div>
+            <div class="txt"><div class="t">Тренер</div><div class="d">Коротко объясняет ходы при разборе партий и составляет план занятий. Персонаж вымышленный.</div></div>
           </div>
         </div>
         <div class="card">
@@ -2839,6 +2907,7 @@ const ART = {
   globe: '<circle cx="16" cy="16" r="14" fill="#5ab0ee"/><path d="M16 2a14 14 0 0 1 0 28c5-3.500 7.500-8.300 7.500-14S21 5.500 16 2z" fill="#3483c4"/><path d="M5 11.500c3-1 4.500.5 7 0s2-4 5-4.500 3-2.500 1.500-4.800A14 14 0 0 0 4 9zM14 17c3-1.200 7.500-.5 8.500 2s-2.500 3.500-3.500 6-2 3.500-3.800 3-.7-4-2.200-6S11.500 18 14 17zM26.500 9.500c-2 .8-3.500 2.500-2.500 4s3.500.8 5.800 1.500a14 14 0 0 0-3.300-5.500z" fill="#6fc07a"/>',
   road: '<path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#a4582f" stroke-width="7" stroke-linecap="round"/><path d="M4 30C4 23 13 23 17 20.500S17 14.500 21 12.500" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" stroke-dasharray="2.500 4.500"/><path d="M20.500 3v13" stroke="#fff1d6" stroke-width="2.600" stroke-linecap="round"/><path d="M21 3.200c3-1.700 5.500 1.300 9.500 0v7c-4 1.300-6.500-1.700-9.500 0z" fill="#ef5b4b"/>',
   home: '<path d="M6 15h20v12a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 6 27z" fill="#fff1d6"/><path d="M20 15h6v12a2.500 2.500 0 0 1-2.500 2.500H20z" fill="#e3c998"/><path d="M12.500 29.500v-6.800a3.500 3.500 0 0 1 7 0v6.800z" fill="#a4582f"/><path d="M14.600 3.200a2.200 2.200 0 0 1 2.800 0l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H3.700c-2 0-2.900-2.400-1.400-3.700z" fill="#ff8d5e"/><path d="M16 2.700c.5 0 1 .2 1.400.5l12.300 10.400c1.500 1.300.6 3.700-1.400 3.700H22z" fill="#e0603a"/>',
+  cap: '<path d="M7 14v8c0 2.500 4 4.500 9 4.500s9-2 9-4.500v-8l-9 4.200z" fill="#3a68b4"/><path d="M16 18.200l9-4.200v8c0 2.500-4 4.500-9 4.500z" fill="#2c5394"/><path d="M16 4.800L1.500 11.500 16 18.200l14.500-6.700z" fill="#6aa2f2"/><path d="M16 4.800v13.400l14.500-6.700z" fill="#4f86d8"/><path d="M16 11.500l10.800 2.600v7" fill="none" stroke="#f7c04a" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.300 20.500h3l.9 5.500h-4.800z" fill="#f7c04a"/>',
   pawn: '<path d="M16 17.500 31 24 16 30.500 1 24z" fill="#4d8f68"/><path d="M16 17.500 23.500 20.750 16 24 8.500 20.750zM8.500 27.250 16 24l7.500 3.250L16 30.500z" fill="#f4ecd2"/><path d="M11.800 24.500c-1.600 0-2.300-1.700-1.300-2.900 1.700-2 2.700-4 2.900-7.100h5.200c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900z" fill="#ffd361"/><path d="M16.800 14.500h1.800c.2 3.100 1.200 5.100 2.900 7.100 1 1.200.3 2.900-1.300 2.900h-2.600c.6-3.300.2-6.700-.8-10z" fill="#dc9a28"/><rect x="11.300" y="12.300" width="9.400" height="3.200" rx="1.600" fill="#f0b63c"/><circle cx="16" cy="7.700" r="5.700" fill="#ffd361"/><path d="M18.300 2.500a5.700 5.700 0 0 1-2 10.900 8.500 8.500 0 0 0 2-10.900z" fill="#dc9a28"/><circle cx="13.800" cy="5.700" r="1.500" fill="#fff0bd"/>',
   user: '<path d="M3 29.500C3 22.500 8 19 16 19s13 3.500 13 10.500z" fill="#5ab0ee"/><path d="M20 19.300c5.600.9 9 4.300 9 10.200h-7.500c0-4-.3-7.300-1.500-10.200z" fill="#3483c4"/><path d="M12.500 16h7v4.200a3.500 3.500 0 0 1-7 0z" fill="#e0a273"/><circle cx="16" cy="10.500" r="7.500" fill="#ffd2a4"/><path d="M8.300 11C7 4 12 1.800 16.500 1.800S25.500 4.500 23.700 11c-.8-3-2.200-4.400-4.200-4.700-3 1.500-7 1.700-9.200.7-1 .8-1.700 2-2 4z" fill="#7a4526"/>',
   users: '<path d="M14.500 28C14.500 21.500 17.500 18 23 18s8.500 3.500 8.500 10z" fill="#f08a4b"/><path d="M26 18.400c3.700 1 5.500 4.300 5.500 9.600h-4.300c.1-3.700-.2-6.900-1.200-9.600z" fill="#c9622a"/><circle cx="23" cy="11.500" r="5.700" fill="#ffd2a4"/><path d="M17.200 11.500C16.500 6 20 4.300 23.200 4.300s6.300 2 5.600 7.200c-.7-2-1.800-3-3.300-3.200-2.300 1-6.500.6-8.300 3.200z" fill="#3b2b2b"/><path d="M.5 29.500C.5 22.500 4 19 10.500 19s10 3.500 10 10.500z" fill="#5ab0ee"/><path d="M14 19.400c4.400 1 6.500 4.500 6.500 10.100h-5c.1-3.900-.3-7.300-1.500-10.100z" fill="#3483c4"/><circle cx="10.500" cy="12" r="6.500" fill="#ffd2a4"/><path d="M3.900 12.500C3 6 7 4 10.700 4s7.300 2.300 6.400 8.500c-.8-2.400-2-3.500-3.700-3.800-2.700 1.200-7.400.8-9.500 3.800z" fill="#7a4526"/>',
@@ -4052,7 +4121,8 @@ window.addEventListener('pagehide', saveLive);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveLive(); });
 
 function stopBackground() {
-  aiToken++; anToken++;
+  aiToken++; anToken++; readToken++;
+  reading = null;
   trying = null; alt = null;
   clearLive(); // every caller replaces the current game
   netLeave();
@@ -4557,6 +4627,7 @@ function pzSettle(ok) {
   const entry = { p: q.p, ok, delta: null }, clean = ok && !q.hinted;
   R.log.push(entry);
   P.all++;
+  if (ok && id !== 'day') coachTick('pz', q.p.t);
   if (ok) { P.ok++; P.days[dayNo()] = (P.days[dayNo()] || 0) + 1; for (const d in P.days) if (d < dayNo() - 13) delete P.days[d]; }
   if (id !== 'day') {
     if (R.mode !== 'rush') for (const k of q.p.t) { const h = P.th[k] || (P.th[k] = [0, 0]); h[1]++; if (clean) h[0]++; }
@@ -5278,6 +5349,7 @@ function recordGame(winner, reason) {
     const result = !winner ? 'draw' : winner === game.human ? 'win' : 'loss';
     rec.result = result;
     rec.undone = !!game.undone;
+    if (rec.moves.length >= 10) coachTick('game');
   }
   if (game.mode === 'ai' && game.rated) {
     const result = rec.result;
@@ -5410,6 +5482,281 @@ async function resign() {
 }
 
 // ---------- Review & analysis ----------
+// ---------- The coach remembers: habits across games, one of them at a time ----------
+// t: what the player keeps doing, for «вы» and for «ты»; u: how it is counted; th: puzzle themes that treat it
+const HABIT = {
+  mate: { w: 3.4, th: 'moq', t: ['Попадаете под мат', 'Лезешь под мат'], u: ['угроза мата', 'угрозы мата', 'угроз мата'], tip: ['Перед ходом проверьте все шахи соперника. Их немного, а партию решают они.', 'Перед ходом проверь все шахи соперника. Их немного, а партию решают они.'] },
+  hang: { w: 3, th: 'mh', t: ['Отдаёте фигуры', 'Раздаёшь фигуры'], u: ['отданная фигура', 'отданные фигуры', 'отданных фигур'], tip: ['Перед каждым ходом один вопрос: что соперник заберёт следующим?', 'Перед каждым ходом один вопрос: что у тебя сейчас заберут?'] },
+  fork: { w: 3, th: 'a', t: ['Попадаете под вилку', 'Лезешь под вилку'], u: ['вилка', 'вилки', 'вилок'], tip: ['Следите за конями соперника: куда они прыгнут следующим ходом и кого достанут?', 'Следи за конями соперника: куда они прыгнут следующим ходом и кого достанут?'] },
+  slip: { w: 2.6, th: 'ty', t: ['Не доводите выигрыш', 'Не доводишь выигрыш'], u: ['упущенный выигрыш', 'упущенных выигрыша', 'упущенных выигрышей'], tip: ['Когда вы впереди, меняйте фигуры, а пешки берегите. Чем меньше фигур, тем проще выиграть.', 'Когда ты впереди, меняй фигуры, а пешки береги. Чем меньше фигур, тем проще выиграть.'] },
+  gift: { w: 2.2, th: 'hj', t: ['Не берёте то, что отдают', 'Не берёшь то, что отдают'], u: ['упущенная фигура', 'упущенные фигуры', 'упущенных фигур'], tip: ['После хода соперника сначала посмотрите, что он оставил без защиты.', 'После хода соперника сначала глянь, что он оставил без защиты.'] },
+  missMate: { w: 2.2, th: 'no', t: ['Не замечаете мат', 'Не замечаешь мат'], u: ['упущенный мат', 'упущенных мата', 'упущенных матов'], tip: ['Король соперника открыт? Переберите все шахи до одного.', 'Король соперника открыт? Перебери все шахи до одного.'] },
+  missFork: { w: 1.8, th: 'a', t: ['Не видите свои вилки', 'Не видишь свои вилки'], u: ['упущенная вилка', 'упущенные вилки', 'упущенных вилок'], tip: ['Две фигуры соперника без защиты? Ищите ход, который достанет обе.', 'Две фигуры соперника без защиты? Ищи ход, который достанет обе.'] },
+  time: { w: 2, th: 'nh', t: ['Не успеваете по времени', 'Не успеваешь по времени'], u: ['партия на флажке', 'партии на флажке', 'партий на флажке'], tip: ['Возьмите контроль с добавлением секунд: он прощает долгие раздумья.', 'Возьми контроль с добавлением секунд: он прощает долгие раздумья.'] },
+  pawn: { w: .6, th: 'ms', t: ['Теряете пешки', 'Теряешь пешки'], u: ['отданная пешка', 'отданные пешки', 'отданных пешек'], tip: ['Пешка тоже материал. Прежде чем уйти фигурой, посмотрите, кого она защищала.', 'Пешка тоже материал. Прежде чем уйти фигурой, глянь, кого она защищала.'] },
+  plan: { w: .3, th: 'l', t: ['Ошибаетесь в спокойных позициях', 'Плывёшь в спокойных позициях'], u: ['неудачный ход', 'неудачных хода', 'неудачных ходов'], tip: ['Нечего бить и нечем угрожать? Найдите свою самую плохую фигуру и улучшите её.', 'Нечего бить и нечем угрожать? Найди свою самую плохую фигуру и улучши её.'] },
+};
+const PHASES = [['o', 'Дебют'], ['m', 'Середина игры'], ['e', 'Концовка']];
+const vy = pair => pair[0];
+const low = s => s[0].toLowerCase() + s.slice(1);
+const gamePhase = (s, k) => (s.board.reduce((v, p) => v + (p && p[1] !== 'P' ? VAL[p[1]] : 0), 0) <= 2700 ? 'e' : k < 20 ? 'o' : 'm');
+function replayMoves(ucis) {
+  const st = [initialState()], mv = [];
+  for (const u of ucis) {
+    const m = legalMoves(st[st.length - 1]).find(x => uci(x) === u);
+    if (!m) break;
+    mv.push(m); st.push(applyMove(st[st.length - 1], m));
+  }
+  return { st, mv };
+}
+// what went wrong at ply k + 1, read off the board: the punishment first, then the missed chance
+function errorKind(st, an, k) {
+  const s = st[k], ns = st[k + 1], me = s.turn;
+  if (mateFor(an.ev[k], me)) return ['missMate'];
+  if (mateFor(an.ev[k + 1], opp(me))) return ['mate'];
+  const r = legalMoves(ns).find(x => uci(x) === an.best[k + 1]), b = legalMoves(s).find(x => uci(x) === an.best[k]);
+  if (r && hits(ns, r).length > 1) return ['fork', r.promo || r.piece[1]];
+  const lost = r && r.captured ? captureResult(ns, r, s, null).net : 0;
+  if (lost >= 160) return ['hang', r.captured[1]];
+  if (b && b.captured && captureResult(s, b, k ? st[k - 1] : null, null).net >= 160) return ['gift', b.captured[1]];
+  if (b && hits(s, b).length > 1) return ['missFork', b.promo || b.piece[1]];
+  if (lost >= 90) return ['pawn'];
+  return ['plan'];
+}
+// a game against a bot in a few numbers; kept with the game, so it is worked out once
+function gameFacts(rec) {
+  const an = rec.analysis;
+  if (rec.facts && rec.facts.v === 4) return rec.facts;
+  if (rec.mode !== 'ai' || rec.imported || !an || !(an.v >= 2) || !an.ev || an.ev.length !== rec.moves.length + 1) return null;
+  const { st, mv } = replayMoves(rec.moves);
+  if (st.length !== an.ev.length) return null;
+  const me = rec.human, c = classifyGame(st, mv, an, recElo(rec)), ph = { o: [0, 0], m: [0, 0], e: [0, 0] }, err = [];
+  let ahead = -1, slip = -1, worst = 0;
+  c.moves.forEach((m, k) => {
+    if (m.col !== me) return;
+    const p = gamePhase(st[k], k);
+    ph[p][0] += m.acc; ph[p][1]++;
+    if (povCp(an.ev[k], me) >= 300) ahead = k;
+    if (!ERR.includes(m.cls) || !an.best[k] || an.best[k] === uci(mv[k])) return;
+    const [t, x] = errorKind(st, an, k);
+    err.push({ k, t, x, p, l: Math.round(m.loss) });
+    if (ahead >= 0 && m.before >= 70 && m.loss > worst) { worst = m.loss; slip = k; }
+  });
+  const lostWin = rec.result !== 'win' && ahead >= 0;
+  return (rec.facts = { v: 4, acc: +c.acc[me].toFixed(1), ph: Object.fromEntries(Object.entries(ph).map(([k, [a, n]]) => [k, [Math.round(a), n]])), err,
+    slip: lostWin ? slip : -1, slipped: lostWin, time: rec.result === 'loss' && /^время/.test(rec.reason) });
+}
+const COACH_GAMES = 12; // how far back his memory of habits goes
+const ownGames = () => profile.games.filter(g => g.mode === 'ai' && !g.imported && g.moves.length >= 10);
+const readGames = () => ownGames().slice(0, 30).map(rec => ({ rec, f: gameFacts(rec) })).filter(x => x.f);
+const factsLeft = () => ownGames().slice(0, 30).filter(g => g.analysis && !(g.facts && g.facts.v === 4) && g.factsTried !== 4);
+let factsOn = false;
+function readLater() {
+  if (factsOn) return;
+  factsOn = true;
+  setTimeout(function step() {
+    const g = factsLeft()[0];
+    if (g) { g.factsTried = 4; gameFacts(g); setTimeout(step, 40); return; }
+    factsOn = false; saveProfile();
+    if (screen === 'home') renderHomeCoach();
+  }, 300);
+}
+const unreadGames = () => ownGames().slice(0, 10).filter(g => !gameFacts(g));
+const countOf = (f, k) => (k === 'slip' ? +f.slipped : k === 'time' ? +f.time : f.err.filter(e => e.t === k).length);
+const shareOf = (list, k) => (list.length ? list.filter(x => countOf(x.f, k)).length / list.length : 0);
+function habits(list = readGames().slice(0, COACH_GAMES)) {
+  return Object.keys(HABIT).map(k => {
+    const per = list.map(x => countOf(x.f, k)), games = per.filter(Boolean).length;
+    return { k, per, games, n: per.reduce((a, b) => a + b, 0), score: HABIT[k].w * per.reduce((a, b, i) => a + Math.min(b, 3) * Math.pow(.9, i), 0) };
+  }).filter(h => h.games >= (list.length < 3 ? 1 : 2)).sort((a, b) => b.score - a.score);
+}
+const coachP = () => (profile.coach = Object.assign({ focus: null, won: [], day: null }, profile.coach));
+// he holds on to one habit until it fades, then takes the next one
+function coachThink() {
+  const C = coachP(), list = readGames(), top = habits(), F = C.focus;
+  if (F) {
+    const fresh = list.filter(x => x.rec.date > F.ts), share = shareOf(fresh, F.k), rival = top.find(h => h.k !== F.k), mine = top.find(h => h.k === F.k);
+    if (fresh.length >= 5 && share <= F.share / 2) { C.won = [{ k: F.k, ts: Date.now(), from: F.share, to: share }, ...C.won.filter(w => w.k !== F.k)].slice(0, 12); C.focus = null; }
+    else if (!list.length || (fresh.length >= 6 && rival && rival.score > 2 * (mine ? mine.score : 0))) C.focus = null;
+  }
+  if (!C.focus) {
+    const next = top.find(h => h.per.slice(0, 5).some(Boolean) && !C.won.some(w => w.k === h.k && shareOf(list.filter(x => x.rec.date > w.ts), h.k) <= w.from / 2));
+    if (next) C.focus = { k: next.k, ts: Date.now(), share: shareOf(list.slice(0, 10), next.k) };
+  }
+  const d = dayNo();
+  if (!C.day || C.day.d !== d || C.day.k !== (C.focus ? C.focus.k : null)) {
+    const same = C.day && C.day.d === d ? C.day : {}, th = C.focus ? HABIT[C.focus.k].th : '';
+    C.day = { d, k: C.focus ? C.focus.k : null, th: th ? th[d % th.length] : null, pz: same.pz || 0, own: same.own || 0, game: same.game || 0 };
+  }
+  return { C, list, top };
+}
+function coachTick(what, theme) {
+  const D = coachThink().C.day;
+  if (what === 'pz' && D.th && !theme.includes(D.th)) return;
+  D[what]++;
+}
+// positions from the player's own games where it went wrong; the ones still unsolved first
+function ownErrors(kind, n) {
+  const all = readGames().flatMap(({ rec, f }) => (kind === 'slip' ? (f.slip >= 0 ? [{ k: f.slip }] : []) : f.err.filter(e => !kind || e.t === kind)).map(e => ({ rec, k: e.k, w: e.t ? HABIT[e.t].w : 0, ok: (rec.solved || []).includes(e.k + 1) })));
+  return all.filter(e => !e.ok).sort((a, b) => (kind ? 0 : b.w - a.w)).slice(0, n);
+}
+const todayTasks = C => {
+  const D = C.day, own = ownErrors(D.k, 9).length + D.own || ownErrors(null, 9).length + D.own;
+  return [
+    { go: 'pz', ic: 'target', t: D.th ? `Задачи: ${low(THEME[D.th][0])}` : 'Пять задач по уровню', n: Math.min(5, D.pz), of: 5 },
+    ...(own ? [{ go: 'own', ic: 'history', t: 'Переиграть свои ошибки', n: Math.min(3, own, D.own), of: Math.min(3, own) }] : []),
+    { go: 'game', ic: 'pawn', t: 'Сыграть партию', n: Math.min(1, D.game), of: 1 },
+  ];
+};
+
+const COACH_TALK = { // facts only: what repeats, how often, what changed
+  fresh: 'Сыграйте партию с компьютером. Я разберу её и составлю план занятий.', unread: n => `${nWord(n, 'партия', 'партии', 'партий')} без разбора. Разберём ${n === 1 ? 'её' : 'их'}, и я найду ошибки, которые повторяются.`,
+  focus: 'Эту ошибку исправляем первой. План на сегодня составлен под неё.', better: (a, b) => `Раньше эта ошибка была в ${a}% партий, теперь в ${b}%. Продолжайте по плану.`,
+  clean: 'Повторяющихся ошибок нет. Можно взять соперника сильнее.', done: 'План на сегодня выполнен. Завтра будет новый.', won: t => `Ошибка «${t}» больше не повторяется. Переходим к следующей.`,
+  again: (o, t) => `${o} партия подряд, где вы ${t}. Такие позиции можно переиграть на странице «Тренер».`, gone: t => `Ошибка «${t}» в этой партии не повторилась.`,
+};
+const NTH = ['', '', 'Вторая', 'Третья', 'Четвёртая', 'Пятая', 'Шестая', 'Седьмая', 'Восьмая', 'Девятая', 'Десятая'];
+// one line about earlier games for the review of this one
+function coachRecall(rec) {
+  const all = readGames(), i = all.findIndex(x => x.rec === rec);
+  if (i < 0 || i + 1 >= all.length) return '';
+  const T = COACH_TALK, run = k => { let n = 0; while (i + n < all.length && countOf(all[i + n].f, k)) n++; return n; };
+  const top = Object.keys(HABIT).filter(k => k !== 'plan').map(k => [k, run(k)]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1] || HABIT[b[0]].w - HABIT[a[0]].w)[0];
+  if (top) return T.again(NTH[top[1]] || top[1] + '-я', low(vy(HABIT[top[0]].t)));
+  const F = coachP().focus, before = all.slice(i + 1, i + 6);
+  return F && before.length > 1 && !countOf(all[i].f, F.k) && shareOf(before, F.k) >= .5 ? T.gone(vy(HABIT[F.k].t)) : '';
+}
+
+// ----- reading games he has not seen -----
+let reading = null, readToken = 0; // { i, n, done, total, failed }
+async function coachRead() {
+  const list = unreadGames();
+  if ((reading && !reading.failed) || !list.length) return;
+  const tok = ++readToken, on = () => tok === readToken;
+  reading = { i: 0, n: list.length, done: 0, total: 1 };
+  if (SF.state === 'failed') SF.retry(); else SF.init();
+  paintReading();
+  try {
+    for (const rec of list) {
+      const { st, mv } = replayMoves(rec.moves);
+      reading.done = 0; reading.total = st.length;
+      if (!(await analyseGame(rec, st, mv, () => on() && profile.games.includes(rec), n => { reading.done = n; paintReading(); }))) { if (on()) reading = null; return; }
+      if (!on()) return;
+      reading.i++;
+      gameFacts(rec); saveProfile();
+      toastAwards(giveAwards(rec));
+    }
+    reading = null;
+  } catch (e) {
+    if (!on()) return;
+    reading.failed = true;
+  }
+  if (screen === 'coach') renderCoach(); else if (screen === 'home') renderHomeCoach();
+}
+const readingNow = () => (reading && !reading.failed ? `Партия ${reading.i + 1} из ${reading.n}` : '');
+function paintReading() {
+  const el = $('chRead');
+  if (screen !== 'coach' || !el || !el.querySelector('.bar')) { if (screen === 'coach') renderCoach(); return; }
+  el.querySelector('span span').textContent = readingNow();
+  el.querySelector('.bar div').style.width = reading.done / reading.total * 100 + '%';
+}
+
+// ----- playing own mistakes over again, one game after another -----
+let coachRun = null; // { list: [{ rec, k }], i }
+async function coachPlay(list) {
+  if (!list.length || !(await confirmAbandon())) return;
+  coachRun = { list, i: 0 };
+  coachStep();
+}
+function coachStep() {
+  const R = coachRun, it = R && R.list[R.i];
+  if (!it) { coachRun = null; showScreen('coach'); return; }
+  openReview(it.rec);
+  coachRun = R; reviewTab = 'train';
+  startTry(it.k, 'coach');
+}
+
+// ----- his page -----
+function coachMessage(X = coachThink()) {
+  const T = COACH_TALK, { C, list, top } = X, unread = unreadGames().length, F = C.focus, w = C.won[0];
+  if (!list.length) return unread ? T.unread(unread) : T.fresh;
+  if (F) {
+    const h = top.find(x => x.k === F.k), fresh = list.filter(x => x.rec.date > F.ts), now = shareOf(fresh, F.k);
+    if (w && Date.now() - w.ts < 3 * 864e5 && !fresh.length) return T.won(vy(HABIT[w.k].t));
+    if (todayTasks(C).every(t => t.n >= t.of)) return T.done;
+    if (fresh.length >= 3 && now < F.share) return T.better(Math.round(F.share * 100), Math.round(now * 100));
+    if (h) return T.focus;
+  }
+  return T.clean;
+}
+const habitDots = per => `<span class="hb-dots" aria-hidden="true">${per.slice(0, 10).map(n => `<i class="${n ? 'bad' : 'ok'}"></i>`).reverse().join('')}</span>`;
+function renderCoach() {
+  const X = coachThink(), { C, list, top } = X, F = C.focus, unread = unreadGames(), tasks = todayTasks(C), next = tasks.find(t => (list.length ? t.n < t.of : t.go === 'game')), msg = coachMessage(X); // before the first game there is nothing to train on
+  const now = F && top.find(h => h.k === F.k), mood = !list.length ? '' : next ? '' : 'happy';
+  $('chHero').innerHTML = `${PLACE('coach')}<div class="hero ${prefs.coachPhoto ? 'coach-pic' : 'live ' + mood}">${prefs.coachPhoto ? '' : coachArt(mood)}</div>
+    <div class="vs"><small>${F ? 'Над чем работаем' : 'Ваш тренер'}</small><h2 class="ask">${F ? vy(HABIT[F.k].t) : list.length ? 'Ошибки не повторяются' : unread.length ? 'Начнём с разбора' : 'Начнём с партии'}</h2>
+      ${now ? `<div class="ch-run">${habitDots(now.per)}<span>${now.games} из ${nWord(now.per.length, 'партии', 'партий', 'партий')}</span></div>` : ''}
+      <div class="talk ch-say">${msg}</div>
+      <div class="go">${!list.length && unread.length ? `<button class="primary big" data-coach="read" ${reading && !reading.failed ? 'disabled' : ''}>${icon('eye')}Разобрать</button>`
+        : `<button class="primary big" data-coach="${next ? next.go : 'game'}">${icon('play')}${next && next.go !== 'game' ? 'Тренироваться' : 'Играть'}</button>`}</div></div>
+    <div class="talk">${msg}</div>`;
+  const fail = reading && reading.failed;
+  $('chPlan').innerHTML = `<div class="ch-plan"><div class="card-head">${icon('calendar')}План на сегодня</div>${tasks.map(t => `<button class="ch-task${t.n >= t.of ? ' done' : ''}" data-coach="${t.go}">${icon(t.ic)}<b>${t.t}</b>${t.n >= t.of ? icon('check') : `<span>${t.n} из ${t.of}</span>`}</button>`).join('')}
+      ${F ? `<p class="ch-tip"><b>Правило</b>${vy(HABIT[F.k].tip)}</p>` : ''}</div>` +
+    (unread.length || reading ? `<div class="act ch-read" id="chRead">${icon('search')}<span class="tx"><b>${reading && !fail ? 'Разбираю ваши партии' : nWord(unread.length, 'новая партия', 'новые партии', 'новых партий')}</b><span>${reading && !fail ? readingNow() : fail ? 'Движок не загрузился. Проверьте интернет' : unread.length === 1 ? 'Ещё не разобрана' : 'Ещё не разобраны'}</span>${reading && !fail ? `<div class="bar"><div style="width:${reading.done / reading.total * 100}%"></div></div>` : ''}</span>
+      ${reading && !fail ? '' : `<button class="secondary" data-coach="read">${fail ? 'Повторить' : 'Разобрать'}</button>`}</div>` : '');
+  $('chHabits').innerHTML = top.length ? top.slice(0, 4).map(h => {
+    const ex = ownErrors(h.k, 6), it = ex[0], g = it && replayMoves(it.rec.moves.slice(0, it.k + 1));
+    return `<div class="hb${F && F.k === h.k ? ' on' : ''}">${it ? `<button class="mini-board" data-coach="habit" data-k="${h.k}" aria-label="Переиграть позиции: ${low(vy(HABIT[h.k].t))}">${miniBoardHTML(g.st[it.k + 1], g.mv[it.k], it.rec.human === 'b')}</button>` : `<span class="hb-ic">${icon(h.k === 'time' ? 'clock' : 'check')}</span>`}
+      <div class="tx"><b>${vy(HABIT[h.k].t)}</b><span>${h.n > h.games ? nWord(h.n, ...HABIT[h.k].u) + ' ' : ''}${h.n > h.games ? 'в' : 'В'} ${nWord(h.games, 'партии', 'партиях', 'партиях')} из ${h.per.length}</span>${habitDots(h.per)}</div>
+      ${ex.length ? `<button class="secondary" data-coach="habit" data-k="${h.k}">Переиграть ${ex.length}</button>` : ''}</div>`;
+  }).join('') : `<p class="form-empty">${list.length ? 'Пока ни одна ошибка не повторилась дважды.' : 'После разбора первых партий здесь появится то, что повторяется из игры в игру.'}</p>`;
+  const recent = list.slice(0, COACH_GAMES), sum = p => recent.reduce((a, x) => [a[0] + x.f.ph[p][0], a[1] + x.f.ph[p][1]], [0, 0]);
+  const ph = PHASES.map(([p, name]) => { const [a, n] = sum(p); return [name, n >= 5 ? a / n : null]; }), known = ph.filter(x => x[1] != null), low1 = known.length > 1 ? known.reduce((a, b) => (b[1] < a[1] ? b : a)) : null, weak = low1 && Math.max(...known.map(x => x[1])) - low1[1] >= 3 ? low1 : null;
+  const good = strongSides(list), high = known.length > 1 ? known.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
+  if (weak && good.length < 3) good.push(['chart', high[0], `Самая точная часть партий: ${Math.round(high[1])}`]);
+  $('chPhases').innerHTML = known.length ? `<div class="ch-ph">${ph.map(([name, v]) => `<div class="${weak && weak[0] === name ? 'low' : ''}"><span>${name}</span><i><u style="width:${v || 0}%"></u></i><b>${v == null ? '—' : Math.round(v)}</b></div>`).join('')}</div>
+    ${weak ? `<p class="ch-note">Слабее всего ${{ Дебют: 'дебют', 'Середина игры': 'середина игры', Концовка: 'концовка' }[weak[0]]}.</p>` : ''}` : '<p class="form-empty">Точность в дебюте, в середине игры и в концовке. Появится после первых разборов.</p>';
+  $('chGood').innerHTML = good.length ? good.map(([ic, t, s]) => `<div class="ch-good">${icon(ic)}<span class="tx"><b>${t}</b><span>${s}</span></span></div>`).join('') : `<p class="form-empty">${list.length < 3 ? 'Сильные стороны появятся после трёх разобранных партий.' : 'Пока ничего не выделяется.'}</p>`;
+  $('chDiary').innerHTML = list.length ? list.slice(0, 6).map(({ rec, f }) => {
+    const c = {}; f.err.forEach(e => (c[e.t] = (c[e.t] || 0) + 1));
+    const w = Object.keys(c).sort((a, b) => (a === 'plan') - (b === 'plan') || HABIT[b].w * c[b] - HABIT[a].w * c[a])[0], r = resultInfo(rec);
+    return `<button class="ch-day" data-coach="open" data-id="${rec.id}">${botAvatar(rec.level)}<span class="tx"><b>${f.slipped ? 'Упущен выигрыш' : w ? nWord(c[w], ...HABIT[w].u) : 'Без серьёзных ошибок'}</b><span class="${r.cls}">${r.text}, ${fmtDate(rec.date, 'long')}</span></span><span class="ac">${Math.round(f.acc)}<small>точность</small></span></button>`;
+  }).join('') : '<p class="form-empty">Здесь будет короткая запись о каждой партии.</p>';
+  saveProfile();
+}
+function strongSides(list) {
+  const out = [], C = coachP(), th = pzP().th, five = list.slice(0, 5), old = list.slice(5, 10), avg = l => l.reduce((a, x) => a + x.f.acc, 0) / l.length;
+  if (C.won[0]) out.push(['trophy', `«${vy(HABIT[C.won[0].k].t)}»: исправлено`, `Раньше было в ${Math.round(C.won[0].from * 100)}% партий`]);
+  if (old.length >= 3 && avg(five) - avg(old) >= 2) out.push(['trend', 'Точность растёт', `${Math.round(avg(old))} → ${Math.round(avg(five))} за последние партии`]);
+  const best = Object.keys(th).filter(k => THEME[k] && th[k][1] >= 5 && th[k][0] / th[k][1] >= .75).sort((a, b) => th[b][0] / th[b][1] - th[a][0] / th[a][1])[0];
+  if (best) out.push(['target', THEME[best][0], `В задачах решено ${th[best][0]} из ${th[best][1]}`]);
+  const near = list.slice(0, 6);
+  if (near.length >= 3) for (const [k, ic, t] of [['mate', 'crown', 'Король в безопасности'], ['hang', 'check', 'Фигуры под защитой'], ['fork', 'check', 'Вы не попадаете под вилки'], ['slip', 'flag', 'Выигрыш доводится до конца']]) {
+    if (out.length < 3 && !(C.won[0] && C.won[0].k === k) && !near.some(x => countOf(x.f, k)) && (k !== 'slip' || near.filter(x => x.rec.result === 'win').length > 1)) out.push([ic, t, `Ни одного промаха в ${near.length} партиях`]);
+  }
+  return out.slice(0, 3);
+}
+function renderHomeCoach() {
+  if (factsLeft().length) {
+    $('homeCoach').innerHTML = `${coachAvatar()}<span class="tx"><b>${COACH_NAME}</b><span>Находит повторяющиеся ошибки и составляет план</span></span>${icon('chevR')}`;
+    readLater(); return;
+  }
+  const X = coachThink(), F = X.C.focus, left = todayTasks(X.C).filter(t => t.n < t.of).length;
+  $('homeCoach').innerHTML = `${coachAvatar(left ? '' : 'happy')}<span class="tx"><b>${COACH_NAME}</b><span>${readingNow() ? 'Разбирает ваши партии' : F ? (left ? `«${vy(HABIT[F.k].t)}»: ${nWord(left, 'задание', 'задания', 'заданий')} на сегодня` : 'План на сегодня выполнен') : X.list.length ? 'План на сегодня готов' : 'Находит повторяющиеся ошибки и составляет план'}</span></span>${icon('chevR')}`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-coach]');
+  if (!b || b.disabled) return;
+  const go = b.dataset.coach, D = coachThink().C.day;
+  if (go === 'read') coachRead();
+  else if (go === 'pz') { if (D.th) pzOpen('theme', { theme: D.th }); else if (pzP().r == null) showScreen('puzzles'); else pzOpen('level'); }
+  else if (go === 'own') { const l = ownErrors(D.k, 3); coachPlay(l.length ? l : ownErrors(null, 3)); }
+  else if (go === 'habit') coachPlay(ownErrors(b.dataset.k, 6));
+  else if (go === 'open') { const g = profile.games.find(x => String(x.id) === b.dataset.id); if (g && (await confirmAbandon())) openReview(g); }
+  else if (go === 'game') { if (gameInProgress()) showScreen('game'); else { setupOpts.level = nextRival(); enterSetup('ai'); } }
+});
+
 // where the analysis was opened from: "back" leads there again, to the same place of the page
 let reviewFrom = { to: 'home', y: 0 };
 function closeReview() {
@@ -5427,6 +5774,7 @@ function closeReview() {
 function openReview(rec) {
   if (screen !== 'game') reviewFrom = { to: screen, y: window.scrollY };
   else if (phase !== 'review') reviewFrom = { to: game && game.camp ? 'campaign' : 'home', y: 0 }; // straight after a game
+  coachRun = null;
   stopBackground();
   phase = 'review';
   reviewRecord = rec;
@@ -5698,6 +6046,7 @@ async function runAnalysis(rec) {
   }
   anView = classifyGame(states, history.map(h => h.move), rec.analysis, recElo(rec));
   toastAwards(giveAwards(rec));
+  coachThink();
   saveProfile();
   anState = { status: 'done', done: n, total: n };
   sound('done');
@@ -6198,6 +6547,7 @@ async function answerTry(m, dragged) {
     const b = bestMoveSAN(t.k);
     t.done = true; t.good = true;
     t.text = u === an.best[t.k] ? whyGood(t.k) : `Этот ход тоже хорош. Движок выбрал бы <b class="san">${figurine(b.san, col)}</b>.`;
+    if (!solvedPlies().includes(t.k + 1)) coachTick('own');
     reviewRecord.solved = [...new Set([...solvedPlies(), t.k + 1])];
     saveProfile();
     sound('done', .15);
@@ -6222,6 +6572,12 @@ function revealTry() {
 
 const chance = m => [Math.round(m.before), Math.round(m.after)];
 // everything a step says about the current position: one source for the side panel and for the phone
+function tryView(kicker, next) { // looking for a better move than the one played
+  const t = trying, k = t.k, side = states[k].turn === 'w' ? 'белых' : 'чёрных';
+  if (t.done) return { kicker, cls: 'best', mood: t.good ? 'happy' : '', title: t.good ? 'Верно!' : `Лучше было ${figurine(bestMoveSAN(k).san, sideOf(k))}`, text: t.text, acts: [[...next, 1]] };
+  return { kicker, mood: t.busy ? '' : t.shown ? 'sad' : '', title: `Найдите ход ${side}`, text: t.busy ? 'Проверяю…' : t.text || `В партии было <b class="san">${figurine(history[k].san, sideOf(k))}</b>. ${errWords(k)}`,
+    acts: [['hint', 'Подсказка'], ['reveal', 'Показать ответ']] };
+}
 // the last move known to theory: the name of the opening and how it goes in the player's own games
 function openingCard(k) {
   const next = anView.moves[k + 1], on = openingName(k + 1);
@@ -6240,6 +6596,10 @@ function stepView() {
     const drawn = drawnAt(states, vi);
     return { cls: m.cls, opp: !own, mood: mate ? (own ? 'soft' : '') : drawn ? '' : undefined, title: drawn ? `${san} — ничья` : card ? `${san} — конец теории` : `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
   }
+  if (trying && trying.origin === 'coach' && coachRun) {
+    const R = coachRun, last = R.i === R.list.length - 1;
+    return tryView(`Ошибка ${R.i + 1} из ${R.list.length}`, ['cnext', last ? 'К тренеру' : 'Дальше']);
+  }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
   if (!list.length) {
     return { mood: 'happy', title: train ? 'Тренировать нечего' : 'Ровная партия', text: train ? 'В этой партии нет ошибок, которые стоит переиграть.' : 'Ни одной серьёзной ошибки. Можно спокойно пролистать все ходы.', acts: [['moves', 'Все ходы', 1]] };
@@ -6252,12 +6612,7 @@ function stepView() {
   const i = train ? trainIdx : momentIdx, m = list[i], k = m.ply - 1, last = i === list.length - 1;
   const kicker = `${train ? 'Задача' : 'Момент'} ${i + 1} из ${list.length}`;
   const next = train ? ['tnext', last ? 'Закончить' : 'Дальше'] : ['next', !last ? 'Дальше' : trainList().length ? 'К тренировке' : 'Все ходы'];
-  if (trying) {
-    const t = trying, side = states[k].turn === 'w' ? 'белых' : 'чёрных';
-    if (t.done) return { kicker, cls: 'best', mood: t.good ? 'happy' : '', title: t.good ? 'Верно!' : `Лучше было ${figurine(bestMoveSAN(k).san, sideOf(k))}`, text: t.text, acts: [[...next, 1]] };
-    return { kicker, mood: t.busy ? '' : t.shown ? 'sad' : '', title: `Найдите ход ${side}`, text: t.busy ? 'Проверяю…' : t.text || `В партии было <b class="san">${figurine(history[k].san, sideOf(k))}</b>. ${errWords(k)}`,
-      acts: [['hint', 'Подсказка'], ['reveal', 'Показать ответ']] };
-  }
+  if (trying) return tryView(kicker, next);
   if (!ERR.includes(m.cls)) return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: coachLine(k), acts: [[...next, 1]] };
   if (momentMode === 'answer') return { kicker, cls: 'best', title: `Лучше было ${figurine(bestMoveSAN(k).san, sideOf(k))}`, text: whyGood(k), chance: [Math.round(m.after), Math.round(m.before)], acts: [[...next, 1], ['look', 'Назад к ошибке']] };
   return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: coachLead(k) + errWords(k), chance: chance(m),
@@ -6280,6 +6635,7 @@ document.addEventListener('click', e => {
   else if (go === 'answer') { leaveTry(); momentMode = 'answer'; viewIdx = keyMoments()[momentIdx].ply - 1; render(); }
   else if (go === 'look') showMoment(momentIdx);
   else if (go === 'next') { if (momentIdx < keyMoments().length - 1) showMoment(momentIdx + 1); else setStep(trainList().length ? 'train' : 'moves'); }
+  else if (go === 'cnext') { if (coachRun) { coachRun.i++; coachStep(); } }
   else if (go === 'tnext') { trainIdx++; showTask(); }
   else if (go === 'again') { reviewRecord.solved = []; saveProfile(); trainIdx = 0; showTask(); }
   else if (go === 'rematch') startGame(rematchCfg(reviewRecord));
@@ -6781,7 +7137,7 @@ function setTopTitle() {
   const t = screen === 'game'
     ? (phase === 'setup' ? 'Новая игра' : phase === 'review' ? 'Анализ партии'
       : game.mode === 'ai' ? `${botOf(game.level).name} · ${botOf(game.level).rating}` : game.mode === 'net' ? 'Игра онлайн' : 'Игра вдвоём')
-    : { home: 'Roque Chess', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', profile: 'Профиль', awards: 'Награды', stats: 'Статистика', friends: 'Друзья', friend: 'Профиль игрока', settings: 'Настройки' }[screen];
+    : { home: 'Roque Chess', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', coach: 'Тренер', profile: 'Профиль', awards: 'Награды', stats: 'Статистика', friends: 'Друзья', friend: 'Профиль игрока', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
   const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'stats', 'friend'].includes(screen); // no bar here, only the logo
@@ -7211,12 +7567,12 @@ function renderReport() {
       <div><div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div></div>`;
   };
   const perf = anView.perf && (anView.perf.w || anView.perf.b) ? anView.perf : null;
-  const keys = keyMoments(), used = CLS_ORDER.filter(c => cnt.w[c] || cnt.b[c]), most = Math.max(1, ...used.map(c => Math.max(cnt.w[c] || 0, cnt.b[c] || 0)));
+  const recall = coachRecall(r), keys = keyMoments(), used = CLS_ORDER.filter(c => cnt.w[c] || cnt.b[c]), most = Math.max(1, ...used.map(c => Math.max(cnt.w[c] || 0, cnt.b[c] || 0)));
   const side = (c, col) => { const v = cnt[col][c] || 0; return [`<b class="${v ? '' : 'nil'}">${v}</b>`, `<i class="${col}"><u style="width:${v / most * 100}%;background:${CLS[c].color}"></u></i>`]; };
   rep.innerHTML = `
     <div class="scene rep-scene tone-${ai ? r.level : 0}${ai ? '' : ' duo'}">${scene}${head}</div>
     <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}${perf ? `<div class="perf"><b>${perf.w || '—'}</b><span>Примерный рейтинг за&nbsp;партию</span><b>${perf.b || '—'}</b></div>` : ''}</div>
-    <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
+    <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}${recall ? `<p>${recall}</p>` : ''}</div></div>
     ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
       <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, mySide() === 'b', k.cls)}</span>${clsBadge(k.cls)}</span>
         <b>${moveNo(k.ply)}</b><span>${CLS[k.cls].name}</span></button>`).join('')}</div>` : ''}
@@ -7304,7 +7660,7 @@ function showScreen(name) {
   screen = name;
   if (left === 'solve' && name !== 'solve') pzStop();
   if (left === 'friend' && name !== 'friend') frSeen();
-  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'profile', 'awards', 'stats', 'friends', 'friend', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
+  for (const n of ['home', 'campaign', 'game', 'puzzles', 'solve', 'coach', 'profile', 'awards', 'stats', 'friends', 'friend', 'settings']) $('screen-' + n).classList.toggle('hidden', n !== name);
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === (name === 'solve' ? 'puzzles' : name === 'awards' ? 'profile' : name === 'stats' ? 'home' : name === 'friend' ? 'friends' : name)));
   if (name === 'home') renderHome();
   if (name === 'game') {
@@ -7316,6 +7672,7 @@ function showScreen(name) {
   if (name === 'puzzles') { renderPuzzles(); loadPZ(); }
   if (name === 'solve') pzRender();
   if (name === 'campaign') renderCampaign();
+  if (name === 'coach') renderCoach();
   if (name === 'profile') { if (!['profile', 'awards', 'game'].includes(left)) pages.aw = pages.games = 0; renderProfile(); }
   if (name === 'awards') renderAllAwards();
   if (name === 'stats') { if (left === 'home' || left === 'profile') statFrom = left; renderStats(); }
@@ -7364,6 +7721,7 @@ function renderHome() {
   $('homePgn').innerHTML = `${cardArtHTML('pgn')}<span class="tx"><b>Разбор партии</b><span>По записи PGN</span></span>`;
   const step = campNext();
   $('homeCamp').innerHTML = `${cardArtHTML('camp')}<span class="tx"><b>${step ? 'Путь пешки' : 'Путь пройден'}</b><span>${step ? `Глава ${step.ch + 1}. ${step.t}` : `Звёзд: ${campStars()} из ${campMax}`}</span></span>`;
+  renderHomeCoach();
   const goal = nextAward();
   $('homeGoal').classList.toggle('hidden', !goal);
   if (goal) {
@@ -8908,7 +9266,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.38';
+const APP_VERSION = '2026-12-30.39';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
