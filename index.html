@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Roque Chess</title>
-<meta name="theme-color" content="#181c1b">
+<meta name="theme-color" content="#242927">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237252dc'/%3E%3Cstop offset='1' stop-color='%232e1c70'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe08a'/%3E%3Cstop offset='1' stop-color='%23ffb925'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23eda51f'/%3E%3Cstop offset='1' stop-color='%23c97a12'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' rx='23' fill='url(%23b)'/%3E%3Cg transform='translate(7.5 7) scale(.85)'%3E%3Cellipse cx='50' cy='92' rx='40' ry='4' opacity='.28'/%3E%3Cpath d='M50 2H45.8V9H39V17H45.8V24H42.5V33H34.5V23H20V39q0 5.5 4.5 9L32 53 29 75 22.5 78.5q-4.5 2.5-4.5 7V92H50z' fill='url(%23l)'/%3E%3Cpath d='M50 2H45.8V9H39V17H45.8V24H42.5V33H34.5V23H20V39q0 5.5 4.5 9L32 53 29 75 22.5 78.5q-4.5 2.5-4.5 7V92H50z' fill='url(%23d)' transform='translate(100) scale(-1 1)'/%3E%3Cpath d='M20 40h60v3H20z' fill='%237d4706' opacity='.3'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Roque Chess">
@@ -42,7 +42,7 @@
   }
   * { box-sizing: border-box; scrollbar-width: none; }
   *::-webkit-scrollbar { display: none; }
-  html, body { margin: 0; min-height: 100%; }
+  html, body { margin: 0; min-height: 100%; overscroll-behavior: none; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -50,7 +50,6 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    overscroll-behavior-x: none;
     overflow-x: hidden;
   }
   button { font: inherit; color: inherit; }
@@ -171,7 +170,7 @@
     :root { --tab-safe: max(0px, env(safe-area-inset-bottom, 0px) - 10px); --tab-h: calc(64px + var(--tab-safe)); }
     .layout { flex-direction: column; min-height: var(--svh, 100vh); }
     /* a game or a step of the review is one screen: nothing to scroll */
-    html.one-page { overflow: hidden; overscroll-behavior: none; }
+    html.one-page { overflow: hidden; }
     .sidebar {
       position: fixed; bottom: 0; left: 0; right: 0; top: auto; z-index: 60;
       width: 100%; height: var(--tab-h); flex-direction: row; justify-content: space-around; align-items: stretch;
@@ -244,7 +243,7 @@
     padding: 16px 18px 19px; background: var(--card); color: var(--text); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22);
     transition: background .12s;
   }
-  .act:hover { background: var(--card-2); }
+  @media (hover: hover) { .act:hover { background: var(--card-2); } }
   .act:active { padding: 18px 18px 17px; box-shadow: inset 0 -1px 0 rgba(0,0,0,.22); }
   .act > svg.i.art { width: 52px; height: 52px; }
   .act > svg.i:last-child { width: 20px; height: 20px; color: var(--faint); }
@@ -1028,13 +1027,19 @@
   /* ---------- Phone app layout ---------- */
   .mtop, .mstrip { display: none; }
   @media (max-width: 1100px) {
-    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 61; background: var(--side); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 54; background: var(--bg); }
     .mtop {
       display: flex; align-items: center; gap: 10px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 55;
       margin-top: env(safe-area-inset-top, 0px); /* its place in the page is below the clock too, or it would cover what follows */
       height: 52px; padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
-      background: rgba(24,28,27,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
     }
+    .mtop::before {
+      content: ''; position: absolute; z-index: -1; inset: 0 0 var(--melt, 0px); pointer-events: none;
+      background: linear-gradient(rgb(36 41 39), rgb(36 41 39 / .8) 38%, rgb(36 41 39 / .62) 72%, rgb(36 41 39 / .3));
+      -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+      -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent);
+    }
+    body.top-logo .mtop { --melt: -14px; }
     .mt-brand { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin-top: 2px; pointer-events: none; }
     html { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
     body.top-logo .mtop { height: 56px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
@@ -1436,7 +1441,7 @@
   /* the ratings: four numbers at a glance */
   .rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .rate { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; border: none; border-radius: 14px; padding: 15px 16px 16px; background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: background .12s; }
-  .rate:hover { background: var(--card-2); }
+  @media (hover: hover) { .rate:hover { background: var(--card-2); } } .rate:active { background: var(--card-2); }
   .rate .nm { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14.5px; font-weight: 650; } .rate .nm svg.i { width: 24px; height: 24px; }
   .rate b { margin-top: 9px; font: 800 34px/1.05 var(--display); letter-spacing: -.025em; font-variant-numeric: tabular-nums; } .rate b.no { color: var(--faint); }
   .rate small { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.3; font-weight: 500; }
@@ -6671,7 +6676,6 @@ function setTopTitle() {
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
   const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'stats', 'friend'].includes(screen); // no bar here, only the logo
   document.body.classList.toggle('top-logo', plain);
-  document.querySelector('meta[name="theme-color"]').content = '#181c1b';
   document.body.classList.toggle('solving', screen === 'solve');
   document.body.classList.toggle('in-awards', screen === 'awards');
   document.body.classList.toggle('in-friend', screen === 'friend');
@@ -8792,7 +8796,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.34';
+const APP_VERSION = '2026-12-29.35';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
