@@ -1631,6 +1631,7 @@
   .fp-pad { padding: 0 16px 16px; } .fp-vs { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; } .fp-vs span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 650; } .fp-vs span:last-child { text-align: right; } .fp-vs b { font: 800 30px/1 var(--display); white-space: nowrap; }
   .fp-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 0; border: none; background: none; color: var(--muted); font: 650 15px/1 "Onest", system-ui, sans-serif; cursor: pointer; } .fp-back:hover { color: #fff; } .fp-back svg.i { width: 20px; height: 20px; }
   .fr-pals { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; } .fr-pals:empty { display: none; } .fr-pals button { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border: none; border-radius: 10px; background: var(--card-2); color: var(--text); font: 650 14.5px/1.2 "Onest", system-ui, sans-serif; padding: 10px 13px; cursor: pointer; } .fr-pals button.on { box-shadow: inset 0 0 0 2px var(--sel); } .fr-pals i { width: 8px; height: 8px; border-radius: 50%; background: var(--win); }
+  #modalPal:empty { display: none; } #modalPal .secondary { width: 100%; } .fp-top .st.call { color: var(--text); font-weight: 650; } .fp-go.invite { flex-wrap: wrap; } .fp-go.invite .primary { flex: 1 1 100%; min-width: 0; padding-inline: 8px; font-size: 16px; } .fp-go.invite .primary svg.i { flex: none; } @media (max-width: 370px) { .fp-go.invite .primary { font-size: 14.5px; } }
   .net-wait .secondary { margin-top: 12px; padding: 10px 18px 13px; font-size: 15px; } .mt-fr { display: none; padding: 0; border: none; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
   @media (max-width: 1100px) {
     .nav-item[data-nav="friends"], .fp-back { display: none; } body.in-friend .mt-back { display: flex; }
@@ -2075,6 +2076,7 @@
         <button class="secondary" id="modalRematch"><i data-i="refresh"></i>Реванш</button>
         <button class="secondary" id="modalNew"><i data-i="plus"></i>Новая игра</button>
       </div>
+      <div id="modalPal"></div>
       <div id="modalCamp"></div>
       <button class="link" id="modalBoard">Посмотреть доску</button>
     </div>
@@ -4074,6 +4076,7 @@ function endGame(winner, reason) {
   const sc = vsBot ? scoreWith(game.level) : null;
   $('modalScore').innerHTML = sc ? `Счёт с ним <b>${sc.win} : ${sc.loss}</b>` : '';
   $('modalAnalyse').classList.toggle('hidden', !rec);
+  frAfter(rec);
   if (game.camp) kind = campFinish(winner, reason);
   const ended = over; // the king falls first, then the result appears
   setTimeout(() => {
@@ -7791,7 +7794,8 @@ async function netLogin() {
   if (!/^https?:$/.test(location.protocol) || !window.crypto || !crypto.subtle) { netFail('Вход работает только на сайте, а не из файла на диске.'); return; }
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48))), state = b64url(crypto.getRandomValues(new Uint8Array(18)));
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  store.set('chess.oauth', { verifier, state, at: Date.now(), to: screen, who: fr.view ? fr.view.name : '' });
+  store.set('chess.oauth', { verifier, state, at: Date.now(), to: screen, who: fr.view ? fr.view.name : '', add: fr.wish });
+  fr.wish = '';
   location.assign(`${LICHESS}/oauth?${new URLSearchParams({ response_type: 'code', client_id: NET_APP, redirect_uri: netHome(), scope: NET_SCOPE, state,
     code_challenge_method: 'S256', code_challenge: b64url(hash) })}`);
 }
@@ -7819,6 +7823,7 @@ async function netReturn() {
   net.signing = false;
   if (net.msg && !netSetup()) note(net.msg);
   renderMe(); netTune();
+  if (o.add && frOk() && FR_NICK.test(o.add)) await frAdd(o.add, true); // asked for before the permission
   liFresh(0);
 }
 async function netAccount() {
@@ -8408,7 +8413,7 @@ async function netOffer() {
 $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); netStart(); } });
 
 // ---------- Friends: the players followed on Lichess ----------
-const fr = { who: '', list: null, at: 0, busy: false, st: {}, stAt: 0, found: null, find: 0, view: null, from: 'friends' };
+const fr = { who: '', list: null, at: 0, busy: false, st: {}, stAt: 0, found: null, find: 0, view: null, from: 'friends', rev: 0, met: null, wish: '' };
 const frOk = () => linked() && /follow:write/.test(net.auth.scope || ''); // a key made before this page had friends cannot see them
 const frSame = () => linked() && fr.who === net.auth.id;
 const frIs = id => frSame() && !!fr.list && fr.list.some(u => u.id === id);
@@ -8433,6 +8438,7 @@ function frReset() { if (!frSame()) { fr.who = linked() ? net.auth.id : ''; fr.l
 const frSave = () => store.set('chess.friends', { who: fr.who, list: fr.list.slice(0, 300) });
 const frHere = () => !document.hidden && (screen === 'friends' || screen === 'friend' || (netSetup() && setupOpts.nwho === 'friend'));
 function frShow() {
+  renderPal();
   if (screen === 'friends') renderFriends();
   if (screen === 'friend') renderFriend();
   if (netSetup()) renderSetup();
@@ -8446,17 +8452,19 @@ function renderPals() {
 async function frLoad(age = 6e4) {
   frReset();
   if (!frOk() || fr.busy || Date.now() - fr.at < age) { frStatus(); return; }
-  const who = fr.who, list = [];
+  const who = fr.who, list = [], rev = fr.rev;
   fr.busy = true; fr.at = Date.now();
   try {
     await netLines(await netApi('/api/rel/following', null, { accept: 'application/x-ndjson' }), u => { if (u.id && !u.disabled) list.push(frUser(u)); });
-    if (fr.who === who) { fr.list = list; fr.bad = 0; frSave(); }
+    if (fr.rev !== rev) fr.at = 0;
+    else if (fr.who === who) { fr.list = list; fr.bad = 0; frSave(); }
   } catch (e) {
     if (e.status === 403 && net.auth) { net.auth.scope = ''; store.set('chess.lichess', net.auth); fr.at = 0; } // the permission is missing: the page asks for it
     else { fr.at = Date.now() - 45000; fr.bad = Date.now(); } // asked again a little later
   }
   fr.busy = false;
   frShow();
+  if (fr.rev !== rev) { frLoad(); return; }
   frStatus(0);
 }
 // who is online: one cheap question for everybody on the page
@@ -8471,6 +8479,22 @@ async function frStatus(age = 25000) {
   } catch (e) { /* the marks stay as they were */ }
 }
 setInterval(() => { if (linked() && (frHere() || net.step === 'call') && !netLive()) frStatus(); }, 5000);
+// after an online game: the rival can become a friend. Offered only when it is known that they are not one yet
+function frAfter(rec) {
+  fr.met = rec && rec.mode === 'net' && linked() && FR_NICK.test(rec.rival || '') ? { name: rec.rival, fresh: false } : null;
+  renderPal();
+  if (fr.met) frLoad();
+}
+function renderPal() {
+  const m = fr.met;
+  let html = '';
+  if (m && linked()) {
+    const pal = frIs(m.name.toLowerCase());
+    if (pal) html = m.fresh ? `<button class="secondary" disabled>${icon('check')}В друзьях</button>` : '';
+    else if (!frOk() || (frSame() && fr.list)) { m.fresh = true; html = `<button class="secondary" data-fr="add" data-id="${esc(m.name)}">${icon('users')}Добавить в друзья</button>`; }
+  }
+  setHTML($('modalPal'), html);
+}
 const cap = t => t[0].toUpperCase() + t.slice(1);
 function frRow(u, act) {
   const s = fr.st[u.id] || {}, k = frMain(u), p = u.perfs[k];
@@ -8521,12 +8545,14 @@ $('frForm').addEventListener('submit', e => {
 });
 async function frAdd(name, on) {
   const id = name.toLowerCase(), v = fr.view && fr.view.id === id ? fr.view : null;
-  if (!frOk()) { if (await ask('Разрешить список друзей?', 'Вы входили до того, как здесь появились друзья. Lichess ещё раз спросит разрешение, и вы вернётесь сюда.', 'Продолжить', 'users')) netLogin(); return; }
-  if (!on && !(await ask('Убрать из друзей?', `${name} пропадёт из вашего списка здесь и на Lichess.`, 'Убрать', 'users'))) return;
+  if (!frOk()) { if (await ask('Разрешить список друзей?', 'Вы входили до того, как здесь появились друзья. Lichess ещё раз спросит разрешение, и вы вернётесь сюда.', 'Продолжить', 'users')) { fr.wish = on ? name : ''; netLogin(); } return false; }
+  if (!on && !(await ask('Убрать из друзей?', `${name} пропадёт из вашего списка здесь и на Lichess.`, 'Убрать', 'users'))) return false;
+  let ok = false;
   try {
     await netApi(`/api/rel/${on ? 'follow' : 'unfollow'}/${encodeURIComponent(name)}`, {}, FR_JSON);
     frReset();
     const u = (v && v.u) || (Array.isArray(fr.found) && fr.found.find(x => x.id === id)) || { id, name, title: '', flair: '', perfs: {}, seen: 0 };
+    ok = true; fr.rev++;
     fr.list = (fr.list || []).filter(x => x.id !== id);
     if (on) fr.list.unshift(u);
     frSave();
@@ -8536,6 +8562,7 @@ async function frAdd(name, on) {
   } catch (e) { note(e.status === 429 ? 'Lichess просит подождать минуту' : e.status === 403 ? 'Нужно разрешение: войдите ещё раз' : 'Не получилось. Попробуйте ещё раз'); }
   frShow();
   frLoad();
+  return ok;
 }
 async function frCall(name) { // to the page of an online game, with the friend already named
   if (!(await confirmAbandon())) return;
@@ -8598,8 +8625,8 @@ function renderFriend() {
   const pal = frIs(v.id) || (!fr.list && u.follow), s = fr.st[v.id] || {}, k = PERFS[v.perf] ? v.perf : 'rapid', p = u.perfs[k], c = u.count, sum = c ? c.win + c.draw + c.loss : 0;
   const line = v.hist && v.hist[k] || [], pts = p && !p.new && line.length && line[line.length - 1] !== p.r ? [...line, p.r] : line;
   const bar = (n, cl, all) => (n ? `<div style="width:${n / all * 100}%;background:var(--${cl})"></div>` : '');
-  const top = `<div class="fp-top">${frFace(u)}<div class="tx"><h2>${frName(u)}</h2><div class="st${s.on ? ' on' : ''}">${u.gone ? 'Аккаунт закрыт' : frState(u)}</div>${u.since ? `<div class="st">На Lichess с ${new Date(u.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^\d+ | г\.$/g, '')}</div>` : ''}</div></div>${u.bio ? `<p class="fp-bio">${esc(u.bio)}</p>` : ''}
-    <div class="fp-go">${u.gone ? '' : `<button class="primary" data-fr="call" data-id="${esc(u.name)}">${icon('play')}Вызвать</button>${pal ? `<button class="secondary" data-fr="del" data-id="${esc(u.name)}">${icon('check')}В друзьях</button>` : u.can ? `<button class="secondary" data-fr="add" data-id="${esc(u.name)}">${icon('plus')}В друзья</button>` : ''}`}</div>`;
+  const top = `<div class="fp-top">${frFace(u)}<div class="tx"><h2>${frName(u)}</h2>${v.invite && !u.gone ? '<div class="st call">Зовёт вас сыграть</div>' : ''}<div class="st${s.on ? ' on' : ''}">${u.gone ? 'Аккаунт закрыт' : frState(u)}</div>${u.since ? `<div class="st">На Lichess с ${new Date(u.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^\d+ | г\.$/g, '')}</div>` : ''}</div></div>${u.bio ? `<p class="fp-bio">${esc(u.bio)}</p>` : ''}
+    <div class="fp-go${v.invite && !pal && u.can ? ' invite' : ''}">${u.gone ? '' : v.invite && !pal && u.can ? `<button class="primary" data-fr="join" data-id="${esc(u.name)}">${icon('users')}Добавить в друзья и сыграть</button><button class="secondary" data-fr="call" data-id="${esc(u.name)}">Просто сыграть</button>` : `<button class="primary" data-fr="call" data-id="${esc(u.name)}">${icon('play')}Вызвать</button>${pal ? `<button class="secondary" data-fr="del" data-id="${esc(u.name)}">${icon('check')}В друзьях</button>` : u.can ? `<button class="secondary" data-fr="add" data-id="${esc(u.name)}">${icon('plus')}В друзья</button>` : ''}`}</div>`;
   const perfs = head('trend', 'Рейтинг') + `<div class="fp-perfs">${Object.keys(PERFS).map(x => `<button data-fr="perf" data-id="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${PERFS[x]}<b>${u.perfs[x] && u.perfs[x].n ? frNum(u.perfs[x]) : '—'}</b></button>`).join('')}</div>`
     + (pts.length > 1 ? `<div class="fp-graph">${sparkline(pts, 640, 130)}</div>` : v.hist ? '<div class="fr-msg">Для графика пока мало рейтинговых партий.</div>' : v.busy ? spin : '');
   const cu = v.cross && v.cross.users || {}, a = +cu[net.auth.id] || 0, b = +cu[v.id] || 0, half = n => String(n).replace('.5', '½').replace(/^0½/, '½');
@@ -8624,7 +8651,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-fr]');
   if (!b || b.disabled) return;
   const id = b.dataset.id;
-  const run = { open: () => frOpen(id), add: () => frAdd(id, true), del: () => frAdd(id, false), call: () => frCall(id), invite: frInvite, back: frBack, perf: () => { fr.view.perf = id; renderFriend(); },
+  const run = { open: () => frOpen(id), add: () => frAdd(id, true), del: () => frAdd(id, false), call: () => frCall(id), join: async () => { b.disabled = true; if (await frAdd(id, true)) frCall(id); else b.disabled = false; }, invite: frInvite, back: frBack, perf: () => { fr.view.perf = id; renderFriend(); },
     again: () => { fr.bad = 0; frLoad(0); renderFriends(); }, retry: () => { frFill(fr.view); renderFriend(); }, pal: () => { setupOpts.nick = id; $('netNick').value = id; store.set('chess.setup', setupOpts); net.msg = ''; renderSetup(); } }[b.dataset.fr];
   if (run) run();
 });
@@ -8640,12 +8667,13 @@ function frLink() {
   if (!FR_NICK.test(nick) || netLive()) return;
   screen = 'home'; // back leads there
   frOpen(nick);
+  if (fr.view) { fr.view.invite = true; if (screen === 'friend') renderFriend(); }
 }
 
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.28';
+const APP_VERSION = '2026-12-29.29';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
