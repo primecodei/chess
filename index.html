@@ -473,6 +473,8 @@
   }
   .evalbar .lbl.bottom { bottom: 4px; }
   .evalbar .lbl.top { top: 4px; }
+  .evalbar .lbl b { font-weight: inherit; } .evalbar .lbl span { display: none; }
+  .bal2 { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(20,30,26,.12); color: #66706c; font-size: 13px; line-height: 1.35; } .bal2 b { color: #2b3330; font-weight: 700; }
   .player { display: flex; align-items: center; gap: 11px; height: 52px; margin: 4px 0; }
   .pinfo { min-width: 0; flex: 1; }
   .pname { font-weight: 750; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
@@ -934,6 +936,8 @@
   .moment b { display: block; font: 700 15px/1.3 var(--display); } .moment > span:last-child { color: var(--muted); font-size: 13px; font-weight: 600; }
   .moment .cb { position: absolute; right: -7px; top: -7px; width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--card); }
   .acc-lbl { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .acc-card .perf { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 11px; border-top: 1px solid var(--line); text-align: center; }
+  .perf b { min-width: 58px; font: 800 20px/1.1 var(--display); font-variant-numeric: tabular-nums; text-align: left; } .perf b:last-child { text-align: right; } .perf span { color: var(--muted); font-size: 13px; line-height: 1.25; font-weight: 600; }
   .cls-bars { margin: 8px 16px 18px; }
   .cls-bars > div { display: grid; grid-template-columns: 20px 1fr 152px 1fr 20px; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .cls-bars > div > span { display: flex; align-items: center; gap: 9px; font-size: 14px; } .cls-bars > div > b:last-child { text-align: right; } .cls-bars .nil { color: var(--faint); }
@@ -1070,8 +1074,10 @@
     .evalbar .fill, .evalbar.flipped .fill { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--wp, 50%); }
     .evalbar.flipped .fill { left: auto; right: 0; }
     .evalbar .lbl { font-size: 12px; line-height: 20px; }
-    .evalbar .lbl.bottom { bottom: 0; text-align: left; padding-left: 9px; }
-    .evalbar .lbl.top { top: 0; text-align: right; padding-right: 9px; }
+    .evalbar .lbl { display: flex; align-items: baseline; gap: 7px; letter-spacing: 0; } .evalbar .lbl span { display: block; min-width: 0; font-size: 11.5px; font-weight: 600; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .evalbar .lbl.bottom { bottom: 0; right: calc(100% - var(--room, 50%) + 3px); padding-left: 9px; }
+    .evalbar .lbl.top { top: 0; left: calc(100% - var(--room, 50%) + 3px); flex-direction: row-reverse; padding-right: 9px; }
+    .coachbar:not(.cb-open) .bal2 { display: none; } .coachbar .bal2 { margin-top: 7px; padding-top: 6px; font-size: 12.5px; }
     .panel { align-self: stretch; width: auto !important; margin: 0 12px; height: auto; overflow: visible; }
     .mstrip.on {
       display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none;
@@ -2640,6 +2646,33 @@ function see(s, m) {
   const back = legalMoves(ns).filter(x => x.to === m.to).sort((a, b) => worth(a) - worth(b))[0];
   return back ? won - Math.max(0, see(ns, back)) : won;
 }
+// The material once every capture on the board is over, for the side to move. A piece hanging elsewhere counts too,
+// so a rook taken while one's own rook hangs is an even trade. d: how deep to look, box.n: how many positions are left to look at
+function settled(s, a = -1e6, b = 1e6, d = 10, box = { n: 700 }) {
+  const me = s.turn, L = legalMoves(s), check = inCheck(s), now = { v: balanceOf(s.board, me), b: s.board };
+  if (!L.length) return check ? { v: -20000, b: s.board } : { v: 0, b: s.board };
+  if (d <= 0 || --box.n <= 0) return now;
+  let top = check ? { v: -1e6, b: s.board } : now;
+  if (top.v >= b) return top;
+  const worth = x => (x.captured ? VAL[x.captured[1]] * 10 : 0) + (x.promo ? VAL[x.promo] * 10 : 0) - VAL[x.piece[1]] / 10;
+  for (const m of (check ? L : L.filter(x => x.captured || x.promo === 'Q')).sort((x, y) => worth(y) - worth(x))) {
+    const t = settled(applyMove(s, m), -b, -Math.max(a, top.v), check ? d - 3 : d - 1, box);
+    if (-t.v > top.v) top = { v: -t.v, b: t.b };
+    if (top.v >= b) break;
+  }
+  return top;
+}
+const balanceOf = (b, me) => b.reduce((v, p) => v + (p ? (p[0] === me ? VAL[p[1]] : -VAL[p[1]]) : 0), 0);
+const settledFor = (s, me) => { const t = settled(s), v = s.turn === me ? t.v : -t.v; return Math.abs(v) > 9000 ? { v: balanceOf(s.board, me), b: s.board } : { v, b: t.b }; };
+// What a capture really brings, once everything is taken back. prev: the position before the opponent's last move; what he
+// has just taken belongs to the same trade. net: the gain; took, gave: the pieces that leave the board; back: his last capture counts
+function captureResult(s, m, prev, before) {
+  const me = s.turn, en = opp(me), end = settledFor(applyMove(s, m), me), raw = balanceOf(s.board, me), was = prev ? settledFor(prev, me).v : before && before.captured ? raw + VAL[before.captured[1]] : raw;
+  const gone = c => ['Q', 'R', 'B', 'N', 'P'].flatMap(t => { const n = b => b.reduce((k, p) => k + (p === c + t), 0); return Array(Math.max(0, n(s.board) - n(end.b))).fill(t); });
+  const back = !!(before && before.captured) && was > raw + 60, took = gone(en), gave = gone(me);
+  if (back) gave.push(before.captured[1]);
+  return { net: end.v - Math.max(raw, was), took, gave, back, end: end.v, lost: end.v < raw && end.v >= was - 60 };
+}
 // the piece the opponent can win right after the move: { x: the capture, lost: what it costs, less what the move itself took }
 function givenUp(s, m) {
   const ns = applyMove(s, m), won = (m.captured ? VAL[m.captured[1]] : 0) + (m.promo ? VAL[m.promo] - VAL.P : 0);
@@ -2731,7 +2764,8 @@ function classifyGame(states, moves, an, elo = {}) {
     // Great: critical to the outcome: every other move is a mistake that turns a win into an equal game or an equal game into a lost one,
     // or simply a blunder. Taking back and stepping out of check with nowhere else to go are not finds.
     else if (isBest && !again && second != null && after >= EP.losing && second <= EP.decided && before - second >= (zone(before) !== zone(second) ? .10 : .20) &&
-             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !(inCheck(s) && legalMoves(s).length <= 3)) cls = 'great';
+             !(k > 0 && moves[k - 1].captured && m.to === moves[k - 1].to) && !(inCheck(s) && legalMoves(s).length <= 3) &&
+             !(k > 0 && m.captured && moves[k - 1].captured && captureResult(s, m, states[k - 1], moves[k - 1]).net < 90)) cls = 'great';
     else if (loss < .003) cls = 'best';
     else if (loss <= .02) cls = 'excellent';
     else if (loss <= .05) cls = 'good';
@@ -2754,7 +2788,21 @@ function classifyGame(states, moves, an, elo = {}) {
   }
   acc.w = n.w ? acc.w / n.w : 0;
   acc.b = n.b ? acc.b / n.b : 0;
-  return { moves: out, acc, counts };
+  return { moves: out, acc, counts, perf: { w: gameRating(moves, an, out, 'w', elo), b: gameRating(moves, an, out, 'b', elo) } };
+}
+// The rating a side played this game at, from the average loss per move in centipawns: about 25 for a master, 60 for a club player, 100 for a beginner.
+// One game says little, so few moves are pulled towards what is known about the players. null: too short to tell
+function gameRating(moves, an, graded, col, elo) {
+  let sum = 0, n = 0, own = 0;
+  graded.forEach((g, k) => {
+    if (g.col !== col || !g.cls || g.cls === 'forced') return;
+    if (g.cls === 'book') { n += .5; return; } // theory is known by heart: it says less than a move of one's own
+    const cut = v => Math.max(-1000, Math.min(1000, povCp(v, col))), to = an.pv && an.pv[k] != null ? an.pv[k] : an.ev[k + 1];
+    sum += moves[k] && uci(moves[k]) === an.best[k] ? 0 : Math.max(0, cut(an.ev[k]) - cut(to)); n++; own++;
+  });
+  if (own < 8) return null;
+  const est = 3100 * Math.exp(-.01 * sum / n), base = Math.max(400, Math.min(2800, elo[col] || 1500));
+  return Math.max(200, Math.min(2900, Math.round((est * n + base * 6) / (n + 6) / 50) * 50));
 }
 
 // ENGINE END
@@ -5793,19 +5841,42 @@ function pinned(b, m) {
   }
   return null;
 }
-// what a move does, the weightiest first: verb phrases that follow «ход …»
-function ideas(s, m, before, ply = 40) {
+const PIECE_PL = { P: 'пешки', N: 'коней', B: 'слонов', R: 'ладьи', Q: 'ферзей' }, PIECE_OF = { P: 'пешек', N: 'коней', B: 'слонов', R: 'ладей', Q: 'ферзей' };
+const isMinor = t => t === 'N' || t === 'B';
+// what exactly was won, in the accusative: «ладью», «качество», «ферзя за ладью»
+function prizeWord(c, m) {
+  const [t] = c.took, [g] = c.gave;
+  if (!c.gave.length && c.took.length === 1) return PIECE_ACC[t];
+  if (c.took.length === 1 && c.gave.length === 1) return t === 'R' && isMinor(g) ? 'качество' : g === 'P' && c.net < 250 ? PIECE_ACC[t] : `${PIECE_ACC[t]} за ${PIECE_ACC[g]}`;
+  if (c.gave.length && c.net < 150) return 'пешку';
+  if (m && c.net >= 250 && VAL[m.captured[1]] >= 300 && VAL[m.captured[1]] <= c.net + 210 && c.gave.every(x => x === 'P')) return PIECE_ACC[m.captured[1]];
+  return !c.gave.length && m && VAL[m.captured[1]] >= c.net - 60 ? PIECE_ACC[m.captured[1]] : c.net < 200 ? 'качество' : lossWord(c.net);
+}
+// a capture in words: a clean win, a trade, or material given up; before: the opponent's last move,
+// ev: the engine's opinion for the side that moves. When it does not believe in the win or the loss, the words are softer
+function captureWords(c, m, lead, before, ev) {
+  const t = m.captured[1], like = x => x === t || (isMinor(x) && isMinor(t)), was = c.back ? before.captured[1] : '', g = c.gave[0], one = c.took.length === 1 && c.gave.length === 1, even = Math.abs(c.net) < 250, doubt = ev != null && c.net >= 250 && ev < c.end - 250, sac = ev != null && ev >= c.end + 200;
+  // pieces of the same worth leave the board: a trade, whatever pawns fall around it
+  if (even && was && like(was) && !(t === 'P' && c.net >= 90)) return t === 'P' ? 'отыгрывает пешку' : was === t ? `завершает размен ${PIECE_OF[t]}` : `завершает размен ${PIECE_GEN[was]} на ${PIECE_ACC[t]}`;
+  if (even && !was && t !== 'P' && c.gave.filter(x => x !== 'P').length === 1 && c.gave.some(like)) return c.gave.includes(t) ? `меняет ${PIECE_PL[t]}${lead >= 200 ? ': с лишним материалом размены выгодны' : ''}` : `меняет ${PIECE_ACC[c.gave.find(like)]} на ${PIECE_ACC[t]}`;
+  if (doubt || c.lost) return `забирает ${PIECE_ACC[t]}`;
+  if (c.net >= 90 && c.net < 150 && t !== 'P') return 'выигрывает пешку на размене';
+  if (c.net >= 90) return `выигрывает ${prizeWord(c, m)}`;
+  if (c.net <= -60) return one ? (isMinor(t) && g === 'R' ? `${sac ? 'жертвует' : 'отдаёт'} качество` : `${sac ? 'жертвует' : 'отдаёт'} ${PIECE_ACC[g]} за ${PIECE_ACC[t]}`) : was ? `забирает ${PIECE_ACC[t]}` : '';
+  if (was) return before.to === m.to || VAL[t] >= VAL[was] - 150 ? 'отыгрывает взятое' : `забирает ${PIECE_ACC[t]}`;
+  return one && t === 'P' && g === 'P' ? 'меняет пешки' : one ? `меняет ${PIECE_ACC[g]} на ${PIECE_ACC[t]}` : !c.gave.length ? `забирает ${PIECE_ACC[t]}` : c.gave.some(x => x !== 'P') ? 'ведёт к размену фигур' : 'меняет пешки';
+}
+// what a move does, the weightiest first: verb phrases that follow «ход …»; prev: the position before the opponent's last move
+function ideas(s, m, before, ply = 40, prev = before && ply > 0 && states && states[ply] === s ? states[ply - 1] : null) {
   const me = m.piece[0], en = opp(me), t = m.piece[1], ns = applyMove(s, m), b = ns.board, out = [], add = x => { if (!out.includes(x)) out.push(x); };
   if (isMated(ns)) return ['ставит мат'];
   if (!legalMoves(ns).length) return ['ставит пат: партия заканчивается вничью'];
-  const gain = m.captured ? see(s, m) : 0, back = before && before.captured && before.to === m.to && m.captured, lead = materialOf(s.board, me) - materialOf(s.board, en);
+  const an = states && states[ply] === s ? reviewAn() : null, own = an && history[ply] && history[ply].move, evs = an && an.ev && an.ev[ply + (own && uci(own) === uci(m))], ev = evs == null ? null : povCp(evs, s.turn);
+  const lead = materialOf(s.board, me) - materialOf(s.board, en);
   const wasHit = winnable(s, en), h = hits(s, m), check = inCheck(ns), fr = m.from >> 3, r = m.to >> 3, f = m.to & 7, rank = me === 'w' ? 8 - r : r + 1;
   const safe = !legalMoves(ns).some(x => x.to === m.to && see(ns, x) > 0);
   if (m.promo) add(`превращает пешку в ${PIECE_ACC[m.promo]}`);
-  if (back && gain >= -60) add('отыгрывает взятое');
-  else if (gain >= 200) add(`выигрывает ${PIECE_ACC[m.captured[1]]}`);
-  else if (gain >= 90) add('выигрывает пешку');
-  else if (m.captured && gain > -60) add(m.captured[1] === t ? `меняет ${{ P: 'пешки', N: 'коней', B: 'слонов', R: 'ладьи', Q: 'ферзей' }[t]}${lead >= 200 && t !== 'P' ? ': с лишним материалом размены выгодны' : ''}` : `меняет ${PIECE_ACC[t]} на ${PIECE_ACC[m.captured[1]]}`);
+  if (m.captured) { const w = captureWords(captureResult(s, m, prev, before), m, lead, before, ev); if (w) add(w); }
   if (inCheck(s) && t === 'K') add('уводит короля из-под шаха'); else if (inCheck(s) && !m.captured) add('закрывает короля от шаха');
   if (matesInOne(s, en) && !matesInOne(ns, en) && !legalMoves(ns).some(x => isMated(applyMove(ns, x)))) add('снимает угрозу мата');
   if (h.length > 1) add(`ставит вилку: под ударом ${h.slice(0, 2).map(x => PIECE_NOM[x.t]).join(' и ')}`);
@@ -5813,7 +5884,7 @@ function ideas(s, m, before, ply = 40) {
   if (!check && matesInOne(ns, me)) add('угрожает матом');
   if (wasHit.some(x => x.sq === m.from) && safe && !m.captured) add(`уводит ${PIECE_ACC[t]} из-под удара`);
   const still = winnable(ns, en), saved = wasHit.find(x => x.sq !== m.from && b[x.sq] && b[x.sq][0] === me && !still.some(y => y.sq === x.sq));
-  if (saved && !inCheck(s)) add(`защищает ${PIECE_ACC[saved.t]}`);
+  if (saved && !inCheck(s) && !(m.captured && !winnable({ ...s, board: s.board.map((p, q) => (q === m.to ? null : p)) }, en).some(x => x.sq === saved.sq))) add(`защищает ${PIECE_ACC[saved.t]}`);
   if (h.length === 1 && h[0].t !== 'K') add(`нападает на ${PIECE_ACC[h[0].t]}`);
   if (!check) {
     const had = winnable(s, me, 200), more = winnable(ns, me, 200).find(x => !had.some(y => y.sq === x.sq) && !h.some(y => y.sq === x.sq) && x.sq !== m.to);
@@ -5849,10 +5920,10 @@ function ideas(s, m, before, ply = 40) {
   }
   return out.slice(0, 3);
 }
-const ideaText = list => (list.length > 1 && !/, а за королём/.test(list[0]) ? `${list[0]} и ${list[1]}` : list[0] || '');
+const ideaText = list => (list.length > 1 && !/, а за королём/.test(list[0]) ? `${list[0].replace(/: с лишним.*/, '')} и ${list[1]}` : list[0] || '');
 const DULL = /^(переставляет|переводит|берёт больше|открывает простор)/;
 // how the material changes for a side along the engine's line, read where the exchanges are over
-function lineGain(s, line, side) {
+function lineGain(s, line, side, prev) {
   let x = s, at = 0;
   const start = materialOf(s.board, side) - materialOf(s.board, opp(side)), mv = String(line || '').split(' ').filter(Boolean).slice(0, 8);
   for (let i = 0; i < mv.length; i++) {
@@ -5862,7 +5933,7 @@ function lineGain(s, line, side) {
     const nx = mv[i + 1] && legalMoves(x).find(y => uci(y) === mv[i + 1]);
     if (nx && !nx.captured && !nx.promo) at = materialOf(x.board, side) - materialOf(x.board, opp(side)) - start;
   }
-  return at;
+  return at - (prev ? Math.max(0, settledFor(prev, side).v - start) : 0);
 }
 const lossWord = v => (v >= 800 ? 'ферзя' : v >= 450 ? 'ладью' : v >= 250 ? 'фигуру' : v >= 90 ? 'пешку' : '');
 // the opponent's strongest answer to ply k + 1 and what it threatens; arrows are [from, to] pairs
@@ -5878,16 +5949,20 @@ function whyBad(k) {
   const had = an.dr && an.dr[k], draw = an.dr && an.dr[k + 1];
   if (draw) return out(drawWords(k + 1), false);
   if (had && had.by === col) return missed(`Здесь ${mine ? 'у вас' : 'у соперника'} была форсированная ничья: ${{ check: 'вечный шах', rep: 'повторение ходов', stale: 'пат', few: 'размен последних фигур' }[had.k]}.`);
-  const h = hits(s, r), win = r.captured ? see(s, r) : 0, sk = skewer(s, r);
+  const h = hits(s, r), got = r.captured ? captureResult(s, r, states[k], history[k].move) : null, win = got ? got.net : 0, sk = skewer(s, r);
   if (h.length > 1) { h.slice(0, 2).forEach(x => arrows.push([r.to, x.sq])); return out(`${can} сыграть ${san}: ${forkText(r, h)}`, true); }
   if (sk) { arrows.push([r.to, sk.sq]); return out(`${can} сыграть ${san}: это шах, а за королём стоит ${PIECE_NOM[sk.t]}. Король уйдёт, и ${PIECE_NOM[r.promo || r.piece[1]]} заберёт ${PIECE_ACC[sk.t]}.`, true); }
-  if (win >= 200) return out(`${can} забрать ${PIECE_ACC[r.captured[1]]}: ${san}.`, true);
-  const gain = lineGain(s, an.line && an.line[k + 1], opp(col));
+  if (win >= 160) return out(`${can} ${got.gave.length ? 'выиграть' : 'забрать'} ${prizeWord(got, r)}: ${san}.`, true);
+  const gain = lineGain(s, an.line && an.line[k + 1], opp(col), states[k]);
   if (h.length && h[0].t !== 'K') { arrows.push([r.to, h[0].sq]); return out(`${can} сыграть ${san}, и ${PIECE_NOM[r.promo || r.piece[1]]} нападает на ${listAcc(h)}.`, true); }
   if (gain >= 250) return out(`${whose} ${san} через несколько ходов выигрывает ${lossWord(gain)}.`, true);
   const b = bestMoveSAN(k);
-  if (b && b.move.captured && see(states[k], b.move) >= 200) return missed(`Здесь ${mine ? 'вы могли' : 'соперник мог'} выиграть ${PIECE_ACC[b.move.captured[1]]}.`);
-  if (win >= 100) return out(`${can} забрать пешку: ${san}.`, true);
+  if (b && b.move.captured) {
+    const c = captureResult(states[k], b.move, k ? states[k - 1] : null, k ? history[k - 1].move : null), who = `Здесь ${mine ? 'вы могли' : 'соперник мог'}`;
+    if (c.net >= 160) return missed(`${who} выиграть ${prizeWord(c, b.move)}.`);
+    if (c.back && c.net > -60 && VAL[b.move.captured[1]] >= 300) return missed(`${who} отыграть ${PIECE_ACC[b.move.captured[1]]}.`);
+  }
+  if (win >= 90) return out(`${can} забрать пешку: ${san}.`, true);
   const i = ideas(s, r, history[k].move, k + 1);
   if (gain >= 90) return out(`${whose} ${san} через несколько ходов выигрывает пешку.`, true);
   return out(DULL.test(i[0]) ? `${mine ? 'Самый сильный ответ соперника' : 'Ваш лучший ответ'}: ${san}.` : `${whose} ${san} ${ideaText(i)}.`, false);
@@ -5916,9 +5991,10 @@ function whyGood(k) {
   if (!b) return '';
   if (mateFor(an.ev[k], col)) return mateIn(an.ev[k]) === 1 ? 'Это мат.' : `Это начало мата в ${mateIn(an.ev[k])}.`;
   const bad = whyBad(k), ns = applyMove(s, b.move), h = hits(s, b.move), i = ideas(s, b.move, k ? history[k - 1].move : null, k);
-  if (b.move.captured && see(s, b.move) >= 200) return `Выигрывает ${PIECE_ACC[b.move.captured[1]]}.`;
+  const won = b.move.captured ? captureResult(s, b.move, k ? states[k - 1] : null, k ? history[k - 1].move : null) : null;
+  if (won && won.net >= 160) return `Выигрывает ${prizeWord(won, b.move)}.`;
   if (h.length > 1) return capital(forkText(b.move, h));
-  const gain = lineGain(s, an.line && an.line[k], col);
+  const gain = lineGain(s, an.line && an.line[k], col, k ? states[k - 1] : null);
   if (gain >= 250) return `Через несколько ходов это выигрывает ${lossWord(gain)}.`;
   if (bad.reply) {
     const same = legalMoves(ns).find(x => uci(x) === uci(bad.reply));
@@ -5936,12 +6012,12 @@ function whyBrilliant(k) {
   const after = applyMove(s, x), r = legalMoves(after).find(y => uci(y) === String(o.line).split(' ')[0]);
   if (mateFor(o.ev, col)) return `${what}. Если ${take}, то ${r && isMated(applyMove(after, r)) ? sanB(after, r) + ': это мат' : (r ? sanB(after, r) + ' и ' : '') + 'мат в ' + mateIn(o.ev)}.`;
   const back = lineGain(after, o.line, col), h = r ? hits(after, r) : [];
-  const then = !r ? '' : h.length > 1 ? `${sanB(after, r)} с вилкой` : back >= 250 ? `${sanB(after, r)}, и через несколько ходов возвращается ${lossWord(back) === 'ферзя' ? 'ферзь' : lossWord(back) === 'ладью' ? 'ладья' : 'фигура'}` : (() => { const i = ideas(after, r, x, k + 2); return `${sanB(after, r)}${DULL.test(i[0]) ? '' : ' ' + ideaText(i)}`; })();
+  const then = !r ? '' : h.length > 1 ? `${sanB(after, r)} с вилкой` : back >= 250 ? `${sanB(after, r)}, и через несколько ходов возвращается ${lossWord(back) === 'ферзя' ? 'ферзь' : lossWord(back) === 'ладью' ? 'ладья' : 'фигура'}` : (() => { const i = ideas(after, r, x, k + 2, s); return `${sanB(after, r)}${DULL.test(i[0]) ? '' : ' ' + ideaText(i)}`; })();
   return `${what}. Если ${take}, то ${then}. ${expPoints(o.ev, col, recElo(reviewRecord)[col]) >= EP.winning ? 'Позиция выиграна.' : 'Жертва окупается.'}`;
 }
 // why nothing else would do
 function whyGreat(k) {
-  const an = reviewAn(), s = states[k], col = s.turn, L = legalMoves(s), list = ideas(s, history[k].move, k ? history[k - 1].move : null, k), gain = lineGain(s, an.line && an.line[k], col);
+  const an = reviewAn(), s = states[k], col = s.turn, L = legalMoves(s), list = ideas(s, history[k].move, k ? history[k - 1].move : null, k), gain = lineGain(s, an.line && an.line[k], col, k ? states[k - 1] : null);
   const i = !DULL.test(list[0]) ? ideaText(list) : gain >= 90 ? `через несколько ходов выигрывает ${lossWord(gain)}` : 'держит всю позицию';
   const m = an.sm && L.find(x => uci(x) === an.sm[k]), e = v => expPoints(v, col, recElo(reviewRecord)[col]), a = zone(e(an.ev[k])), z = zone(e(an.sec[k]));
   const fate = z === 0 ? 'уже проигрывал' : a === 2 && z === 1 ? 'отпускал выигрыш' : `терял ${Math.round((e(an.ev[k]) - e(an.sec[k])) * 100)}% шансов`;
@@ -5954,6 +6030,63 @@ function swing(k) {
 }
 const QUIET_FAR = ['Тихий ход, оценка от него не меняется.', 'Прямых угроз этот ход не создаёт.', 'Спокойный ход, расклад прежний.', 'На оценку этот ход не влияет.'];
 const QUIET = ['Спокойный ход: угроз нет, но и слабостей тоже.', 'Фигуры стоят чуть лучше, баланс прежний.', 'Ход не торопит события, оценка не меняется.', 'Выжидательный ход, позиция остаётся крепкой.', 'Прямых угроз нет, зато ничего не отдано.', 'Маленькое улучшение без риска.', 'Тихий ход, равновесие сохраняется.'];
+// What the evaluation is made of. up: who has more material, word: what exactly; pos: who stands better apart from it (2: much better);
+// lead: whom the engine prefers. Everything is read where the captures are over
+function balanceAt(i) {
+  const an = reviewAn(), ev = an && an.ev && an.ev[i], memo = anView && (anView.bal = anView.bal || {});
+  if (ev == null || !anView || Math.abs(ev) >= MATE - 1000 || drawnAt(states, i)) return null;
+  if (memo[i]) return memo[i];
+  // a piece may hang only for show (a sacrifice, a fork after it): when the engine disagrees with the captures, count what is on the board
+  let t = settledFor(states[i], 'w');
+  const raw = balanceOf(states[i].board, 'w'), mid = i > 0 && history[i - 1].move.captured;
+  if (Math.abs(raw - t.v) >= 200 && Math.abs(ev - raw) < Math.abs(ev - t.v) && (!mid || (Math.abs(t.v) >= 90 && Math.sign(t.v) !== Math.sign(ev)))) t = { v: raw, b: states[i].board };
+  const mat = Math.abs(t.v) < 90 ? 0 : t.v, up = mat > 0 ? 'w' : mat < 0 ? 'b' : '';
+  // the engine values an extra piece at more than its weight: the more so, the bigger it is
+  const rest = ev - mat * (Math.abs(mat) >= 280 ? 1.4 : 1), need = Math.max(70, Math.abs(mat) * .4), lead = ev >= 60 ? 'w' : ev <= -60 ? 'b' : '';
+  let pos = rest >= need ? 'w' : rest <= -need ? 'b' : '';
+  if (!up) pos = lead;
+  if (up && up === lead && pos === opp(up) && Math.abs(ev) >= 500) pos = ''; // decided: no use weighing the rest
+  return (memo[i] = { up, lead, pos, big: Math.abs(rest) >= Math.max(250, need * 2), word: up ? extraWord(t.b, up) : '' });
+}
+function extraWord(b, c) {
+  const n = t => b.reduce((k, p) => k + (p === c + t) - (p === opp(c) + t), 0), P = n('P'), m = n('N') + n('B'), R = n('R'), Q = n('Q'), heavy = [[Q, 'ферзь', 'ферзя', 'ферзей'], [R, 'ладья', 'ладьи', 'ладей'], [m, 'фигура', 'фигуры', 'фигур']];
+  const plus = heavy.filter(x => x[0] > 0), minus = heavy.filter(x => x[0] < 0), acc = { ферзь: 'ферзя', ладья: 'ладью', фигура: 'фигуру' };
+  if (!plus.length && !minus.length) return P === 1 ? 'лишняя пешка' : nWord(P, 'лишняя пешка', 'лишние пешки', 'лишних пешек');
+  if (!plus.length) return 'пешки за фигуру';
+  if (R === 1 && m === -1 && !Q) return 'лишнее качество';
+  const have = plus.map(([k, a, x, y]) => (k === 1 ? a : nWord(k, a, x, y))).join(' и ');
+  if (minus.length) return `${have} за ${minus.map(([k, a, x, y]) => (k === -1 ? acc[a] : nWord(-k, acc[a], x, y))).join(' и ')}`;
+  if (P < 0) return `${have} за ${P === -1 ? 'пешку' : nWord(-P, 'пешку', 'пешки', 'пешек')}`;
+  return plus.length > 1 ? `лишние ${have}` : plus[0][0] === 1 ? `${plus[0][1] === 'ферзь' ? 'лишний' : 'лишняя'} ${have}` : nWord(plus[0][0], '', `лишние ${plus[0][2]}`, `лишних ${plus[0][3]}`);
+}
+// two words beside the evaluation
+function balanceShort(i) {
+  const b = balanceAt(i);
+  if (!b) return '';
+  if (!b.lead) return b.up ? 'шансы равны' : 'равенство';
+  if (!b.up) return b.big ? 'намного лучше позиция' : 'лучше позиция';
+  if (b.up !== b.lead) return 'за счёт позиции';
+  const full = b.pos === b.lead ? `${b.word} и позиция` : b.pos ? `${b.word}, позиция хуже` : b.word;
+  return full.length > 26 ? b.word : full; // the strip is narrow
+}
+// both halves in full, for the wide bubble
+function balanceFull(i) {
+  const b = balanceAt(i), who = c => (c === 'w' ? 'у белых' : 'у чёрных');
+  return b ? `<div class="bal2"><span>Материал: <b>${b.up ? `${who(b.up)} ${b.word}` : 'поровну'}</b></span><span>Позиция: <b>${b.pos ? `${b.big ? 'намного ' : ''}лучше ${who(b.pos)}` : 'равная'}</b></span></div>` : '';
+}
+// the same in the coach's words, said only when the balance has just changed
+const balanceKey = b => (b ? b.up + b.lead + b.pos + b.word : '');
+function balanceNews(k) {
+  const b = balanceAt(k + 1), was = balanceAt(k), old = balanceAt(k - 1);
+  if (!b || k < 8 || !was || balanceKey(b) === balanceKey(was) || balanceKey(b) === balanceKey(old)) return '';
+  const next = balanceAt(k + 2);
+  if (next && (next.up !== b.up || next.lead !== b.lead || next.word !== b.word)) return ''; // still in the middle of it
+  const me = mySide(), at = c => (c === me ? 'у вас' : 'у соперника'), At = c => capital(at(c));
+  if (!b.up) return !b.lead ? 'Материала поровну, позиция равная.' : `Материала поровну, но позиция ${b.big ? 'намного ' : ''}лучше ${at(b.lead)}.`;
+  if (!b.lead) return b.pos ? `${At(b.up)} ${b.word}, но позиция лучше ${at(opp(b.up))}: шансы равны.` : `${At(b.up)} ${b.word}, но выиграть это трудно.`;
+  if (b.up !== b.lead) return `${At(b.up)} ${b.word}, но позиция важнее: перевес ${at(b.lead)}.`;
+  return b.pos === b.lead ? `${At(b.up)} ${b.word}, и позиция тоже лучше.` : b.pos ? `${At(b.up)} ${b.word}, хотя позиция лучше ${at(b.pos)}.` : `Перевес материальный: ${at(b.up)} ${b.word}.`;
+}
 // what the player should answer to the opponent's move
 function yourAnswer(k) {
   const b = bestMoveSAN(k + 1), v = reviewAn().ev[k + 1];
@@ -6112,7 +6245,7 @@ function stepView() {
     if (!m || !m.cls) return { title: san, mood: 'think', text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
     const mate = history[k].san.endsWith('#'), own = ownMove(m.col), card = m.cls === 'book' ? openingCard(k) : '';
     const drawn = drawnAt(states, vi);
-    return { cls: m.cls, opp: !own, mood: mate ? (own ? 'wow' : 'sad') : drawn ? 'soft' : undefined, title: drawn ? `${san} — ничья` : `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: card ? coachLine(k, true) : coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
+    return { cls: m.cls, opp: !own, mood: mate ? (own ? 'wow' : 'sad') : drawn ? 'soft' : undefined, title: drawn ? `${san} — ничья` : `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: card ? coachLine(k, true) : coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, bal: balanceFull(vi), acts: altActs() };
   }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
   if (!list.length) {
@@ -6189,7 +6322,7 @@ function renderCoachScene(el, v, html) {
   talk.classList.remove('fresh'); void talk.offsetWidth; talk.classList.add('fresh');
 }
 // what is in the bubble: the sign and the name of the move, its evaluation, the words, the opening
-const bubbleHTML = v => `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span class="ct">${v.title}</span>${v.ev != null ? `<span class="evpill ${v.ev >= 0 ? 'w' : 'b'}">${fmtEval(v.ev)}</span>` : ''}${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div>${v.open || ''}`;
+const bubbleHTML = v => `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span class="ct">${v.title}</span>${v.ev != null ? `<span class="evpill ${v.ev >= 0 ? 'w' : 'b'}">${fmtEval(v.ev)}</span>` : ''}${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div>${v.open || ''}${v.bal || ''}`;
 // a long title loses the word «ход» before it wraps
 const shortTitle = el => { el.classList.remove('nohd'); el.classList.toggle('nohd', (el.querySelector('.ct') || el).scrollHeight > 30); };
 // phone: the coach stands above the board, because the side panel is not on the screen
@@ -6233,7 +6366,7 @@ function coachLine(k, brief) {
   // the neighbouring moves of the same kind get different words
   let i = hashPick(reviewRecord.id + ':' + m.cls, pool.length);
   for (let j = 0; j < k; j++) if (anView.moves[j] && anView.moves[j].cls === m.cls && ownMove(anView.moves[j].col) === own) i++;
-  return brief ? pool[i % pool.length] : `${pool[i % pool.length]} ${meaning(k)}`.trim();
+  return brief ? pool[i % pool.length] : `${pool[i % pool.length]} ${meaning(k)} ${bad || drawWords(k + 1) ? '' : balanceNews(k)}`.replace(/ +/g, ' ').trim();
 }
 
 function coachSummary() {
@@ -6524,8 +6657,9 @@ function renderEval() {
   const lbl = $('evalLbl');
   if (!known) { lbl.textContent = ''; return; }
   const x = Math.abs(v) / 100, txt = Math.abs(v) >= MATE - 1000 ? fmtEval(v).replace('−', '') : x < 10 ? x.toFixed(1) : String(Math.round(x));
-  const whiteAhead = v >= 0;
-  lbl.textContent = txt;
+  const whiteAhead = v >= 0, bal = balanceShort(idx);
+  lbl.innerHTML = `<b>${txt}</b>${bal ? `<span>${bal}</span>` : ''}`;
+  lbl.style.setProperty('--room', Math.max(wp, 100 - wp) + '%'); // the leader's half of the strip
   lbl.style.color = whiteAhead ? '#1b1a18' : '#f1f0ec';
   // label sits at the edge of the leading side
   const whiteAtBottom = !flipped;
@@ -7099,11 +7233,12 @@ function renderReport() {
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" stroke-dasharray="${(v / 100 * L).toFixed(1)} ${L.toFixed(1)}" style="--len:${L.toFixed(1)}"/></svg>${playerAva(col)}</div>
       <div><div class="acc-big">${v.toFixed(1)}</div><div class="nm">${esc(playerName(col))}</div></div></div>`;
   };
+  const perf = anView.perf && (anView.perf.w || anView.perf.b) ? anView.perf : null;
   const keys = keyMoments(), used = CLS_ORDER.filter(c => cnt.w[c] || cnt.b[c]), most = Math.max(1, ...used.map(c => Math.max(cnt.w[c] || 0, cnt.b[c] || 0)));
   const side = (c, col) => { const v = cnt[col][c] || 0; return [`<b class="${v ? '' : 'nil'}">${v}</b>`, `<i class="${col}"><u style="width:${v / most * 100}%;background:${CLS[c].color}"></u></i>`]; };
   rep.innerHTML = `
     <div class="scene rep-scene tone-${ai ? r.level : 0}${ai ? '' : ' duo'}">${scene}${head}</div>
-    <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}</div>
+    <div class="acc-card">${ring('w')}<div class="acc-lbl">Точность</div>${ring('b')}${perf ? `<div class="perf"><b>${perf.w || '—'}</b><span>Примерный рейтинг за&nbsp;партию</span><b>${perf.b || '—'}</b></div>` : ''}</div>
     <div class="say">${coachAvatar(acc[r.human || 'w'] >= 80 ? 'happy' : '')}<div class="talk">${coachSummary()}</div></div>
     ${keys.length ? `<div class="an-title">Ключевые моменты</div><div class="moments" style="--n:${Math.max(2, keys.length)}">${keys.map((k, i) => `
       <button class="moment" data-rev="moment" data-i="${i}"><span class="mo-b"><span class="mini-board">${miniBoardHTML(states[k.ply], history[k.ply - 1].move, mySide() === 'b', k.cls)}</span>${clsBadge(k.cls)}</span>
@@ -8796,7 +8931,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.35';
+const APP_VERSION = '2026-12-29.36';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
