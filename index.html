@@ -1546,6 +1546,62 @@
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   :is(button, .side-user, tr):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---------- The coach: a dark stage, a light behind him coloured by the verdict, a speech bubble ---------- */
+  .coach-scene:not(.ch-hero) { --tone: #63a79f; color: #fff; background: linear-gradient(180deg, #2f3936, #202725); }
+  .coach-scene:not(.ch-hero)[data-tint="brilliant"] { --tone: #1fcab4; } .coach-scene:not(.ch-hero)[data-tint="great"] { --tone: #5b96ea; } .coach-scene:not(.ch-hero)[data-tint="good"] { --tone: #7fc458; }
+  .coach-scene:not(.ch-hero)[data-tint="book"] { --tone: #c99a68; } .coach-scene:not(.ch-hero)[data-tint="doubt"] { --tone: #efc03c; } .coach-scene:not(.ch-hero)[data-tint="bad"] { --tone: #f08a4b; } .coach-scene:not(.ch-hero)[data-tint="awful"] { --tone: #ea4d3e; }
+  .stage, .stage i { position: absolute; inset: 0; pointer-events: none; }
+  .stage::before { content: ""; position: absolute; inset: 0; opacity: .055; background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 100% / 56px 56px; -webkit-mask: linear-gradient(200deg, #000, transparent 72%); mask: linear-gradient(200deg, #000, transparent 72%); }
+  .stage i { --gx: 60px; --gy: 52%; --gr: 150px; background: var(--tone); opacity: .62; transition: background-color .5s; -webkit-mask: radial-gradient(circle var(--gr) at var(--gx) var(--gy), #000, rgba(0,0,0,.42) 45%, transparent); mask: radial-gradient(circle var(--gr) at var(--gx) var(--gy), #000, rgba(0,0,0,.42) 45%, transparent); }
+  .coach-rig { overflow: visible; }
+  .live .coach-rig.mascot { animation: none; transform: none; }
+  .live .coach-rig .rig-body { animation: rigBody 3.8s ease-in-out infinite alternate; } .live .coach-rig .rig-head { animation: rigHead 3.8s ease-in-out .25s infinite alternate; }
+  @keyframes rigBody { to { transform: translateY(7px) scaleX(1.006); } }
+  @keyframes rigHead { to { transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .live .coach-rig :is(.rig-body, .rig-head) { animation: none; } }
+  .ava.coach-art.rig { background: radial-gradient(circle at 50% 42%, #5f9d95, #2b3a39 78%); overflow: hidden; }
+  .ava.coach-art.rig .coach-rig { width: 100%; height: 108%; margin-top: 6%; }
+  .coach-scene:not(.ch-hero, .pz-hero) .hero:not(.coach-pic) { left: 2px; bottom: -2px; height: 150px; width: auto; } .coach-scene:not(.ch-hero) .hero .coach-rig { height: 100%; width: auto; display: block; }
+  .coach-scene:not(.ch-hero, .pz-hero) .talk { top: auto; bottom: 14px; translate: none; width: calc(100% - 138px); border-radius: 14px; padding: 11px 13px 12px; font-size: 14px; line-height: 1.34; font-weight: 500; box-shadow: 0 3px 12px rgba(8,14,13,.32); }
+  .coach-scene:not(.ch-hero, .pz-hero) .talk::before { left: -15px; top: auto; bottom: 26px; width: 17px; height: 24px; margin: 0; border-radius: 0; transform: none; clip-path: path("M17 0C16 9 11 16 0 18.500C5 23 11 24.500 17 23z"); }
+  .coach-scene:not(.ch-hero, .pz-hero) .talk.fresh { transform-origin: 0 82%; }
+  .talk .ctop { display: flex; align-items: flex-start; gap: 7px; font-weight: 700; font-size: 15px; line-height: 1.25; color: #1f2422; min-width: 0; }
+  .talk .ctop .cb { width: 26px; height: 26px; margin: -3px 0; }
+  .talk .ctop .ct { flex: 1; min-width: 0; } .talk .ctop .ct .fig { vertical-align: -3px; }
+  .talk .ctop .evpill { margin: -2px -3px -2px 0; padding: 4px 8px; font-size: 13px; line-height: 1.2; }
+  .talk .ctop .evpill.w { background: #e4e8e6; color: #27302d; } .talk .ctop .evpill.b { background: #3a4441; color: #fff; box-shadow: none; }
+  .talk .ctxt { margin-top: 6px; color: #3d4744; }
+  .talk .copen { margin-top: 8px; padding: 7px 10px 8px; border-radius: 9px; background: #eef1ef; line-height: 1.3; }
+  .talk .copen b, .talk .copen span { display: block; } .talk .copen span { color: #5b6662; font-size: 12.5px; }
+  .talk .copen .s, .nohd .hd { display: none; }
+  @media (min-width: 1101px) {
+    .panel .coach-scene:not(.pz-hero, .ch-hero) { height: 212px; }
+    .panel .coach-scene .who { flex: 0 0 100%; order: -1; margin-bottom: -4px; color: #66706c; font-size: 12px; font-weight: 700; } .panel .coach-scene .ctop:has(.who) { flex-wrap: wrap; }
+    html[data-pieces="miami"] .panel .coach-scene .talk .ctxt { margin-top: 1px; }
+    .panel .coach-scene:not(.pz-hero, .ch-hero) .talk.long { font-size: 12.8px; line-height: 1.3; bottom: 7px; padding: 9px 11px 10px; width: calc(100% - 142px); } .panel .coach-scene .talk.long .ctop { font-size: 14px; }
+    .verdict:empty { display: none; }
+    .sv-coach .hero.live, .panel .coach-scene .hero.live { height: 168px !important; } .panel .coach-scene:not(.pz-hero, .ch-hero) .talk { width: calc(100% - 152px); }
+  }
+  .pz-hero:not(.ch-hero) .stage i { --gx: 74%; --gy: 56%; --gr: 300px; }
+  @media (max-width: 1100px) {
+    .stage i { --gx: 48px; --gr: 120px; }
+    .pz-hero:not(.ch-hero) .stage i { --gx: 82%; --gy: 74%; --gr: 170px; } .pz-hero:not(.ch-hero) .hero.live { height: 190px; right: -14px; } .pz-hero:not(.ch-hero) .pz-lv { width: min(215px, 58%); } .pz-hero:not(.ch-hero) .pz-lv button { font-size: 14px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+    .coachbar.coach-scene .hero:not(.coach-pic) { left: -1px; height: 97%; } .sv-coach.coach-scene .hero:not(.coach-pic) { left: -1px; height: 98%; }
+    .coachbar.coach-scene .talk, .sv-coach.coach-scene .talk { right: 8px; bottom: auto; top: 50%; translate: 0 -50%; width: calc(100% - 107px); padding: 8px 11px 9px; font-size: 13px; line-height: 1.32; }
+    .coachbar.coach-scene .talk::before, .sv-coach.coach-scene .talk::before { top: calc(50% - 6px); bottom: auto; }
+    .coachbar .talk .ctop { font-size: 13.5px; gap: 6px; align-items: center; } .coachbar .talk .ctop .cb { width: 24px; height: 24px; }
+    .coachbar .talk .ctop .ct { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.22; white-space: normal; }
+    .coachbar .talk .ctop .evpill { padding: 3px 7px; font-size: 12.5px; }
+    .coachbar .talk .ctxt { margin-top: 3px; }
+    .coachbar.two .ctxt { -webkit-line-clamp: calc(var(--cb-n, 4) - 1); }
+    .coachbar.card .ctxt { -webkit-line-clamp: calc(var(--cb-n, 4) - 2); }
+    .coachbar .copen { display: flex; gap: 8px; margin-top: 5px; padding: 4px 9px 5px; font-size: 12px; white-space: nowrap; } .coachbar .copen b { flex: 1; overflow: hidden; text-overflow: ellipsis; } .coachbar .copen .l { display: none; } .coachbar .copen .s { display: block; font-size: 12px; }
+    .coachbar.coach-scene.cb-more .talk { padding-bottom: 15px; }
+    .coachbar.coach-scene.cb-open .talk { top: 6px; bottom: auto; translate: none; } .coachbar.coach-scene.cb-open .talk::before { top: 52px; }
+  }
+  @media (max-width: 360px) { .pz-hero:not(.ch-hero) .vs h2, .pz-hero:not(.ch-hero) .vs h2.ask { font-size: 28px; } .pz-hero:not(.ch-hero) .hero.live { height: 152px; right: -40px; } .pz-hero:not(.ch-hero) .pz-lv { width: 172px; } }
+  @media (max-width: 360px) { .coachbar.two.card:not(.cb-open) .ctxt { display: none; } }
+  @media (max-width: 1100px) { html[data-pieces="miami"] .coachbar .talk .ctxt { margin-top: 0; line-height: 1.28; } .coachbar.coach-scene:not(.cb-more) .talk { padding-top: 7px; padding-bottom: 8px; } }
 </style>
 </head>
 <body>
@@ -1868,7 +1924,7 @@
           <div class="card-head"><i data-i="crown"></i>Тренер</div>
           <div class="set-row" style="flex-wrap:wrap">
             <div id="coachFace"></div>
-            <div class="txt"><div class="t">Magnit Carlisen</div><div class="d">Объясняет ходы при разборе партий, спокойно и иногда с иронией. Персонаж вымышленный.</div></div>
+            <div class="txt"><div class="t">Тренер</div><div class="d">Объясняет ходы при разборе партий, спокойно и иногда с иронией. Персонаж вымышленный.</div></div>
           </div>
         </div>
         <div class="card">
@@ -2895,17 +2951,142 @@ const MASCOT = (() => {
   };
   return (lv, mood) => `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">${String(lv) === '9' ? robot(mood) : draw(P[lv] || P[3], mood)}</svg>`;
 })();
-// the coach: the same kind of pawn, with a quiff, a tracksuit and those eyes
-function coachArt(mood) {
-  const INK = '#2b2138', mouth = { happy: '<path d="M41 53q9 10 18 0z" fill="#2b2138"/>', sad: '<path d="M42 58q8-7 16 0" class="ln"/>', shock: '<ellipse cx="50" cy="56.500" rx="4" ry="4.600" fill="#2b2138"/>' }[mood] || '<path d="M43 55q8 3 14-2" class="ln"/>';
-  const tilt = { happy: -1, sad: 2.6, shock: -2 }[mood] ?? 1;
-  return `<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 104C12 84 34 80 38 64h24c4 16 26 20 26 40z" fill="#1b8f86"/><path d="M62 66c4 14 26 18 26 38H72c0-18-6-26-10-38z" fill="#126b64"/>
-    <path d="M26 86c-3 5-5 11-5 18M74 86c3 5 5 11 5 18" stroke="#fff" stroke-width="3" fill="none"/><path d="M36 68 50 84l14-16-4-5H40z" fill="#fff5df"/><path d="M50 84v20" stroke="#0d4f4a" stroke-width="2.500"/>
-    <circle cx="50" cy="42" r="25" fill="#fff5df"/><path d="M62 20.100A25 25 0 0 1 56 66.300 34 34 0 0 0 62 20.100Z" fill="#ecd4a8"/>
-    <path d="M24 38C20 20 32 8 48 9c4-5 16-5 21 1 8 4 10 16 7 28-3-3-4-7-4-11-7 1-13-1-17-5-6 6-15 8-23 7-3 2-5 5-8 9z" fill="#d99a3c"/><path d="M69 10c8 4 10 16 7 28-3-3-4-7-4-11 1-6 0-12-3-17z" fill="#b2782a"/><path d="M34 20c6-6 14-7 22-5" stroke="#f3c273" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <g class="eyes"><circle cx="41" cy="43" r="7" fill="#5fe0cf" opacity=".35"/><circle cx="59" cy="43" r="7" fill="#5fe0cf" opacity=".35"/><circle cx="41" cy="43" r="4.200" fill="#1fc0b0"/><circle cx="59" cy="43" r="4.200" fill="#1fc0b0"/><circle cx="41" cy="43" r="1.900" fill="#e8fffb"/><circle cx="59" cy="43" r="1.900" fill="#e8fffb"/></g>
-    <path d="M34 ${34 - tilt} 45 ${34 + tilt}M66 ${34 - tilt} 55 ${34 + tilt}" stroke="#9a6420" stroke-width="3.400" stroke-linecap="round"/>${mouth.replace('class="ln"', `fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"`)}</svg>`;
+// ---------- The coach: a drawn model. The face is built from numbers (brows, lids, gaze, mouth, tilt), so one expression flows into another ----------
+const COACH_REST = { bli: 0, blo: 0, bri: 0, bro: 0, ul: .16, ur: .16, low: .1, gx: 0, gy: 0, ps: 1, mw: 84, cl: -3, cr: -3, mc: 0, o: 0, fur: .75, ch: 0, tilt: 0, hx: 0, hy: 0 };
+const COACH_FACES = { // what differs from the resting face
+  '': {},
+  soft: { bli: 22, bri: 24, blo: 2, bro: 4, ul: .16, ur: .16, low: .16, cl: 10, cr: 13, mw: 90, fur: 0, ch: .3 },
+  happy: { bli: 40, bri: 40, blo: 8, bro: 8, ul: .2, ur: .2, low: .46, cl: 26, cr: 28, mw: 108, o: .34, fur: 0, ch: .85, tilt: -1.5, hy: -4 },
+  proud: { bli: 22, bri: 44, blo: 0, bro: 22, ul: .26, ur: .14, low: .34, cl: 12, cr: 26, mw: 100, fur: 0, ch: .7, tilt: 2.5, hy: -6 },
+  wow: { bli: 68, bri: 68, blo: 30, bro: 30, ul: -.1, ur: -.1, low: .12, ps: .96, cl: 28, cr: 28, mw: 108, o: .72, fur: 0, ch: .8, hy: -12 },
+  book: { bli: 20, bri: 20, blo: 4, bro: 4, ul: .4, ur: .4, gy: 12, gx: 7, cl: 5, cr: 5, fur: 0, hy: 6, tilt: 1 },
+  doubt: { bli: -2, blo: -2, bri: 48, bro: 28, ul: .34, ur: .06, gx: 9, cl: -10, cr: 6, mc: -4, mw: 78, fur: .4, tilt: -3 },
+  sad: { bli: -8, bri: -8, blo: 2, bro: 2, ul: .3, ur: .3, low: .16, cl: -19, cr: -19, mc: -6, mw: 82, fur: 1, hy: 8, tilt: 1 },
+  miss: { bli: 38, bri: 38, blo: -10, bro: -10, ul: .42, ur: .42, gx: -17, gy: 8, cl: -14, cr: -8, mc: -5, mw: 76, fur: .3, hy: 7, tilt: 4 },
+  shock: { bli: -13, bri: -13, blo: 1, bro: 1, ul: 1, ur: 1, low: .3, cl: -20, cr: -20, mc: -2, mw: 100, o: .24, fur: 1, ch: .4, hy: 16, tilt: -2 },
+  alarm: { bli: 58, bri: 58, blo: 18, bro: 18, ul: -.1, ur: -.1, ps: .9, cl: -7, cr: -7, mw: 60, o: .42, fur: 0, hy: -8 },
+  think: { bli: 14, bri: 34, blo: 2, bro: 16, ul: .08, ur: .04, gx: 15, gy: -13, cl: -4, cr: 5, mw: 74, fur: .3, tilt: 3 },
+};
+const coachPose = mood => ({ ...COACH_REST, ...(COACH_FACES[mood] || {}) });
+// every moving part of the face: [part, { attribute: value }]
+function coachParts(p) {
+  const f = n => +n.toFixed(1), P = a => a.map(f).join(' '), mix = (a, b, t) => a + (b - a) * t, out = {};
+  const eye = (k, cx, s, u) => { // s: 1 = the inner corner is on the right
+    const xi = cx + s * 62, xo = cx - s * 70, yi = 490, yo = 479, top = mix(416, 536, u), bot = mix(540, 478, p.low * (1 - Math.max(0, u - .5))), x1 = cx + s * 12, x2 = cx - s * 20;
+    const lid = `C${P([x1 + s * 20, top + 8, x2, top])} ${P([xo, yo])}`, under = `C${P([x2, bot, x1, bot + 3])} ${P([xi, yi])}`;
+    out['w' + k] = out['c' + k] = { d: `M${P([xi, yi])}${lid}${under}z` };
+    out['l' + k] = { d: `M${P([xi, yi])}${lid}l${P([-s * 13, -5])}C${P([x2 - s * 2, top - 15, x1 + s * 18, top - 9])} ${P([xi, yi])}z` };
+    out['s' + k] = { d: `M${P([xi, yi])}${lid}` };
+    out['u' + k] = { d: `M${P([xo + s * 8, yo + 5])}${under}` };
+    out['f' + k] = { d: `M${P([xi - s * 4, yi - 25])}C${P([x1 + s * 14, top - 14, x2, top - 21, xo - s * 4, yo - 20])}`, opacity: f(.62 - Math.max(0, u) * .3) };
+    out['i' + k] = { transform: `translate(${P([cx + p.gx, 477 + p.gy])}) scale(${f(p.ps * 100) / 100})` };
+  };
+  eye('l', 512, 1, p.ul); eye('r', 738, -1, p.ur);
+  const brow = (k, cx, s, a, b) => { // a: the inner end, b: the outer one
+    const x = d => cx + s * d, m = (a + b) / 2;
+    out['b' + k] = { d: `M${P([x(80), 436 - a])}L${P([x(88), 464 - a])}L${P([x(34), 450 - a * .7 - m * .3])}L${P([x(-30), 431 - m])}L${P([x(-92), 440 - b])}L${P([x(-34), 393 - m])}L${P([x(4), 398 - m])}z` };
+    out['h' + k] = { d: `M${P([x(70), 437 - a])}L${P([x(4), 404 - m])}L${P([x(-34), 399 - m])}L${P([x(-52), 410 - m])}L${P([x(-10), 415 - m])}z` };
+  };
+  brow('l', 512, 1, p.bli, p.blo); brow('r', 738, -1, p.bri, p.bro);
+  // the mouth: two corners and curves between them
+  const X = 625, Y = 731, L = [X - p.mw, Y - p.cl], R = [X + p.mw, Y - p.cr], lift = (p.cl + p.cr) / 2, up = Y + lift * .75 + p.mc - p.o * 12, lo = up + p.o * 118, q = y => `Q${P([X, y])} `;
+  const lip = Math.max(7, 24 - Math.max(0, lift) * .35), ends = (L[1] + R[1]) / 4, uy = ends + up / 2, ly = ends + lo / 2, thick = 44 - Math.max(0, lift) * .3;
+  out.mu = { d: `M${P(L)}L${P([X - 26, uy - lip])}L${P([X, uy - lip * .72])}L${P([X + 26, uy - lip])}L${P(R)}${q(up + 3)}${P(L)}z` };
+  out.mi = { d: `M${P(L)}${q(up)}${P(R)}${q(lo)}${P(L)}z` };
+  out.mt = { d: `M${P([L[0] + 9, L[1] + 1])}${q(up + 1)}${P([R[0] - 9, R[1] + 1])}${q(Math.min(lo, up + 46 + p.o * 26))}${P([L[0] + 9, L[1] + 1])}z`, opacity: p.o > .06 ? 1 : 0 };
+  const a = [mix(L[0], X, .2), mix(L[1], lo, .32) + 1], b = [mix(R[0], X, .2), mix(R[1], lo, .32) + 1], qy = y => 2 * y - (a[1] + b[1]) / 2;
+  out.ml = { d: `M${P(a)}${q(qy(ly) + 1)}${P(b)}${q(qy(ly) + thick)}${P(a)}z` };
+  out.mm = { d: `M${P([L[0] - 5, L[1] - lift * .12])}L${P(L)}${q(up)}${P(R)}L${P([R[0] + 5, R[1] - lift * .12])}` };
+  out.ms = { d: `M${P([X - 38, ly + thick / 2 + 7])}${q(ly + thick / 2 + 15)}${P([X + 38, ly + thick / 2 + 7])}L${P([X + 24, ly + thick / 2 + 23])}L${P([X - 24, ly + thick / 2 + 23])}z` };
+  out.fu = { opacity: f(p.fur) };
+  out.ch = { opacity: f(p.ch) };
+  out.hd = { transform: `translate(${P([p.hx, p.hy])}) rotate(${f(p.tilt)} 625 900)` };
+  return out;
 }
+let coachIds = 0;
+function coachArt(mood = '') {
+  const id = 'cr' + ++coachIds, parts = coachParts(coachPose(mood)), at = k => ` data-p="${k}" ${Object.entries(parts[k]).map(([a, v]) => `${a}="${v}"`).join(' ')}`;
+  const g = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`, l = (d, w, c, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x}/>`;
+  const eye = (k, cx) => `<clipPath id="${id}${k}"><path${at('c' + k)}/></clipPath><path${at('w' + k)} fill="#f3ece6"/>
+    <g clip-path="url(#${id}${k})"><g${at('i' + k)}><circle r="31" fill="#2c1a17"/><circle r="27" fill="#6b4231"/><path d="M-22 13A26 26 0 0 0 22 13Q0 5-22 13z" fill="#94603f"/><circle r="14.500" fill="#140c0d"/><circle cx="10" cy="-10" r="7.500" fill="#fff"/></g><path${at('s' + k)} fill="none" stroke="#4a2f2c" stroke-width="34" opacity=".26"/></g>
+    <path${at('u' + k)} fill="none" stroke="#9c5f49" stroke-width="6" stroke-linecap="round"/><path${at('f' + k)} fill="none" stroke="#8f553f" stroke-width="7" stroke-linecap="round"/><path${at('l' + k)} fill="#241a1c"/>`;
+  return `<svg class="mascot coach-rig" data-mood="${mood}" viewBox="112 0 1026 1250" aria-hidden="true"><g class="rig-body">
+    ${g('M432 740H818L842 960 640 1140 420 980z', '#a8674c')}${g('M438 760L590 890 690 890 812 760 806 850 700 960 545 960 446 860z', '#874c38')}${g('M590 890H690L700 985 625 1010 556 985z', '#b87657')}
+    ${g('M426 772L404 900 470 1260H790L846 900 822 772 806 838 628 990 440 830z', '#aab1c2')}${g('M426 772L404 900 498 1150 606 984 440 830z', '#c3c9d6')}${g('M822 772L846 900 756 1150 650 984 806 830z', '#9aa1b4')}${g('M498 1150L606 984 560 1090 520 1260H484z', '#868da2')}${g('M756 1150L650 984 696 1090 736 1260H770z', '#757c92')}
+    ${g('M600 974H656L694 1040 664 1106H594L562 1040z', '#33323f')}${g('M600 974H628L624 1106H594L562 1040z', '#454453')}${g('M594 1106H664L700 1260H556z', '#2a2934')}${g('M594 1106H626L622 1260H556z', '#3a3946')}
+    ${g('M428 764L338 892 190 956 132 1022 112 1260H520L430 1010 408 880z', '#26376b')}${g('M822 764L912 892 1060 956 1118 1022 1138 1260H734L822 1010 844 880z', '#1f2e5b')}
+    ${g('M338 892L190 956 132 1022 118 1190 262 1010z', '#33478a')}${g('M912 892L1060 956 1118 1022 1132 1190 990 1010z', '#293b74')}
+    ${g('M428 764L338 892 252 1046 336 1092 262 1140 420 1260H520L430 1010 408 880z', '#2d4080')}${g('M822 764L912 892 998 1046 914 1092 988 1140 830 1260H734L822 1010 844 880z', '#243568')}
+    ${l('M338 892L252 1046 336 1092 262 1140 420 1260M912 892L998 1046 914 1092 988 1140 830 1260', 6, '#172347')}
+  </g><g class="rig-head"><g${at('hd')}>
+    ${g('M348 428Q318 410 320 452L342 552 372 624 404 634 420 520 392 440z', '#d08e6d')}${g('M346 452L372 470 384 540 392 604 366 560 350 500z', '#a5634a')}
+    ${g('M894 428Q926 410 922 452L900 552 870 624 840 634 826 520 854 440z', '#bf7c5d')}${g('M898 452L872 470 862 540 852 604 878 560 894 500z', '#93543d')}
+    ${g('M400 330L420 230 620 150 800 190 850 330z', '#40333a')}${g('M400 300L450 270 620 250 795 226 848 300L864 500 852 610 834 704 812 752 748 818 682 874H572L506 818 440 752 418 704 402 610 388 500z', '#e8ae8a')}
+    ${g('M400 300L456 300 462 420 428 470 412 560 402 610 388 500z', '#cf9170')}${g('M848 300L788 300 786 420 824 470 838 560 852 610 864 500z', '#c78766')}
+    ${g('M402 566L462 612 504 720 506 818 440 752 418 704z', '#d2946f')}${g('M850 566L790 612 748 720 748 818 812 752 834 704z', '#c5835f')}
+    ${g('M456 300L500 246 760 232 788 300 776 392 672 420 580 420 470 392z', '#f3c3a1')}${g('M580 262L700 240 690 380 660 420H592z', '#f8d0b1')}
+    ${g('M462 560L560 556 548 668 504 700z', '#f0ba97')}${g('M788 560L694 556 704 668 748 700z', '#e2a580')}
+    ${g('M572 874L556 806 592 788H660L698 806 682 874z', '#efb895')}${g('M556 806L572 874 506 818 520 770z', '#dda07c')}${g('M698 806L682 874 748 818 734 770z', '#d29370')}
+    ${g('M436 446L586 452 592 500 570 536 470 536 440 500z', '#c98a6a')}${g('M814 446L664 452 658 500 680 536 780 536 810 500z', '#c08062')}
+    <g${at('fu')}>${l('M602 432L608 462M648 432L642 462', 8, '#96573f')}${g('M608 436L625 452 642 436 636 478H614z', '#c98a69')}</g>
+    ${g('M604 462L590 520 564 636 578 660 606 652 604 560z', '#c98967')}${g('M646 462L660 520 686 636 672 660 644 652 646 560z', '#b97655')}${g('M604 462H646L652 610 640 662 625 674 610 662 598 610z', '#f6caa9')}
+    ${g('M564 636L578 660 606 654 625 676 644 654 672 660 686 636 676 668 646 676 625 694 604 676 574 668z', '#8d4f3a')}${g('M590 700L625 706 660 700 652 716 625 712 598 716z', '#cd8d6c')}
+    <g${at('ch')}>${l('M560 662Q528 684 514 724M690 662Q722 684 736 724', 8, '#a9684c')}${l('M452 548Q500 566 552 550M798 548Q750 566 698 550', 7, '#b57457')}</g>
+    ${eye('l', 512)}${eye('r', 738)}
+    <path${at('bl')} fill="#261d20"/><path${at('br')} fill="#221a1d"/><path${at('hl')} fill="#44363a"/><path${at('hr')} fill="#3a2e32"/>
+    <path${at('ms')} fill="#c07d5d"/><path${at('ml')} fill="#cf8475"/><path${at('mi')} fill="#4b1b20"/><path${at('mt')} fill="#fbf5ee"/><path${at('mu')} fill="#a85f55"/><path${at('mm')} fill="none" stroke="#54252a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    ${g('M348 428L330 372 319 322 321 270 343 212 350 182 398 126 498 54 596 31 666 38 790 90 824 132 868 160 900 206 917 252 911 305 903 372 894 428 864 524 848 455 838 388 826 366 830 318 818 262 795 238 735 230 690 240 626 272 560 258 500 250 442 284 414 322 420 398 402 470 388 528 368 455z', '#2b2226')}
+    ${g('M350 182L398 126 498 54 596 31 666 38 560 74 448 142 372 232 343 212z', '#3b2e32')}${g('M666 38L790 90 824 132 832 176 806 226 795 238 760 170 640 96 560 74z', '#362a2e')}
+    ${g('M372 232L448 142 560 74 640 96 500 140 420 208 404 262 414 322 380 300z', '#4d3d3f')}${g('M420 208L500 140 640 96 760 170 795 238 735 230 660 178 540 172z', '#4a3b3e')}
+    ${g('M448 226L540 172 660 178 735 230 690 240 610 206 520 208z', '#6a5653')}${g('M404 262L448 226 520 208 610 206 690 240 626 272 560 258 500 250 442 284 414 322z', '#40333a')}
+    ${g('M824 132L868 160 900 206 917 252 911 305 880 250 850 206 806 226 832 176z', '#43353a')}${g('M850 206L880 250 911 305 903 372 880 330 846 270 818 262 806 226z', '#342a2f')}
+    ${l('M348 428L330 372 319 322 321 270 343 212 350 182 398 126 498 54 596 31 666 38 790 90 824 132 868 160 900 206 917 252 911 305 903 372', 7, '#7f8fd0', ' opacity=".4"')}
+  </g></g></svg>`;
+}
+// the move from one expression to another, blinking, glancing about and speaking; everything stops when animation is off
+const coachLive = (() => {
+  const S = new WeakMap(), busy = new Set(), reel = [];
+  const get = el => { let s = S.get(el); if (!s) S.set(el, s = { now: coachPose(el.dataset.mood), to: coachPose(el.dataset.mood), k: 1, shut: 0, gx: 0, say: 0 }); return s; };
+  const draw = (el, p) => { const parts = coachParts(p); for (const n of el.querySelectorAll('[data-p]')) for (const [a, v] of Object.entries(parts[n.dataset.p])) n.setAttribute(a, v); };
+  const ease = t => 1 - (1 - t) ** 3;
+  function frame(t) {
+    for (const el of busy) {
+      const s = S.get(el), k = Math.min(1, (t - s.t0) / 380), e = ease(Math.max(0, k)), p = {};
+      if (!el.isConnected) { busy.delete(el); continue; }
+      for (const n in s.to) p[n] = s.from ? s.from[n] + (s.to[n] - s.from[n]) * e : s.to[n];
+      s.now = { ...p };
+      let more = k < 1;
+      if (s.shut) { const b = (t - s.shut) / 190, c = b < 0 || b > 1 ? 0 : Math.sin(b * Math.PI); if (b < 1) more = true; else s.shut = 0; p.ul += (1 - p.ul) * c; p.ur += (1 - p.ur) * c; }
+      if (s.look) { const b = (t - s.look) / 1500, c = b < 0 || b > 1 ? 0 : Math.min(1, b * 9, (1 - b) * 9); if (b < 1) more = true; else s.look = 0; p.gx += s.gx * c; }
+      if (s.say) { const b = (t - s.say) / 1000; if (b < 1) { more = true; p.o += Math.max(0, .17 * Math.abs(Math.sin(b * 13)) * (1 - b)); } else s.say = 0; }
+      draw(el, p);
+      if (!more) busy.delete(el);
+    }
+    if (busy.size) requestAnimationFrame(frame); else reel.length = 0;
+  }
+  const wake = el => { busy.add(el); if (!reel.length) { reel.push(1); requestAnimationFrame(frame); } };
+  const idle = () => {
+    if (!document.hidden && fxOn()) for (const el of document.querySelectorAll('.live .coach-rig')) {
+      if (!el.getClientRects().length) continue;
+      const s = get(el), t = performance.now();
+      s.shut = t; if (Math.random() < .35 && !s.look) { s.look = t + 120; s.gx = Math.random() < .5 ? -13 : 13; }
+      s.t0 = s.t0 ?? -1e9; wake(el);
+    }
+    setTimeout(idle, 2400 + Math.random() * 3200);
+  };
+  setTimeout(idle, 2500);
+  return {
+    mood(el, mood, speak) {
+      const s = get(el), t = performance.now(), changed = el.dataset.mood !== mood;
+      if (!changed && !speak) return;
+      el.dataset.mood = mood; s.to = coachPose(mood);
+      if (!fxOn()) { s.now = { ...s.to }; s.from = null; s.t0 = -1e9; draw(el, s.to); return; }
+      if (changed) { s.from = s.now; s.t0 = t; s.shut = s.to.ul < .8 ? t : 0; } else s.t0 = s.t0 ?? -1e9;
+      if (speak) s.say = t + 90;
+      wake(el);
+    },
+  };
+})();
 
 // ---------- Stockfish in Web Workers ----------
 // lite: 1.8 MB, lies next to the page; plays the strong bots everywhere and analyses on phones.
@@ -3084,6 +3265,7 @@ const DEFAULT_PREFS = { theme: 'green', pieces: 'gloss', sound: true, hints: tru
 let profile = Object.assign(DEFAULT_PROFILE(), store.get('chess.profile', {}));
 if (!AVATARS.some(a => a.id === profile.avatar) && !(profile.avatar === 'custom' && profile.customAvatar)) profile.avatar = 'a0';
 let prefs = Object.assign({}, DEFAULT_PREFS, store.get('chess.prefs', {}));
+if (!prefs.coachDrawn) { prefs.coachDrawn = true; prefs.coachPhoto = false; } // the new coach is shown once even to those who had picked the photo
 let setupOpts = Object.assign({ mode: 'ai', level: '3', color: 'w', time: '0', rated: '1', nwho: 'any', ncolor: 'r', ntime: '10', nrated: '0', nick: '' }, store.get('chess.setup', {}));
 const saveProfile = () => store.set('chess.profile', profile);
 const savePrefs = () => store.set('chess.prefs', prefs);
@@ -3929,7 +4111,7 @@ function renderPuzzle() {
   const n = puzzleStreak();
   $('puzStreak').innerHTML = n > 1 ? `${icon('zap')}<span><b>${n}</b> ${plural(n, 'день', 'дня', 'дней')} подряд</span>` : '';
   const more = done || (solvedToday() && !step);
-  $('puzFoot').innerHTML = `<div class="ava coach-art live ${puz.mood}">${coachArt(puz.mood)}</div><div class="talk">${puz.text}</div>` +
+  $('puzFoot').innerHTML = `<div class="ava coach-art rig live">${coachArt(puz.mood)}</div><div class="talk">${puz.text}</div>` +
     `<button class="secondary" id="puzBtn">${more ? 'Ещё задачи' : hint > 1 ? 'Сначала' : 'Подсказка'}</button>`;
   $('puzBtn').onclick = () => {
     if (puz.busy) return;
@@ -4138,7 +4320,7 @@ function pzAdvice() { // the weakest theme, or something new to try
 function renderPuzzles() {
   const P = pzP(), due = pzDue().length, waiting = Object.values(P.wrong), first = P.r == null;
   const lines = first ? 'Подберу задачи под вас. С чего начнём?' : due > 4 ? `Накопилось ${nWord(due, 'ошибка', 'ошибки', 'ошибок')}. Давайте разберём.` : P.all ? 'Десять задач в день, и тактику начинаешь видеть сразу.' : 'Не спешите: сначала найдите, что под ударом.';
-  $('pzHero').innerHTML = `${PLACE('coach')}<div class="hero ${prefs.coachPhoto ? 'coach-pic' : 'live'}">${prefs.coachPhoto ? '' : coachArt(first ? '' : 'happy')}</div>
+  $('pzHero').innerHTML = `${COACH_STAGE}<div class="hero ${prefs.coachPhoto ? 'coach-pic' : 'live'}">${prefs.coachPhoto ? '' : coachArt(first ? '' : 'happy')}</div>
     <div class="vs"><small>${first ? 'Тренировка тактики' : 'Рейтинг в задачах'}</small><h2 class="${first ? 'ask' : ''}">${first ? 'Ваш уровень?' : P.r}</h2>
     ${first ? `<div class="pz-lv">${PZ_LEVELS.map(([r, t]) => `<button class="secondary" data-pz="start" data-r="${r}">${t}</button>`).join('')}</div>`
       : `<div class="go"><button class="primary big" data-pz="level">${icon('play')}Решать</button></div>
@@ -5435,8 +5617,8 @@ function bestMoveSAN(idx) {
   return m ? { san: toSAN(s, m, L), move: m } : null;
 }
 
-// ---------- Coach "Magnit Carlisen" (fictional character) ----------
-const COACH_NAME = 'Magnit Carlisen';
+// ---------- The coach (a fictional character) ----------
+const COACH_NAME = 'Тренер';
 const PIECE_ACC = { P: 'пешку', N: 'коня', B: 'слона', R: 'ладью', Q: 'ферзя', K: 'короля' };
 // lines about the player's own moves, by tone and move class (plus a few special situations)
 // the coach has one manner: calm, to the point, with a little dry humour. A short reaction by move class;
@@ -5479,10 +5661,11 @@ const COACH_IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QCwRXhpZg
   st.textContent = `.coach-pic{background:#04080c url("${COACH_IMG}") center/cover no-repeat}`;
   document.head.appendChild(st);
 })();
-const COACH_MOOD = { brilliant: 'happy', great: 'happy', best: 'happy', excellent: '', good: '', book: '', inaccuracy: '', mistake: 'sad', miss: 'sad', blunder: 'shock' };
+const COACH_MOOD = { brilliant: 'wow', great: 'happy', best: 'proud', excellent: 'soft', good: '', book: 'book', inaccuracy: 'doubt', mistake: 'sad', miss: 'miss', blunder: 'shock' };
+const COACH_MOOD_OPP = { brilliant: 'alarm', great: 'alarm', best: '', excellent: '', good: '', book: 'book', inaccuracy: 'proud', mistake: 'happy', miss: 'happy', blunder: 'happy' }; // what is bad for the opponent pleases him
 const coachAvatar = (mood = '') => (prefs.coachPhoto
   ? `<div class="ava coach-pic" role="img" aria-label="${COACH_NAME}"></div>`
-  : `<div class="ava coach-art live ${mood}" role="img" aria-label="${COACH_NAME}">${coachArt(mood)}</div>`);
+  : `<div class="ava coach-art rig live" role="img" aria-label="${COACH_NAME}">${coachArt(mood)}</div>`);
 const COACH_START = 'Листайте ходы стрелками, а я расскажу, что в них хорошего. И не очень.';
 
 // ----- why a move was good or bad, read off the board and off the engine's line -----
@@ -5804,14 +5987,22 @@ const COACH_HOOK = ['Запомните этот момент.', 'Останов
 const hookLine = k => { return COACH_HOOK[hashPick(reviewRecord.id + ':' + k, COACH_HOOK.length)]; };
 const chance = m => [Math.round(m.before), Math.round(m.after)];
 // everything a step says about the current position: one source for the side panel and for the phone
+// the last move known to theory: the name of the opening and how it goes in the player's own games
+function openingCard(k) {
+  const next = anView.moves[k + 1], on = openingName(k + 1);
+  if (!on || (next && (next.cls === 'book' || !next.cls))) return '';
+  const G = profile.games.filter(g => sided(g) && g.opening === on && g.winner !== undefined), won = G.filter(g => g.winner === g.human).length;
+  return `<div class="copen"><b>${esc(on)}</b><span class="l">${G.length > 1 ? `Сыграно ${nWord(G.length, 'раз', 'раза', 'раз')}, побед ${Math.round(won / G.length * 100)}%` : 'В ваших партиях встречается впервые'}</span><span class="s">${G.length > 1 ? `${nWord(G.length, 'раз', 'раза', 'раз')}, побед ${Math.round(won / G.length * 100)}%` : 'впервые'}</span></div>`;
+}
 const altActs = () => (alt ? [['altback', 'Вернуться к партии', 1]] : []);
 function stepView() {
   if (reviewTab === 'moves') {
     const vi = viewIndex();
     if (!vi) return { title: 'Начальная позиция', text: `${COACH_START} Можно ходить фигурами прямо здесь, за обе стороны: стрелка покажет лучший ход.`, acts: altActs() };
-    const k = vi - 1, m = anView.moves[k], name = `${moveNo(vi)} — `, line = alt && k >= alt.from, kicker = line ? 'Вариант' : '';
-    if (!m || !m.cls) return { title: `${moveNo(vi)}`, kicker, text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
-    return { cls: m.cls, kicker, title: name + CLS[m.cls].short.replace('!', ''), text: coachLine(k), chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
+    const k = vi - 1, m = anView.moves[k], san = figurine(history[k].san, sideOf(k)), ev = reviewAn().ev[vi];
+    if (!m || !m.cls) return { title: san, mood: 'think', text: alt && alt.failed ? 'Движок не ответил, поэтому оценить ход не могу.' : 'Проверяю ход…', acts: altActs() };
+    const mate = history[k].san.endsWith('#'), own = ownMove(m.col), card = m.cls === 'book' ? openingCard(k) : '';
+    return { cls: m.cls, opp: !own, mood: mate ? (own ? 'wow' : 'sad') : undefined, title: `${san} — ${CLS[m.cls].short.replace('!', '').replace(/ ход$/, '<span class="hd"> ход</span>')}`, ev, text: card ? coachLine(k, true) : coachLine(k), open: card, chance: ERR.includes(m.cls) || m.cls === 'inaccuracy' ? chance(m) : null, acts: altActs() };
   }
   const train = reviewTab === 'train', list = train ? trainList() : keyMoments();
   if (!list.length) {
@@ -5836,7 +6027,7 @@ function stepView() {
   return { kicker, cls: m.cls, title: `${moveNo(m.ply)} — ${CLS[m.cls].short}`, text: `${hookLine(k)} ${whyBad(k).text}`, chance: chance(m),
     acts: [['try', 'Найти ход лучше', 1], ['answer', 'Показать ответ'], next] };
 }
-const stepMood = v => v.mood ?? COACH_MOOD[v.cls] ?? '';
+const stepMood = v => v.mood ?? (v.opp ? COACH_MOOD_OPP : COACH_MOOD)[v.cls] ?? '';
 const actsHTML = acts => {
   const btn = ([go, label, main]) => `<button class="${main ? 'primary' : 'secondary'}" data-rev="${go}">${label}</button>`;
   return acts.filter(a => a[2]).map(btn).join('') + (acts.some(a => !a[2]) ? `<div class="acts-row">${acts.filter(a => !a[2]).map(btn).join('')}</div>` : '');
@@ -5869,36 +6060,43 @@ document.addEventListener('click', e => {
 const waitView = () => ({ acts: [], ...(anState.status === 'failed'
   ? { title: 'Нет движка', text: 'Stockfish не загрузился, без него мне нечего сказать. Проверьте интернет.' }
   : { title: 'Смотрю партию…', text: `Жду, пока Stockfish досчитает: ${anState.done} из ${anState.total}.` }) });
-// the coach in his study; the light in the room follows the verdict
-const TINT = { brilliant: 'great', great: 'great', best: 'good', excellent: 'good', mistake: 'bad', miss: 'bad', blunder: 'awful' };
+// the coach on his stage; the light behind him follows the verdict
+const TINT = { brilliant: 'brilliant', great: 'great', best: 'good', excellent: 'good', book: 'book', inaccuracy: 'doubt', mistake: 'bad', miss: 'bad', blunder: 'awful' };
+const COACH_STAGE = '<div class="stage"><i></i></div>';
 function renderCoachScene(el, v, html) {
-  if (!el.firstChild) el.innerHTML = `${PLACE('coach')}<div class="hero"></div><div class="talk"></div>`;
-  const hero = el.querySelector('.hero'), talk = el.querySelector('.talk'), mood = stepMood(v), look = prefs.coachPhoto ? 'photo' : 'art ' + mood;
+  if (!el.firstChild) el.innerHTML = `${COACH_STAGE}<div class="hero"></div><div class="talk"></div>`;
+  const hero = el.querySelector('.hero'), talk = el.querySelector('.talk'), mood = stepMood(v), look = prefs.coachPhoto ? 'photo' : 'art', news = talk.dataset.html !== html;
   el.dataset.tint = TINT[v.cls] || '';
   if (hero.dataset.look !== look) {
     hero.dataset.look = look;
-    hero.className = 'hero ' + (prefs.coachPhoto ? 'coach-pic' : 'live ' + mood);
+    hero.className = 'hero ' + (prefs.coachPhoto ? 'coach-pic' : 'live');
     hero.innerHTML = prefs.coachPhoto ? '' : coachArt(mood);
-  }
-  if (talk.dataset.html === html) return; // the bubble pops only when he says something new
+  } else if (!prefs.coachPhoto) coachLive.mood(hero.firstChild, mood, news); // the same face changes its expression
+  if (!news) return; // the bubble pops only when he says something new
   talk.dataset.html = html;
   talk.innerHTML = html;
-  talk.classList.toggle('long', talk.textContent.length > 140);
+  talk.classList.toggle('long', talk.textContent.length > 165);
   talk.classList.remove('fresh'); void talk.offsetWidth; talk.classList.add('fresh');
 }
+// what is in the bubble: the sign and the name of the move, its evaluation, the words, the opening
+const bubbleHTML = v => `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span class="ct">${v.title}</span>${v.ev != null ? `<span class="evpill ${v.ev >= 0 ? 'w' : 'b'}">${fmtEval(v.ev)}</span>` : ''}${v.kicker ? `<span class="who">${v.kicker}</span>` : ''}</div><div class="ctxt">${v.text}</div>${v.open || ''}`;
+// a long title loses the word «ход» before it wraps
+const shortTitle = el => { el.classList.remove('nohd'); el.classList.toggle('nohd', (el.querySelector('.ct') || el).scrollHeight > 30); };
 // phone: the coach stands above the board, because the side panel is not on the screen
 function renderCoachBar() {
   const el = $('coachbar'), on = phase === 'review' && !!states && reviewTab !== 'report';
   el.classList.toggle('on', on);
   if (!on) return;
   const v = anView ? stepView() : waitView();
-  renderCoachScene(el, v, `<div class="ctop">${v.cls ? clsBadge(v.cls) : ''}<span>${v.title}</span>${v.kicker ? `<span class="who">${v.kicker.replace(/^Момент /, "")}</span>` : ''}</div><div class="ctxt">${v.text}</div>`);
+  renderCoachScene(el, v, bubbleHTML({ ...v, kicker: v.kicker && v.kicker.replace(/^Момент /, '') }));
   fitCoachBar();
 }
 // when the words do not fit into the bubble, a tap opens it over the board
 function fitCoachBar() {
   const el = $('coachbar'), t = el.querySelector('.ctxt'), key = t ? t.textContent : '';
   if (!t) return;
+  shortTitle(el); const ct = el.querySelector('.ct'), wraps = () => ct.scrollHeight > 30;
+  el.classList.toggle('two', wraps()); el.classList.toggle('card', !!el.querySelector('.copen'));
   if (el.dataset.said !== key) { el.dataset.said = key; el.classList.remove('cb-open'); }
   el.classList.toggle('cb-more', el.classList.contains('cb-open') || t.scrollHeight > t.clientHeight + 3);
 }
@@ -5911,7 +6109,7 @@ function hashPick(seed, n) {
 function fillLine(t, vars) { return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : '')); }
 
 // the coach's comment on ply k of the reviewed game (stable for the same move): a word of his own, then the facts
-function coachLine(k) {
+function coachLine(k, brief) {
   const an = reviewAn(), m = anView.moves[k], h = history[k], own = ownMove(m.col), L = COACH_LINES;
   const bad = ['inaccuracy', ...ERR].includes(m.cls);
   const pool = h.san.endsWith('#') ? L[own ? 'mateGiven' : 'mateTaken']
@@ -5921,7 +6119,7 @@ function coachLine(k) {
   // the neighbouring moves of the same kind get different words
   let i = hashPick(reviewRecord.id + ':' + m.cls, pool.length);
   for (let j = 0; j < k; j++) if (anView.moves[j] && anView.moves[j].cls === m.cls && ownMove(anView.moves[j].col) === own) i++;
-  return `${pool[i % pool.length]} ${meaning(k)}`.trim();
+  return brief ? pool[i % pool.length] : `${pool[i % pool.length]} ${meaning(k)}`.trim();
 }
 
 function coachSummary() {
@@ -6471,7 +6669,7 @@ function fitBoard() {
     const cb = Math.max(least, Math.min(118, left - (tl ? tl + gap : 0)));
     size = Math.max(220, Math.floor(Math.min(full, dockPinned ? full + left - cb : viewH - safeTop - h(document.querySelector('.mtop')) - 28))); // on its side the page scrolls
     rootStyle.setProperty('--cb-h', Math.floor(cb) + 'px');
-    rootStyle.setProperty('--cb-n', Math.floor((cb - 41) / 17));
+    rootStyle.setProperty('--cb-n', Math.floor((cb - 50) / 17));
     const was = $('timeline').clientHeight;
     rootStyle.setProperty('--tl-h', Math.floor(tl) + 'px');
     $('gameLayout').classList.toggle('no-tl', !tl);
@@ -6795,11 +6993,10 @@ function renderReviewPanel() {
   $('tabMoves').classList.toggle('hidden', reviewTab === 'report');
   if (reviewTab === 'report') renderReport();
   else {
-    const v = anView ? stepView() : waitView(), ev = anView && reviewTab === 'moves' ? reviewAn().ev[viewIndex()] : null;
-    renderCoachScene($('coachScene'), v, v.text);
+    const v = anView ? stepView() : waitView();
+    renderCoachScene($('coachScene'), v, bubbleHTML(v)); shortTitle($('coachScene'));
     const c = v.chance, up = c && c[1] > c[0];
-    $('verdict').innerHTML = `<div class="vd-top">${v.cls ? clsBadge(v.cls, 'lg') : ''}<div class="tx">${v.kicker ? `<span>${v.kicker}</span>` : ''}<b>${v.title}</b></div>${ev != null ? `<span class="evpill ${ev >= 0 ? 'w' : 'b'}">${fmtEval(ev)}</span>` : ''}</div>
-      ${c ? `<div class="chance"><div><span>Шансы на победу</span><b>${c[0]}%</b>${icon('chevR')}<b class="${up ? 'w' : 'l'}">${c[1]}%</b></div><div class="ch-bar"><i style="width:${Math.min(...c)}%"></i><i class="${up ? 'w' : 'l'}" style="width:${Math.abs(c[0] - c[1])}%"></i></div></div>` : ''}`;
+    $('verdict').innerHTML = `${c ? `<div class="chance"><div><span>Шансы на победу</span><b>${c[0]}%</b>${icon('chevR')}<b class="${up ? 'w' : 'l'}">${c[1]}%</b></div><div class="ch-bar"><i style="width:${Math.min(...c)}%"></i><i class="${up ? 'w' : 'l'}" style="width:${Math.abs(c[0] - c[1])}%"></i></div></div>` : ''}`;
     const rm = $('revMoves');
     rm.classList.toggle('hidden', reviewTab !== 'moves');
     if (reviewTab === 'moves') {
@@ -8096,7 +8293,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.19';
+const APP_VERSION = '2026-12-29.20';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
