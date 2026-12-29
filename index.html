@@ -647,7 +647,7 @@
     font: 800 max(12px, calc(var(--bs) / 8 * .2))/1 var(--display); box-shadow: 0 2px 7px rgba(14,40,52,.35); transform: translate(-50%, -50%); }
   .brflash.up b { top: 98%; }
   @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } }
-  .arw { opacity: .84; stroke-width: 5; stroke-linejoin: round; }
+  .arw { opacity: .6; stroke-width: 5; stroke-linejoin: round; }
   .arrows { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
   .review-badge {
     position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15;
@@ -6179,12 +6179,12 @@ const brFlash = { key: '', flip: false, el: null,
     this.t = setTimeout(() => $('sqBadge').classList.remove('wait'), delay + HOLD + 110); // the sign has just reached the corner: the badge pops up there
   } };
 
-// one flat shape from the edge of the piece to the middle of the target square; a knight's arrow bends: the short leg first
+// one flat shape from the edge of the piece to the middle of the target square; a knight's arrow bends: two squares first, then one to the side
 const ARROW = { best: '#a4d63f', threat: '#ec4f43', chance: '#3fb6ee' };
 function arrowSVG(from, to, color, flip = flipped) {
   const xy = sq => { const d = flip ? 63 - sq : sq; return [(d & 7) * 100 + 50, (d >> 3) * 100 + 50]; };
   const a = xy(from), b = xy(to), dx = b[0] - a[0], dy = b[1] - a[1], W = 11.5, HW = 27, HL = 42, OFF = 34;
-  const knight = Math.abs(dx * dy) === 20000, corner = !knight ? a : Math.abs(dx) > Math.abs(dy) ? [a[0], b[1]] : [b[0], a[1]];
+  const knight = Math.abs(dx * dy) === 20000, corner = !knight ? a : Math.abs(dx) > Math.abs(dy) ? [b[0], a[1]] : [a[0], b[1]];
   const dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
   const u = dir(corner, b), v = knight ? dir(a, corner) : u, at = (p, d, along, side) => [p[0] + d[0] * along - d[1] * side, p[1] + d[1] * along + d[0] * side];
   const turn = knight ? Math.sign(v[0] * u[1] - v[1] * u[0]) : 0, bend = s => [corner[0] + (u[0] - v[0]) * W * s * turn, corner[1] + (u[1] - v[1]) * W * s * turn];
@@ -8119,7 +8119,7 @@ $('netNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-29.16';
+const APP_VERSION = '2026-12-29.17';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
