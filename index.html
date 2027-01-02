@@ -272,6 +272,7 @@
   .t-rose { color: var(--loss); }
   #toggles .tile { color: var(--text-2); }
   .captured:empty { display: none; }
+  button.unq.unq svg.i, .mdock .dock-acts button.unq.unq, .mdock .dock-acts button.unq.unq :is(svg, span) { color: #ff8571; } /* queued moves are red on the board, and so is the arrow that takes them back */
   .t-teal { color: #7fe3d0; }
 
   /* ---------- Games list ---------- */
@@ -483,11 +484,11 @@
   .dots i:nth-child(2) { animation-delay: .15s; }
   .dots i:nth-child(3) { animation-delay: .3s; }
   @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-  .captured { height: 20px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
-  .cp { width: 19px; height: 19px; display: inline-block; background-size: 100%; margin-right: -8px; flex: none; }
-  .cp.gap { margin-left: 12px; }
-  .cp.first { margin-left: 0; }
-  .captured .diff { font-size: 12px; color: var(--muted); margin-left: 14px; font-weight: 750; }
+  .captured { --cw: 11px; --cg: 12px; height: 20px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .cpw { flex: 0 1 var(--cw); min-width: 0; height: 19px; } .cpw.gap { margin-left: var(--cg); } .cpw.end { flex: none; width: 19px; }
+  .cp { width: 19px; height: 19px; display: block; background-size: 100%; }
+  .captured.many { --cg: 6px; } @media (max-width: 345px) { html .captured.many.many { --cg: 2px; } }
+  .captured .diff { flex: none; font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 750; }
   .clock {
     margin-left: auto; flex: none;
     background: var(--under); color: var(--muted); border: 1px solid var(--line);
@@ -820,7 +821,7 @@
   .talk .fig { margin-right: -1px; }
   .panel .coach-scene .talk.long { font-size: 13px; line-height: 1.3; }
   html[data-pieces="miami"] .fig { width: 26px; height: 26px; margin: -4px 0 -4px -3px; vertical-align: -4px; flex: none; }
-  html[data-pieces="miami"] .cp { width: 19px; height: 19px; margin-right: -7px; } html[data-pieces="miami"] .cp.gap { margin-left: 9px; } html[data-pieces="miami"] .cp.first { margin-left: -3px; }
+  html[data-pieces="miami"] .captured { --cw: 12px; --cg: 9px; margin-left: -3px; } html[data-pieces="miami"] .captured.many { --cg: 4px; }
   html[data-pieces="miami"] .talk .fig { width: 22px; height: 22px; margin: -3px 1px -3px -1px; vertical-align: -1px; } html[data-pieces="miami"] .ctxt { padding-top: 5px; margin-top: -3px; } html[data-pieces="miami"] .ctop > span:not(.who, .cb) { padding-block: 4px; margin-block: -4px; }
 
   html[data-pieces="miami"] :is(.fig, .cp)[class*=" p-b"] { filter: brightness(1.5) saturate(.9) drop-shadow(0 0 .6px #dfe6ff) drop-shadow(0 0 .6px #dfe6ff); }
@@ -4213,6 +4214,20 @@ function addPremove(from, to) {
   showPromo(cands, true, m => { if (phase === 'play' && !over) add(m.promo); });
   renderBoard();
 }
+// the back arrow takes back the whole queue, and the piece being chosen for a promotion with it
+const queued = () => phase === 'play' && !over && (premoves.length > 0 || !!(pendingPromo && pendingPromo.pre));
+function dropPremoves() {
+  if (!queued()) return false;
+  if (pendingPromo) hidePromo();
+  premoves = []; selected = null;
+  renderBoard();
+  return true;
+}
+// live: the arrow works while something is queued, even when there is no move to look back at
+function markBack() {
+  const on = queued(), b = document.querySelector('#mdock [data-go="prev"]');
+  for (const el of [$('navPrev'), b]) if (el) { el.disabled = !on && viewIndex() === 0; el.classList.toggle('unq', on); el.setAttribute('aria-label', on ? 'Отменить предходы' : 'Назад'); }
+}
 function schedulePremove() {
   if (!premoves.length || over) return;
   const tok = aiToken;
@@ -6238,6 +6253,8 @@ function fmtEval(v) {
   return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 }
 
+// the last position of a finished game: nobody moves any more, so no move is advised. A line of one's own ends the same way in a draw
+const gameDone = i => phase === 'review' && (alt && i > alt.from ? !!drawnAt(states, i) : i === (alt ? alt.base.states : states).length - 1 && !(reviewRecord && reviewRecord.unfinished));
 function bestMoveSAN(idx) {
   const an = reviewAn();
   if (!an || !an.best[idx]) return null;
@@ -6545,19 +6562,47 @@ function edge(i, c) {
   const pov = c === 'w' ? ev : -ev, raw = balanceOf(states[i].board, c), mid = i > 0 && history[i - 1].move.captured;
   if (Math.abs(raw - v) >= 200 && Math.abs(pov - raw) < Math.abs(pov - v) && (!mid || (Math.abs(v) >= 90 && Math.sign(v) !== Math.sign(pov)))) v = raw;
   // the engine values an extra piece at more than its weight
-  return v < 90 ? 'позиционный' : pov - v * (v >= 280 ? 1.4 : 1) >= Math.max(70, v * .4) ? 'материальный и позиционный' : 'материальный';
+  return v < 90 ? 'позиционный' : pov - v * (v >= 280 ? 1.6 : 1) >= Math.max(100, v * .4) ? 'материальный и позиционный' : 'материальный';
 }
 const edgeText = (i, c, big) => [big && 'решающий', edge(i, c), 'перевес'].filter(Boolean).join(' ');
 const hisSlip = m => `Соперник ${{ inaccuracy: 'сыграл неточно', mistake: 'совершил ошибку', blunder: 'совершил грубую ошибку' }[m.cls] || 'ошибся'}`;
+// What the move at ply k + 1 takes away from the player who made it: material, the position or both. Material is never gone at once: it goes
+// if the opponent finds the answer, so it is read where the engine's line comes to rest. more: he has won material and still stands worse
+function shift(k) {
+  const an = reviewAn(), s = states[k], c = s.turn, he = opp(c), ev = an.ev[k], to = an.pv && an.pv[k] != null ? an.pv[k] : an.ev[k + 1], far = v => v == null || Math.abs(v) >= MATE - 1000;
+  // his own material before the move; a piece just taken from him and about to be taken back is still his
+  const had = Math.min(settledFor(s, c).v, k ? Math.max(balanceOf(s.board, c), settledFor(states[k - 1], c).v) : balanceOf(s.board, c));
+  const line = an.line && an.line[k + 1], left = line && line.split(' ').length > 2 ? balanceOf(states[k + 1].board, c) - lineGain(states[k + 1], line, he) : settledFor(states[k + 1], c).v;
+  const lost = had - left, drop = far(ev) || far(to) ? 0 : povCp(ev, c) - povCp(to, c), paid = lost >= 90 && (!drop || drop >= lost * .4);
+  return { had, mat: paid, all: paid && left < 90, pos: !paid || drop - lost * (lost >= 280 ? 1.5 : 1) >= Math.max(80, lost * .5), more: lost <= -90 };
+}
 // how the mistake changed the position, for the reader's eyes
 function swing(k) {
-  const m = anView.moves[k], x = m.before, y = m.after, a = zone(x / 100), z = zone(y / 100), me = m.col, he = opp(me);
-  if (ownMove(me)) return a === 2 && z === 0 ? 'Выигранная позиция стала проигранной.' : a === 2 && z === 1 ? (y >= 57 ? `Ваш ${edgeText(k, me)} уменьшился и больше не решающий.` : `Вы потеряли ${edgeText(k, me, 1)}, позиция теперь равная.`)
-    : a === 1 && z === 0 ? (x > 43 && x < 57 ? 'Равная позиция стала проигранной.' : x >= 57 ? `У вас был ${edgeText(k, me)}, а теперь позиция проиграна.` : 'Ваша позиция теперь проиграна.')
-    : z === 2 ? `Ваш ${edgeText(k, me, 1)} уменьшился.` : z === 0 ? `${capital(edgeText(k + 1, he, 1))} соперника вырос.` : y < 43 ? `Теперь у соперника ${edgeText(k + 1, he)}.` : x >= 57 ? `Вы потеряли ${edgeText(k, me)}, позиция теперь равная.` : 'Ваша позиция ухудшилась, но остаётся равной.';
-  const who = hisSlip(m);
-  return a === 2 && z === 1 ? `${who} и потерял ${edgeText(k, me, 1)}${y < 57 ? ': позиция теперь равная' : ''}.` : a !== 0 && z === 0 ? `${who}, и теперь ваша позиция выиграна.` : z === 2 ? `${who}, и его ${edgeText(k, me, 1)} уменьшился.` : z === 0 ? `${who}, и ваш ${edgeText(k + 1, he, 1)} вырос.`
-    : y < 43 ? `${who}, и теперь у вас ${edgeText(k + 1, he)}.` : x >= 57 ? `${who} и потерял ${edgeText(k, me)}: позиция теперь равная.` : `${who}, но позиция остаётся равной.`;
+  const m = anView.moves[k], x = m.before, y = m.after, a = zone(x / 100), z = zone(y / 100), me = m.col, he = opp(me), own = ownMove(me), { had, mat, all, pos, more } = shift(k);
+  const extra = had >= 90, kind = edge(k, me), placed = !kind || /позиц/.test(kind), posEdge = `${kind ? 'позиционный ' : ''}перевес`, both = mat && pos, even = y >= 43 && y < 57;
+  if (own) {
+    const loses = all && extra ? 'Так вы теряете материальный перевес' : extra ? 'Так вы теряете часть материального перевеса' : 'Так вы теряете материал', worse = !both ? '' : placed ? `, и ваш ${posEdge} уменьшился` : ', и ваша позиция становится хуже';
+    if (a === 2 && z === 0) return 'Выигранная позиция стала проигранной.';
+    if (a === 1 && z === 0) return x > 43 && x < 57 ? 'Равная позиция стала проигранной.' : x >= 57 ? `У вас был ${edgeText(k, me)}, а теперь позиция проиграна.` : 'Ваша позиция теперь проиграна.';
+    if (x >= 57 && even) return mat ? `${loses}: позиция теперь равная.` : extra ? 'Материала у вас больше, но позиция теперь равная.' : `Вы потеряли ${a === 2 ? 'решающий ' : ''}${posEdge}, позиция теперь равная.`;
+    if (x >= 57 && y >= 57) {
+      const end = z === 2 ? (both ? '. Но вы всё ещё выигрываете.' : ', но вы всё ещё выигрываете.') : a === 2 ? '. Победа теперь под вопросом.' : '.';
+      return mat ? `${loses}${worse}${end}` : more ? `Материала у вас стало больше, но ${placed ? `${posEdge} уменьшился` : 'позиция стала слабее'}.` : !placed ? 'Материал на месте, но ваша позиция стала слабее.' : z === 1 && a === 2 ? `Ваш ${posEdge} уменьшился и больше не решающий.` : `Ваш ${posEdge} уменьшился${end}`;
+    }
+    if (y >= 43) return mat ? 'Так вы теряете материал, но позиция остаётся равной.' : 'Ваша позиция ухудшилась, но остаётся равной.';
+    if (x < 43) return mat ? `Так вы теряете ${had <= -90 ? 'ещё больше материала' : 'материал'}${both ? ', и ваша позиция становится ещё хуже' : ''}.` : 'Позиционный перевес соперника вырос.';
+    return mat ? 'Так вы теряете материал, и соперник теперь стоит лучше.' : `Теперь у соперника ${edgeText(k + 1, he)}.`;
+  }
+  const who = hisSlip(m), gone = all && extra ? 'теряет материальный перевес' : extra ? 'теряет часть материального перевеса' : had <= -90 ? 'теряет ещё больше материала' : 'теряет материал';
+  if (a !== 0 && z === 0) return `${who}, и теперь ваша позиция выиграна.`;
+  if (x >= 57 && even) return mat ? `${who} и ${gone}: позиция теперь равная.` : extra ? `${who}: материала у него больше, но позиция теперь равная.` : `${who} и потерял ${a === 2 ? 'решающий ' : ''}${posEdge}: позиция теперь равная.`;
+  if (x >= 57 && y >= 57) {
+    const end = z === 2 ? ', но он всё ещё выигрывает' : a === 2 ? ' и больше не решающий' : '';
+    return mat ? `${who} и ${gone}${both ? (placed ? `, а его ${posEdge} уменьшился` : ', и его позиция стала хуже') : ''}.` : more ? `${who}: материала у него стало больше, но ${placed ? `${posEdge} уменьшился` : 'позиция стала слабее'}.` : !placed ? `${who}: материал у него на месте, но позиция стала слабее.` : `${who}: его ${posEdge} уменьшился${end}.`;
+  }
+  if (y >= 43) return mat ? `${who} и ${gone}, но позиция остаётся равной.` : `${who}, но позиция остаётся равной.`;
+  if (x < 43) return !mat ? `${who}, и ваш позиционный перевес вырос.` : both ? `${who}: он ${gone}, и ваш позиционный перевес тоже вырос.` : `${who} и ${gone}.`;
+  return mat ? `${who} и ${gone}: теперь вы стоите лучше.` : `${who}, и теперь у вас ${edgeText(k + 1, he)}.`;
 }
 // what was there to take, in words
 function missedWords(k) {
@@ -6577,7 +6622,7 @@ function errWords(k) {
   const m = anView.moves[k], an = reviewAn(), mate = Math.abs(an.ev[k + 1]) >= MATE - 1000 || Math.abs(an.ev[k]) >= MATE - 1000;
   if (m.missed) return missedWords(k);
   const bad = whyBad(k);
-  if (bad.weak) return `${swing(k)} ${ownMove(m.col) ? 'Самый сильный ответ соперника:' : 'Ваш лучший ответ'} ${bad.san}.`;
+  if (bad.weak) return !ownMove(m.col) && gameDone(k + 1) ? swing(k) : `${swing(k)} ${ownMove(m.col) ? 'Самый сильный ответ соперника:' : 'Ваш лучший ответ'} ${bad.san}.`;
   if (mate || (an.dr && an.dr[k + 1])) return ownMove(m.col) ? bad.text : `${hisSlip(m)}. ${bad.text}`.trim();
   return ownMove(m.col) ? `${bad.text} ${swing(k)}` : `${swing(k)} ${bad.text.replace(/^Теперь вы можете/, 'Вы можете')}`; // his mistake first, then what it gives
 }
@@ -6603,7 +6648,7 @@ function mateWords(k) {
 // what the player should answer to the opponent's move
 function yourAnswer(k) {
   const b = bestMoveSAN(k + 1), v = reviewAn().ev[k + 1];
-  if (!b) return '';
+  if (!b || gameDone(k + 1)) return '';
   const san = `<b class="san">${figurine(b.san, mySide())}</b>`;
   if (mateFor(v, mySide())) return `У вас мат в ${mateIn(v)}: ${san}.`;
   if (legalMoves(states[k + 1]).length === 1) return `У вас один ход: ${san}.`;
@@ -6616,10 +6661,20 @@ const reasonOf = (k, done = '') => { // «, который выигрывает 
 };
 // «Точнее был Qb3», «Лучше была рокировка O-O»
 const wasBetter = (word, b, col) => `${word} ${/^O-O/.test(b.san) ? 'была рокировка' : 'был'} <b class="san">${figurine(b.san, col)}</b>`;
+// what the coach says at the mate that ends the game; the same words each time the game is opened
+const MATE_OWN = ['Мат! Всегда приятно побеждать.', 'Мат — всегда лучший ход!', 'Мат! Партия ваша, отличная работа.', 'Королю некуда идти: это мат. Поздравляю с победой!', 'Вот ради таких ходов и играют. Мат!', 'Мат! Вы довели дело до конца.', 'Шах и мат. Красивая точка в партии!'];
+const MATE_BY = { P: 'Мат пешкой! Самая скромная фигура закончила партию.', N: 'Мат конём! Такой ход легко пропустить, а вы его нашли.', K: 'Мат ходом короля! Такое увидишь нечасто.', castle: 'Мат рокировкой! Это большая редкость.', promo: 'Пешка дошла до конца и поставила мат!' };
+const MATE_HIS = ['Это мат. Посмотрите, где партия повернулась: там и есть главный урок.', 'Соперник ставит мат. Такие партии учат больше всего.', 'Соперник ставит мат. Разберите ошибки, и в следующий раз будет иначе.', 'Мат. Эту партию уже не вернуть, зато можно понять, что пошло не так.'];
+function mateSaid(k) {
+  const own = ownMove(anView.moves[k].col), m = history[k].move, n = [...String(reviewRecord.id || '') + history.length].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), pick = list => list[((n ^ (n >>> 9)) >>> 0) % list.length];
+  if (alt && k >= alt.from) return own ? 'Мат! В этом варианте победа ваша.' : 'Мат. Этого варианта лучше избегать.'; // only a try, not the game
+  if (!own) return pick(MATE_HIS);
+  return m.promo ? MATE_BY.promo : /^castle/.test(m.flag || '') ? MATE_BY.castle : MATE_BY[m.piece[1]] || pick(MATE_OWN);
+}
 // the facts about ply k + 1
 function meaning(k) {
   const m = anView.moves[k], h = history[k], s = states[k], b = bestMoveSAN(k), mine = ownMove(m.col), say = t => (mine ? `Этот ход ${t}.` : `Соперник ${t}.`);
-  if (h.san.endsWith('#')) return mine ? 'Вы ставите мат.' : 'Соперник ставит мат.';
+  if (h.san.endsWith('#')) return mateSaid(k);
   const i = ideas(s, h.move, k ? history[k - 1].move : null, k), plain = EMPTY.test(i[0]) ? '' : say(ideaText(i)), best = !!b && b.san !== h.san;
   const soon = drawWords(k + 1), twice = seenTimes(states, k + 1) === 2 ? 'Позиция повторилась второй раз: ещё раз, и будет ничья.' : '', bad = m.cls === 'inaccuracy' || ERR.includes(m.cls), join = (...a) => a.filter(Boolean).join(' ');
   if (bad) {
@@ -7091,6 +7146,7 @@ function renderBoard(animMove, back) {
   boardEl.classList.toggle('locked', !interactive);
   $('reviewBadge').classList.toggle('hidden', !(phase === 'play' && !isLive()));
   renderArrows();
+  markBack();
   if (animMove && fxOn()) animate(animMove, back);
 }
 
@@ -7144,7 +7200,7 @@ function renderArrows() {
       else if (ERR.includes(m.cls)) svg = whyBad(m.ply - 1).arrows.map(([a, z]) => arrowSVG(a, z, ARROW.threat)).join('');
     } else if (reviewTab === 'moves') {
       const m = idx > 0 ? anView.moves[idx - 1] : null, cls = m && m.cls, bad = cls === 'inaccuracy' || ERR.includes(cls);
-      const next = bestMoveSAN(idx), better = cls && (cls === 'good' || bad) ? bestMoveSAN(idx - 1) : null;
+      const next = gameDone(idx) ? null : bestMoveSAN(idx), better = cls && (cls === 'good' || bad) ? bestMoveSAN(idx - 1) : null;
       // the best move now, for whichever side is to move: blue, or red when it punishes the player's own mistake; what was better a move ago lies on top in green
       if (next) svg = arrowSVG(next.move.from, next.move.to, bad && ownMove(m.col) ? ARROW.threat : ARROW.chance);
       if (better) svg += arrowSVG(better.move.from, better.move.to, ARROW.best);
@@ -7225,14 +7281,15 @@ function playerHTML(col) {
   for (const p of states[0].board) if (p && p[0] === en && p[1] !== 'K') init[p[1]]++;
   const cnt = { P: 0, N: 0, B: 0, R: 0, Q: 0 };
   for (const p of s.board) if (p && p[0] === en && p[1] !== 'K') cnt[p[1]]++;
-  let cap = '', first = true;
+  let cap = '', taken = 0;
   for (const t of ['P', 'N', 'B', 'R', 'Q']) {
     const n = Math.max(0, init[t] - cnt[t]);
     for (let i = 0; i < n; i++) {
-      cap += `<span class="cp p-${en}${t}${i === 0 ? (first ? ' first' : ' gap') : ''}"></span>`;
-      first = false;
+      cap += `<i class="cpw${i === 0 && taken ? ' gap' : ''}"><span class="cp p-${en}${t}"></span></i>`;
+      taken++;
     }
   }
+  if (taken) cap = cap.replace(/class="cpw( gap)?"(?!.*class="cpw)/, 'class="cpw$1 end"'); // the last one is never covered
   const diff = Math.round((materialOf(s.board, col) - materialOf(s.board, en)) / 100);
   if (diff > 0) cap += `<span class="diff">+${diff}</span>`;
   const active = phase === 'play' && !over && history.length >= clockFrom() && current().turn === col;
@@ -7243,7 +7300,7 @@ function playerHTML(col) {
   const thinkingHere = thinking && current().turn === col;
   const myTurn = phase === 'play' && !over && !thinking && current().turn === col && isHumanTurn() && !(showClock && active) && !(netLive() && history.length < 2); // a running clock says it already
   return `${info.ava}
-    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${sided(game) ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured">${cap}</div></div>
+    <div class="pinfo"><div class="pname">${info.name}${info.rating != null ? ` <span class="r">(${info.rating})</span>` : ''}${info.sf ? sfTag() : ''}${myTurn ? `<span class="turn">${inCheck(current()) ? 'Шах! ' : ''}${sided(game) ? 'Ваш ход' : 'Ходят'}</span>` : ''}${thinkingHere ? '<span class="dots"><i></i><i></i><i></i></span>' : ''}</div><div class="captured${taken > 9 ? ' many' : ''}">${cap}</div></div>
     ${showClock ? `<div class="${cls.join(' ')}">${active ? icon('clock') : ''}${fmtTime(times[col])}</div>` : ''}`;
 }
 
@@ -7307,6 +7364,7 @@ function renderPanel() {
   $('undoBtn').disabled = !history.length;
   $('analyseBtn').disabled = !lastRecord;
   renderDock();
+  markBack();
 }
 
 function setTopTitle() {
@@ -7465,6 +7523,7 @@ $('mdock').addEventListener('click', e => {
   const go = b.dataset.go;
   if (go === 'flip') flipBoard();
   else if (go === 'undo') undo();
+  else if (go === 'prev' && dropPremoves()) return;
   else if (go === 'altback') { altLeave(); render(null, true); }
   else if (go === 'analyse') { if (lastRecord) openReview(lastRecord); }
   else if (go === 'rematch') playAgain();
@@ -8343,7 +8402,7 @@ const navTo = idx => {
   goTo(idx);
 };
 $('navFirst').onclick = () => navTo(0);
-$('navPrev').onclick = () => navTo(viewIndex() - 1);
+$('navPrev').onclick = () => { if (!dropPremoves()) navTo(viewIndex() - 1); };
 $('navNext').onclick = () => navTo(viewIndex() + 1);
 $('navLast').onclick = () => navTo(states.length - 1);
 document.addEventListener('click', e => {
@@ -8362,7 +8421,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (screen !== 'game' || phase === 'setup') return;
-  if (e.key === 'ArrowLeft') { e.preventDefault(); navTo(viewIndex() - 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); if (!dropPremoves()) navTo(viewIndex() - 1); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); navTo(viewIndex() + 1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); navTo(0); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); navTo(states.length - 1); }
@@ -9474,7 +9533,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2027-01-02.1';
+const APP_VERSION = '2027-01-02.2';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
