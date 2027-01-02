@@ -1724,6 +1724,156 @@
   @media (max-width: 700px) { .fr-ban .acts > .primary:not(:only-child) { font-size: 14.5px; } }
   @media (max-width: 370px) { .fr-ban .acts { flex-direction: column; } .fr-ban .acts > * { flex: none; width: 100%; } }
   .pal small .rt { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; color: var(--text); font-weight: 700; vertical-align: bottom; } .pal small .rt svg.i { width: 15px; height: 15px; }
+  /* ---------- Pages made of tiles: everything but the home page, the friends, the game and the review ---------- */
+  .tl { --edge: #181c1b; --lift: 0 4px 0 var(--edge); gap: 28px; }
+  .tl .card { background: none; border-radius: 0; }
+  .tl .card-head { min-height: 38px; padding: 0 2px 10px; }
+  .tl .card-head .link { min-height: 44px; margin: -6px 0; font-size: 14px; }
+  .tl .slab, .tl .act, .tl .th, .tl .hb, .tl .ch-task, .tl .ch-good, .tl .ch-day, .tl .rate { border: none; background: var(--card); border-radius: 16px; box-shadow: var(--lift); }
+  .tl button:is(.act, .th, .ch-task, .ch-day, .rate):active, .tl .gm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+  .tl .act:active { padding: 16px 18px 19px; }
+  @media (hover: hover) { .tl button:is(.act, .th, .ch-task, .ch-day, .rate):not(:disabled):hover, .tl .gm:hover { background: var(--card-2); filter: none; } }
+  .tl :is(.primary, .secondary) { border-radius: 14px; }
+  .tl .slab { padding: 18px; min-width: 0; }
+  .tl .form-empty { padding: 18px; margin: 0; background: var(--card); border-radius: 16px; box-shadow: var(--lift); line-height: 1.45; }
+  .tl :is(#chHabits, #chPhases, #chGood, #chDiary) > .form-empty { padding: 18px; }
+  .tl .slab .form-empty { padding: 0; background: none; box-shadow: none; }
+  .tl .scene { border-radius: 16px; }
+  .picks { display: flex; gap: 4px; padding: 5px; border-radius: 14px; background: var(--edge, #181c1b); }
+  .picks button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 8px; border: none; border-radius: 10px; background: none; color: var(--text-2); font: 700 14px/1.1 "Onest", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .picks button.on { background: #fbf5e6; color: #1a1f1d; }
+  .meter { display: block; flex: 1; min-width: 0; height: 9px; border-radius: 5px; background: var(--edge, #181c1b); overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 5px; background: var(--win); } .meter i.mid { background: var(--accent); } .meter i.low { background: var(--loss); }
+  .nums3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .nums3 > div { min-width: 0; padding: 12px 14px 13px; border-radius: 14px; background: var(--card-2); color: var(--muted); font-size: 13px; line-height: 1.3; font-weight: 600; }
+  .nums3 b { display: block; margin-bottom: 1px; color: var(--text); font: 800 21px/1.25 var(--display); font-variant-numeric: tabular-nums; }
+  .tl > .nums3 > div, .st-side .nums3 > div { background: var(--card); box-shadow: var(--lift); }
+
+  /* puzzles */
+  .tl .pz-hero.coach-scene { border-radius: 16px; }
+  .pz-day { padding: 12px 16px 12px 12px; } .tl .pz-day:active { padding: 12px 16px 12px 12px; } .pz-day .mini-board { width: 104px; flex: none; border-radius: 12px; } .pz-day em { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-style: normal; font-weight: 700; font-size: 14px; } .pz-day em svg.i { width: 22px; height: 22px; }
+  .tl .rush-card, .tl .rush-card:hover, .tl .rush-card:active { background: var(--accent); color: #1a1f1d; box-shadow: 0 4px 0 #bd8410; padding: 16px; } .rush-card .tx span { color: #33290f; font-weight: 600; }
+  .rush-card .rush-go .secondary { border-radius: 13px; background: #1a1f1d; box-shadow: none; padding: 10px 4px 11px; font-size: 15px; } .rush-card .rush-go .secondary:hover { background: #2e3432; } .rush-card .rush-go small { font-size: 12.5px; }
+  .tl .pz-cards .act:disabled { background: var(--card); }
+  .th-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 14px; } .th-head .card-head { padding-bottom: 0; } .th-head .picks { width: 380px; }
+  .tl .th-card { padding: 0; } .tl .th-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; }
+  .tl .th { flex-direction: column; align-items: stretch; gap: 11px; padding: 12px 14px 14px; } .th-top { display: flex; align-items: center; gap: 12px; min-height: 46px; } .tl .th-top .th-art { width: 46px; } .th-top b { flex: 1; min-width: 0; font: 700 16px/1.2 var(--display); }
+  .th-bar { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+  .tl #pzStats { padding: 18px 20px 20px; }
+
+  /* campaign: the chapters ahead are seen from afar */
+  .tl #cpMap { gap: 16px; } .tl :is(.cp-hero, .cp-ch) { border-radius: 16px; } .tl .cp-total { background: var(--card); border-radius: 16px; box-shadow: var(--lift); }
+  .cp-far { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .cp-far .cp-ch.off { position: relative; height: 156px; padding: 0 16px; gap: 13px; background: var(--tone); color: #1d1830; box-shadow: var(--lift); } .cp-far .cp-ch.off.tone-9 { color: #fff; }
+  .cp-far .cp-ch.off .place { opacity: 1; } .cp-far .cp-ch.off > :not(.place, .who) { position: relative; z-index: 2; } .cp-far .cp-ch.off.scene > .who { position: absolute; z-index: 1; right: 6px; bottom: -3px; height: 96%; aspect-ratio: 1; } .cp-far .who .mascot { width: 100%; height: 100%; display: block; }
+  .cp-far .cp-ch.off .cp-n { background: #1a1f1d; color: var(--tone); } .cp-far .tone-9 .cp-n { color: #7fe3d0; } .cp-far .cp-ch.off .cp-n svg.i { width: 20px; height: 20px; color: inherit; stroke-width: 2.4; }
+  .cp-far .cp-ch.off .tx { max-width: calc(100% - 200px); } .cp-far .cp-ch.off.tone-9 .tx { max-width: none; } .cp-far .cp-ch.off .tx b { font-size: 20px; color: inherit; } .cp-far .cp-ch.off .tx span { color: inherit; font-size: 13px; line-height: 1.3; }
+
+  /* coach */
+  .tl .ch-plan { flex: none; background: none; padding: 0; gap: 10px; } .tl .ch-plan .card-head { padding-bottom: 0; } .tl .ch-task { margin: 0; min-height: 62px; padding: 12px 14px; border-radius: 16px; }
+  .tl .ch-task svg.i.art { width: 36px; height: 36px; } .tl .ch-task.done > svg:last-child { box-sizing: border-box; width: 32px; height: 32px; padding: 7px; border-radius: 11px; background: var(--win); color: #1a1f1d; stroke-width: 3.2; }
+  .tl .ch-tip { margin: 2px 0 0; padding: 15px 18px 16px; border-radius: 16px; background: #fbf5e6; color: #1a1f1d; box-shadow: 0 4px 0 #bfb39a; font: 700 16px/1.32 var(--display); } .tl .ch-tip b { color: inherit; font: 700 14px/1.3 "Onest", system-ui, sans-serif; margin-bottom: 3px; }
+  .tl .ch-habits, .tl .ch-diary { padding: 0; gap: 12px; } .tl .hb { padding: 12px 16px 12px 12px; } .tl .hb .mini-board { border-radius: 10px; } .tl .hb .secondary { background: var(--card-2); } .tl .hb.on { box-shadow: var(--lift), inset 0 0 0 2px var(--accent); }
+  .tl .ch-two { align-items: start; gap: 28px 20px; }
+  .tl .ch-ph { padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .tl .ch-ph > div { display: block; padding: 14px 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--lift); } .tl .ch-ph b { display: block; text-align: left; font: 800 26px/1.15 var(--display); } .tl .ch-ph span { display: block; margin: 2px 0 10px; color: var(--muted); font-size: 13px; line-height: 1.3; white-space: nowrap; } .ch-ph .meter { width: 100%; } .tl .ch-ph .meter i { background: var(--win); height: 100%; } .tl .ch-ph .low .meter i { background: var(--accent); }
+  .tl .ch-note { margin: 14px 2px 0; } .tl #chGood { display: grid; gap: 10px; } .tl .ch-good { padding: 12px 16px; } .tl .ch-good:last-child { padding-bottom: 12px; }
+  .tl .ch-day { padding: 10px 16px 10px 10px; }
+
+  /* profile */
+  .prof-row { display: flex; align-items: center; gap: 24px; } .prof-row .ava.xl { width: 124px; height: 124px; border-radius: 28px; } .prof-row .ava.xl .mono { font-size: 56px; } .prof-row .profile-main { min-width: 0; padding: 0; } .prof-row .name-input { font-weight: 800; font-size: 32px; max-width: 100%; } .prof-row .nums3 { flex: 0 1 460px; }
+  #avaOpen { margin-top: 12px; min-height: 44px; padding: 9px 16px 12px; font-size: 14px; } #avaOpen svg.i { width: 18px; height: 18px; }
+  .ava-box { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); } .tl .ava-pick { padding: 0 0 12px; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); } .tl .ava-note { padding: 0; }
+  .prof-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; } .prof-two > div { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  #profRates .rate:last-child:nth-child(odd) { grid-column: 1 / -1; } #profRates { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } #profMark { margin: 12px 2px 0; } #profLi .li-go, #setLi .li-go { margin-top: 14px; flex-wrap: wrap; } .tl .li-row { padding: 18px; border: none; display: block; } .tl .li-go > * { flex: 1 1 auto; justify-content: center; }
+  #awGrid, .md-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; padding: 0; align-content: start; }
+  .md { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; font: 700 13.5px/1.25 "Onest", system-ui, sans-serif; } .md .medal { width: min(78px, 96%); } .md b { font-weight: 700; } .md span.d { color: var(--muted); font-weight: 500; font-size: 12.5px; line-height: 1.3; } .md span.p { color: var(--text-2); font-size: 12.5px; }
+  .md .in { display: flex; flex-direction: column; gap: 3px; max-width: 100%; } .md.off .medal { filter: grayscale(1) brightness(.62); } .md.off b { color: var(--muted); }
+  .tl .aw-foot { padding: 14px 0 0; justify-content: center; } .tl .aw-foot:has(#awPager:empty) { display: none; }
+  .wld-words { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; font-weight: 700; font-size: 15px; } .wld-words .w { color: var(--win); } .wld-words .l { color: var(--loss); } .tl .wld-foot { margin-top: 12px; } .tl .wld-bar { height: 12px; border-radius: 6px; background: var(--edge); } .tl .slab .wld-bar:empty { background: var(--edge); }
+  #gamesTable { overflow: visible; } #pgnOpen { flex: none; min-height: 44px; padding: 9px 14px 12px; font-size: 14px; white-space: nowrap; } #pgnOpen svg.i { width: 18px; height: 18px; } .gms { display: grid; gap: 10px; }
+  .gm { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 10px 14px 10px 10px; border: none; border-radius: 16px; background: var(--card); box-shadow: var(--lift); color: var(--text); text-align: left; cursor: pointer; } .gm > * { pointer-events: none; }
+  .gm .ava { width: 48px; height: 48px; border-radius: 12px; } .gm .tx { gap: 1px; } .gm .tx b { font: 700 16px/1.3 "Onest", system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gm .tx b i { font-style: normal; font-weight: 500; color: var(--muted); } .gm .tx span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gm .ac { flex: none; min-width: 58px; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; } .gm .ac small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; } .gm .ac.pos { color: var(--win); } .gm .ac.neg { color: var(--loss); }
+  .gm .res { flex: none; } .tl .res.win { background: var(--win); color: #1a1f1d; } .tl .res.loss { background: var(--loss); color: #1a1f1d; } .tl .res.draw { background: #b3a6c9; color: #1a1f1d; } .tl .res.draw svg.i { stroke-width: 2.4; }
+  .tl #gamesPager .pager { padding: 16px 0 0; } .tl .empty { background: var(--card); border-radius: 16px; box-shadow: var(--lift); }
+
+  /* statistics */
+  .modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } .modes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 104px; padding: 10px 4px; border: none; border-radius: 16px; background: var(--card); box-shadow: var(--lift); color: var(--text); font: 700 13px/1.25 "Onest", system-ui, sans-serif; cursor: pointer; }
+  .modes svg.i { width: 32px; height: 32px; } .modes b { font: 800 18px/1.3 var(--display); font-variant-numeric: tabular-nums; } .modes button.on { background: #fbf5e6; color: #1a1f1d; box-shadow: 0 4px 0 #bfb39a; }
+  .st-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; } .st-two > div { display: flex; flex-direction: column; gap: 28px; min-width: 0; } .st-main { gap: 16px !important; }
+  .st-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; } .st-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; } .st-now small { flex: 1 0 100%; color: var(--muted); font-size: 15px; font-weight: 700; } .st-now b { font: 800 52px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .st-now span { color: var(--muted); font-size: 15px; font-weight: 700; } .st-now .pos { color: var(--win); } .st-now .neg { color: var(--loss); } .st-top .picks { width: 320px; }
+  .rt-chart { display: block; width: 100%; height: auto; } .rt-chart text { fill: var(--muted); font: 600 12px "Onest", system-ui, sans-serif; } .rt-chart .gr { stroke: #4b5653; stroke-width: 1.5; } .rt-chart .ln { fill: none; stroke: var(--win); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; } .rt-chart .ar { fill: var(--win); opacity: .16; } .rt-chart .pt { fill: #fbf5e6; }
+  .tl .fr-msg { padding: 0; }
+  .tl .st-t:first-child { margin-top: 0; } .tl .slab .st-t ~ .st-t { margin-top: 18px; }
+
+  /* awards */
+  .aw-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; } .aw-two > div { display: flex; flex-direction: column; gap: 28px; min-width: 0; } @media (min-width: 1101px) { .aw-side { order: 2; } }
+  .tl .act.goal { padding: 14px 18px 14px 14px; } .goal .meter { margin-top: 9px; flex: none; width: 100%; }
+  .aw-two .aw-bots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; padding: 0; } .aw-two .aw-bot .ava { max-width: 92px; margin: 0 auto; border-radius: 26%; box-shadow: none; } .aw-two .aw-bot.off { color: var(--muted); }
+  #awAllBody .md-grid { gap: 24px 12px; } #awAllBody .md .medal { width: min(92px, 92%); } #awAllBody .md .in b { font-size: 14.5px; }
+
+  /* settings */
+  .set-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; } .set-two > div { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .set-view { width: 100%; max-width: 480px; } .set-view .mini-board { border-radius: 16px; }
+  .tl .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; padding: 0; max-width: 480px; } .tl .theme-opt { align-items: center; gap: 7px; padding: 0; border-radius: 20px; background: none; box-shadow: none; color: var(--muted); } .tl .theme-opt .sw { width: min(84px, 100%); border: 4px solid transparent; border-radius: 20px; background: none; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; overflow: visible; } .tl .theme-opt .sw > div:nth-child(1) { border-radius: 14px 0 0; } .tl .theme-opt .sw > div:nth-child(2) { border-radius: 0 14px 0 0; } .tl .theme-opt .sw > div:nth-child(3) { border-radius: 0 0 0 14px; } .tl .theme-opt .sw > div:nth-child(4) { border-radius: 0 0 14px; }
+  .tl .theme-opt.on { color: var(--text); } .tl .theme-opt.on .sw { border-color: var(--accent); } .tl .theme-opt .lbl { padding: 0; justify-content: center; font-size: 13px; }
+  .tl .piece-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 480px; } .tl .piece-opt { min-width: 0; padding: 9px 2px 11px; border-radius: 16px; background: var(--card); box-shadow: 0 3px 0 var(--edge); } .tl .piece-opt .pp { justify-content: center; margin-bottom: 3px; } .tl .piece-opt.on { background: #fbf5e6; color: #1a1f1d; box-shadow: 0 3px 0 #bfb39a; }
+  .tl .theme-set { max-width: 480px; margin-top: 12px; padding: 10px 16px 10px 10px; width: 100%; flex-direction: row; align-items: center; gap: 14px; border-radius: 16px; background: var(--card); box-shadow: var(--lift); color: var(--text); } .tl .theme-set .sw { width: 46%; max-width: 200px; border: none; border-radius: 9px; overflow: hidden; grid-template-columns: repeat(6, 1fr); grid-template-rows: none; } .tl .theme-set .sw > div:nth-child(n) { border-radius: 0; } .tl .theme-set.on { box-shadow: var(--lift), inset 0 0 0 2px var(--accent); }
+  .tl .set-list { padding: 4px 16px; } .tl .set-list .set-row { padding: 13px 0; border: none; }
+  .tl .set-list .mini-seg, .set-block .picks { background: #181c1b; } .tl .mini-seg { padding: 4px; border-radius: 12px; } .tl .set-list .mini-seg button { min-height: 36px; border-radius: 9px; padding: 6px 12px; font-size: 13.5px; color: var(--text-2); } .tl .set-list .mini-seg button.on { background: #fbf5e6; color: #1a1f1d; }
+
+  @media (min-width: 1101px) { .tl { padding-bottom: 36px; } body .tl .card-head.only-phone { display: none; } }
+  @media (max-width: 1100px) {
+    .tl { gap: 26px; } .tl.page { padding-bottom: 8px; }
+    .cp-far { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; } .cp-far .cp-ch.off { height: 118px; padding: 0 14px; } .cp-far .cp-ch.off .tx { max-width: calc(100% - 172px); }
+    .prof-two, .st-two, .aw-two, .set-two { grid-template-columns: minmax(0, 1fr); gap: 26px; } .prof-two > div, .st-two > div, .aw-two > div, .set-two > div { gap: 26px; }
+    .prof-two > div { display: contents; } .prof-two > div > .last { order: 2; } .prof-two .li-sec { order: 3; }
+    .tl .hb .secondary { min-height: 44px; }
+    .only-desk { display: none !important; }
+    body.in-sub .mt-back { display: flex; } body.in-sub .mt-gear { display: none; } body.in-prof .mt-gear { display: grid; } body.in-sub .mtop { height: 56px; } body.in-sub .mt-title { font-size: 17px; font-weight: 700; } body.in-sub :is(.mt-fr, #mtUser) { display: none; }
+  }
+  @media (max-width: 860px) { .prof-row { flex-wrap: wrap; } .prof-row .profile-main { flex: 1 1 0; } .prof-row .nums3 { flex: 1 0 100%; } }
+  @media (max-width: 640px) {
+    .tl .slab { padding: 16px; } .tl .card-head { padding: 0 2px 8px; }
+    .th-head .picks, .st-top .picks { width: 100%; } .tl .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tl .th { padding: 11px 12px 13px; } .tl .th-top { gap: 10px; } .tl .th-top .th-art { width: 42px; } .tl .th-top b { font-size: 14.5px; } .th-bar { font-size: 12.5px; gap: 8px; }
+    .tl #pzStats { padding: 16px; }
+    .prof-row { gap: 16px; } .prof-row .ava.xl { width: 96px; height: 96px; border-radius: 24px; } .prof-row .name-input { font-size: 25px; } .tl .ava-pick { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .nums3 { gap: 8px; } .nums3 > div { padding: 11px 12px 12px; } .nums3 b { font-size: 20px; }
+    #awGrid { gap: 14px 6px; } .md { font-size: 12.5px; } .md .medal { width: 62px; } .md span.d, .md span.p { font-size: 12px; }
+    .gms { gap: 10px; } .gm { gap: 12px; padding-right: 12px; }
+    .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .st-now b { font-size: 46px; }
+    .aw-two .aw-bots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 8px; } .aw-two .aw-bot { font-size: 11.5px; } #awAllBody .md-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; } #awAllBody .md .medal { width: 78px; } #awAllBody .md .in b { font-size: 13px; }
+    .set-view, .tl .themes, .tl .piece-opts, .tl .theme-set { max-width: none; } .tl .ch-ph { gap: 10px; } .tl .ch-ph > div { padding: 13px 11px 15px; }
+    .tl .set-row > .secondary { margin-left: 0; width: 100%; } .tl .set-row .mini-seg { width: 100%; }
+  }
+  @media (max-width: 350px) { #avaOpen { padding: 9px 12px 12px; font-size: 13px; white-space: nowrap; } #avaOpen svg.i { display: none; } .tl .th-grid { grid-template-columns: minmax(0, 1fr); } .prof-row .ava.xl { width: 76px; height: 76px; border-radius: 20px; } .prof-row .name-input { font-size: 21px; } .nums3 > div { padding: 10px 8px; font-size: 12px; } .nums3 b { font-size: 17px; } .tl .ch-ph span { font-size: 11.5px; } .gm .ac.dl { display: none; } .picks button { font-size: 13px; padding: 0 4px; } .aw-two .aw-bots .aw-bot { font-size: 10px; } .pz-day .mini-board { width: 84px; } }
+
+  /* choosing a game on a phone: the same pieces */
+  .mode-short { display: none; }
+  @media (max-width: 1100px) {
+    body:has(.game.mode-setup):not(.dock-on) .venue { display: none; } .game.mode-setup .panel { background: none; } .game.mode-setup .setup { padding: 12px 4px 20px; gap: 18px; } .game.mode-setup .arena { background: none; }
+    .game.mode-setup .setup .row > label { font-size: 14px; margin-bottom: 9px; }
+    .setup [data-group="mode"] { gap: 4px; padding: 5px; border-radius: 16px; background: #181c1b; } .setup [data-group="mode"] .opt { flex-direction: row; gap: 7px; min-height: 46px; padding: 0 4px; border-radius: 12px; background: none; box-shadow: none; font-size: 14px; } .setup [data-group="mode"] .opt svg.i.art { width: 23px; height: 23px; } .setup [data-group="mode"] .opt.on { background: #fbf5e6; box-shadow: none; }
+    .setup .opt, .setup .seg button { min-height: 48px; border-radius: 14px; background: var(--card-2); color: var(--text); box-shadow: 0 3px 0 #181c1b; } .setup .opt-grid, .setup .seg { gap: 10px; }
+    .setup .opt-grid.three:not([data-group="mode"]) .opt { flex-direction: row; gap: 8px; min-height: 60px; font-size: 14px; padding: 8px 4px; }
+    .setup .opt.on, .setup .seg button.on { background: #fbf5e6; color: #1a1f1d; box-shadow: 0 3px 0 #bfb39a; } .setup .opt.on svg.i:not(.art), .setup .seg button.on svg.i:not(.art) { color: #1a1f1d; }
+    .setup .stake { border-radius: 16px; background: var(--card); box-shadow: 0 4px 0 #181c1b; } .setup .stake .duel > div { background: var(--card); } .setup .net-card { border-radius: 16px; background: var(--card); box-shadow: 0 4px 0 #181c1b; }
+    .game.mode-setup .setup-foot { margin: 0 -12px; padding: 12px 16px 30px; border: none; background: linear-gradient(transparent, var(--bg) 14px); border-radius: 0; } .setup-foot .primary { border-radius: 16px; }
+    .mode-long { display: none; } .mode-short { display: inline; }
+  }
+  @media (max-width: 370px) { .setup .opt-grid.three:not([data-group="mode"]) .opt { flex-direction: column; gap: 4px; font-size: 13px; } .setup [data-group="mode"] .opt { font-size: 13px; gap: 5px; } .setup [data-group="mode"] .opt svg.i.art { width: 20px; height: 20px; } }
+
+  /* the phone's bottom bar: playing stands in the middle, above the rest */
+  @media (max-width: 1100px) {
+    :root { --tab-h: calc(68px + var(--tab-safe)); }
+    .sidebar { align-items: flex-start; justify-content: center; padding-top: 7px; padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); border: none; background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .nav-item { flex: 1 1 0; max-width: 130px; min-width: 0; height: 56px; gap: 3px; padding: 0; justify-content: flex-start; font: 700 12px/1.25 "Onest", system-ui, sans-serif; color: var(--muted); }
+    .nav-item svg.i { box-sizing: content-box; width: 26px; height: 26px; padding: 3px 11px; border-radius: 11px; transition: background .15s; } .nav-item.active svg.i { background: #4b5653; }
+    .nav-item:hover { color: var(--muted); } .nav-item.active, .nav-item.active:hover { color: #fff; }
+    .nav-item[data-nav="home"] { order: 1; } .nav-item[data-nav="puzzles"] { order: 2; } .nav-item[data-nav="game"] { order: 3; } .nav-item[data-nav="campaign"] { order: 4; } .nav-item[data-nav="coach"] { order: 5; }
+    .nav-item[data-nav="game"] { flex: 0 0 78px; height: 80px; margin-top: -24px; gap: 8px; color: #fff; font-weight: 800; }
+    .nav-item[data-nav="game"] svg.i, .nav-item[data-nav="game"].active svg.i { width: 38px; height: 38px; padding: 10px 13px; border-radius: 20px; background: var(--accent); box-shadow: 0 5px 0 #bd8410, 0 0 0 6px var(--card); transition: transform .1s, box-shadow .1s; }
+    .nav-item[data-nav="game"]:active svg.i { transform: translateY(3px); box-shadow: 0 2px 0 #bd8410, 0 -3px 0 6px var(--card); }
+    .content { padding-bottom: calc(var(--tab-h) + 30px); }
+  }
 </style>
 </head>
 <body>
@@ -1810,7 +1960,7 @@
               <div class="row">
                 <div class="opt-grid three" data-group="mode">
                   <button class="opt" data-value="net"><i data-i="globe"></i>Онлайн</button>
-                  <button class="opt" data-value="ai"><i data-i="cpu"></i>Компьютер</button>
+                  <button class="opt" data-value="ai" aria-label="Компьютер"><i data-i="cpu"></i><span class="mode-long">Компьютер</span><span class="mode-short" aria-hidden="true">Бот</span></button>
                   <button class="opt" data-value="2p"><i data-i="users"></i>Вдвоём</button>
                 </div>
               </div>
@@ -1926,27 +2076,27 @@
 
     <!-- PUZZLES -->
     <section class="screen hidden" id="screen-campaign">
-      <div class="page">
+      <div class="page tl">
         <div id="cpHero"></div>
-        <div class="card cp-total" id="cpTotal"></div>
+        <div class="cp-total" id="cpTotal"></div>
         <div id="cpMap"></div>
       </div>
     </section>
 
     <section class="screen hidden" id="screen-puzzles">
-      <div class="page">
+      <div class="page tl">
         <div class="pz-top">
           <div class="scene coach-scene pz-hero" id="pzHero"></div>
           <div class="pz-cards" id="pzCards"></div>
         </div>
-        <div class="card th-card">
-          <div class="card-head"><i data-i="grid"></i>Темы</div>
+        <section class="th-card">
+          <div class="th-head"><div class="card-head"><i data-i="grid"></i>Темы</div><div class="picks" id="pzGroups" role="group" aria-label="Раздел тем"></div></div>
           <div id="pzThemes"></div>
-        </div>
-        <div class="card">
+        </section>
+        <section>
           <div class="card-head"><i data-i="chart"></i>Ваши успехи</div>
-          <div id="pzStats"></div>
-        </div>
+          <div class="slab" id="pzStats"></div>
+        </section>
         <p class="pz-credit">Задачи из открытой базы Lichess</p>
       </div>
     </section>
@@ -1969,7 +2119,7 @@
 
     <!-- COACH -->
     <section class="screen hidden" id="screen-coach">
-      <div class="page">
+      <div class="page tl">
         <div class="pz-top">
           <div class="scene coach-scene pz-hero ch-hero" id="chHero"></div>
           <div class="ch-side" id="chPlan"></div>
@@ -1985,52 +2135,55 @@
 
     <!-- PROFILE -->
     <section class="screen hidden" id="screen-profile">
-      <div class="page">
-        <div class="card profile-top">
-          <div class="profile-body">
+      <div class="page tl">
+        <div class="slab">
+          <div class="prof-row">
             <div id="profAva"></div>
             <div class="profile-main">
               <div class="name-wrap"><input class="name-input" id="nameInput" maxlength="24" aria-label="Имя игрока"><i data-i="edit"></i><span id="nameFlair"></span></div>
               <div class="profile-sub"><i data-i="calendar"></i><span id="profSince"></span></div>
               <p class="prof-bio" id="profBio"></p>
-              <div class="chips" id="profChips"></div>
-              <div class="row-note" id="profMark"></div>
+              <button class="secondary" id="avaOpen" aria-expanded="false" aria-controls="avaBox"><i data-i="palette"></i>Сменить аватар</button>
             </div>
-            <div id="profSpark"></div>
+            <div class="nums3" id="profNums"></div>
           </div>
-          <div class="li-row" id="profLi"></div>
-        </div>
-        <div class="card awards">
-          <div class="card-head"><i data-i="trophy"></i>Награды<span class="spacer"></span><span class="aw-count" id="awCount"></span></div>
-          <div class="aw-sub">Побеждённые соперники</div>
-          <div class="aw-bots" id="awBots"></div>
-          <div class="aw-sub">Медали</div>
-          <div class="aw-grid" id="awGrid"></div>
-          <div class="aw-foot"><div id="awPager"></div><button class="secondary" id="awAll">Все награды<i data-i="chevR"></i></button></div>
-        </div>
-        <div class="two-col">
-          <div class="card">
-            <div class="card-head"><i data-i="palette"></i>Аватар</div>
+          <div class="ava-box hidden" id="avaBox">
             <div class="ava-pick" id="avaPick"></div>
             <input type="file" id="avaInput" accept="image/*" hidden>
             <div class="ava-note" id="avaNote"></div>
           </div>
-          <div class="card">
-            <div class="card-head"><i data-i="chart"></i><span id="wldTitle"></span><span class="spacer"></span><button class="link" data-nav="stats">Подробнее<i data-i="chevR"></i></button></div>
-            <div class="wld" id="wld"></div>
-          </div>
         </div>
-        <div class="card">
-          <div class="card-head"><i data-i="history"></i>История партий<span class="spacer"></span><span class="link" id="gamesCount"></span><button class="link" id="pgnOpen"><i data-i="plus"></i>Импорт PGN</button></div>
-          <div class="table-wrap" id="gamesTable"></div>
-          <div id="gamesPager"></div>
+        <div class="prof-two">
+          <div>
+            <section>
+              <div class="card-head"><i data-i="trend"></i>Рейтинг<span class="spacer"></span><button class="link" data-nav="stats">Статистика<i data-i="chevR"></i></button></div>
+              <div class="rates" id="profRates"></div>
+              <div class="row-note" id="profMark"></div>
+            </section>
+            <section class="last">
+              <div class="card-head"><i data-i="history"></i>История партий<span class="spacer"></span><button class="secondary" id="pgnOpen"><i data-i="plus"></i>Импорт PGN</button></div>
+              <div id="gamesTable"></div>
+              <div id="gamesPager"></div>
+            </section>
+          </div>
+          <div>
+            <section>
+              <div class="card-head"><i data-i="trophy"></i>Награды<span class="spacer"></span><button class="link" id="awAll"><span id="awCount"></span><i data-i="chevR"></i></button></div>
+              <div class="slab"><div id="awGrid"></div><div class="aw-foot"><div id="awPager"></div></div></div>
+            </section>
+            <section>
+              <div class="card-head"><i data-i="chart"></i>Победы и поражения</div>
+              <div class="slab" id="wld"></div>
+            </section>
+            <section class="li-sec"><div class="slab li-row" id="profLi"></div></section>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- STATISTICS -->
     <section class="screen hidden" id="screen-stats">
-      <div class="page" id="statPage"></div>
+      <div class="page tl" id="statPage"></div>
     </section>
 
     <!-- FRIENDS -->
@@ -2052,9 +2205,10 @@
 
     <!-- ALL AWARDS -->
     <section class="screen hidden" id="screen-awards">
-      <div class="page">
-        <div class="card awards">
-          <div class="card-head"><button class="aw-back" id="awBack" aria-label="Назад в профиль"><i data-i="chevL"></i></button><i data-i="trophy"></i>Награды<span class="spacer"></span><span class="aw-count" id="awAllCount"></span></div>
+      <div class="page tl">
+        <div class="card-head only-desk" style="padding-bottom:0"><button class="aw-back" id="awBack" aria-label="Назад в профиль"><i data-i="chevL"></i></button><i data-i="trophy"></i>Награды<span class="spacer"></span><span class="aw-count" id="awAllCount"></span></div>
+        <div class="aw-two">
+          <div class="aw-side" id="awSide"></div>
           <div id="awAllBody"></div>
         </div>
       </div>
@@ -2062,52 +2216,64 @@
 
     <!-- SETTINGS -->
     <section class="screen hidden" id="screen-settings">
-      <div class="page" style="max-width:780px">
-        <div class="card">
-          <div class="card-head"><i data-i="grid"></i>Доска</div>
-          <div class="themes" id="themes"></div>
-          <div class="set-row" style="border-top:1px solid var(--line)">
-            <div class="txt"><div class="t">Фигуры</div></div>
-            <div class="piece-opts" id="pieceOpts"></div>
+      <div class="page tl">
+        <div class="set-two">
+          <div>
+            <div class="set-view"><div class="mini-board" id="setBoard" role="img" aria-label="Так выглядит доска"></div></div>
+            <section>
+              <div class="card-head"><i data-i="grid"></i>Доска</div>
+              <div class="themes" id="themes"></div>
+            </section>
+            <section>
+              <div class="card-head"><i data-i="pawn"></i>Фигуры</div>
+              <div class="piece-opts" id="pieceOpts"></div>
+              <div id="themeSet"></div>
+            </section>
           </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><i data-i="settings"></i>Игра</div>
-          <div id="toggles"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><i data-i="crown"></i>Тренер</div>
-          <div class="set-row" style="flex-wrap:wrap">
-            <div id="coachFace"></div>
-            <div class="txt"><div class="t">Тренер</div><div class="d">Коротко объясняет ходы при разборе партий и составляет план занятий. Персонаж вымышленный.</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><i data-i="fish"></i>Движок</div>
-          <div class="set-row">
-            <div class="tile t-teal"><i data-i="fish"></i></div>
-            <div class="txt"><div class="t" id="sfName">Stockfish 19 Lite</div><div class="d" id="sfStatusText"></div></div>
-            <button class="secondary hidden" id="sfRetry">Повторить</button>
-          </div>
-          <div class="set-row" id="engineRow">
-            <div class="tile t-violet"><i data-i="fish"></i></div>
-            <div class="txt"><div class="t">Движок для анализа</div><div class="d" id="engineText"></div></div>
-            <div class="mini-seg" id="engineSeg"><button data-v="lite">Лёгкий</button><button data-v="full">Полный</button></div>
-          </div>
-          <div class="set-row">
-            <div class="tile t-violet"><i data-i="search"></i></div>
-            <div class="txt"><div class="t">Глубина анализа</div><div class="d">Чем глубже, тем точнее оценки, но анализ идёт дольше</div></div>
-            <div class="mini-seg" id="depthSeg">
-              <button data-v="fast">Быстрый</button><button data-v="normal">Обычный</button><button data-v="deep">Глубокий</button>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><i data-i="user"></i>Данные</div>
-          <div class="set-row">
-            <div class="tile t-rose"><i data-i="trash"></i></div>
-            <div class="txt"><div class="t">Сбросить профиль</div><div class="d">Удалит рейтинг, статистику и историю партий на этом устройстве.</div></div>
-            <button class="secondary danger" id="resetBtn">Сбросить</button>
+          <div>
+            <section>
+              <div class="card-head"><i data-i="settings"></i>Игра</div>
+              <div class="slab set-list" id="toggles"></div>
+            </section>
+            <section>
+              <div class="card-head"><i data-i="search"></i>Разбор партий</div>
+              <div class="slab set-list">
+                <div class="set-row" id="engineRow">
+                  <div class="tile t-violet"><i data-i="cpu"></i></div>
+                  <div class="txt"><div class="t">Движок для анализа</div><div class="d" id="engineText"></div></div>
+                  <div class="mini-seg" id="engineSeg"><button data-v="lite">Лёгкий</button><button data-v="full">Полный</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="tile t-violet"><i data-i="search"></i></div>
+                  <div class="txt"><div class="t">Глубина анализа</div><div class="d">Чем глубже, тем точнее оценки, но анализ идёт дольше</div></div>
+                  <div class="mini-seg" id="depthSeg">
+                    <button data-v="fast">Быстрый</button><button data-v="normal">Обычный</button><button data-v="deep">Глубокий</button>
+                  </div>
+                </div>
+                <div class="set-row">
+                  <div class="tile t-teal"><i data-i="fish"></i></div>
+                  <div class="txt"><div class="t" id="sfName">Stockfish 19 Lite</div><div class="d" id="sfStatusText"></div></div>
+                  <button class="secondary hidden" id="sfRetry">Повторить</button>
+                </div>
+                <div class="set-row">
+                  <div id="coachFace"></div>
+                  <div class="txt"><div class="t">Тренер</div><div class="d">Коротко объясняет ходы при разборе партий и составляет план занятий. Персонаж вымышленный.</div></div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="card-head"><i data-i="user"></i>Аккаунт</div>
+              <div style="display:grid;gap:12px">
+                <div class="slab li-row" id="setLi"></div>
+                <div class="slab set-list">
+                  <div class="set-row">
+                    <div class="tile t-rose"><i data-i="trash"></i></div>
+                    <div class="txt"><div class="t">Сбросить профиль</div><div class="d">Удалит рейтинг, статистику и историю партий на этом устройстве.</div></div>
+                    <button class="secondary danger" id="resetBtn">Сбросить</button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -4466,11 +4632,16 @@ function pzAdvice() { // the weakest theme, or something new to try
 }
 function pzStatsHTML() {
   const P = pzP();
-  const today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
   return `<div class="form-nums"><div><b>${P.ok}</b>Решено</div><div><b>${P.all ? Math.round(P.ok / P.all * 100) + '%' : '—'}</b>С первой попытки</div><div><b>${P.best || '—'}</b>Лучший рейтинг</div></div>
     <div class="pz-charts"><div><small>Рейтинг</small>${P.hist.length > 1 ? sparkline(P.hist, 460, 110) : '<p class="form-empty">Решите пару задач по уровню, и здесь появится график.</p>'}</div>
-    <div><small>Решено за неделю</small><div class="pz-days">${days.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.max(4, v / top * 78)}px" class="${v ? 'on' : ''}"></i><em>${i === 6 ? 'сегодня' : new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ru-RU', { weekday: 'short' })}</em></div>`).join('')}</div></div></div>`;
+    <div><small>Решено за неделю</small>${pzDaysHTML()}</div></div>`;
 }
+function pzDaysHTML() {
+  const P = pzP(), today = dayNo(), days = [...Array(7)].map((_, i) => P.days[today - 6 + i] || 0), top = Math.max(5, ...days);
+  return `<div class="pz-days">${days.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.max(4, v / top * 78)}px" class="${v ? 'on' : ''}"></i><em>${i === 6 ? 'сегодня' : new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ru-RU', { weekday: 'short' })}</em></div>`).join('')}</div>`;
+}
+const meter = (v, of) => { const p = of ? Math.round(v / of * 100) : 0; return `<span class="meter"><i class="${p >= 70 ? '' : p >= 40 ? 'mid' : 'low'}" style="width:${p}%"></i></span>`; };
+let pzGroup = 0; // which part of the themes is open
 function renderPuzzles() {
   const P = pzP(), due = pzDue().length, waiting = Object.values(P.wrong), first = P.r == null;
   const lines = first ? 'Подберу задачи под вас. С чего начнём?' : due > 4 ? `Накопилось ${nWord(due, 'ошибка', 'ошибки', 'ошибок')}. Давайте разберём.` : P.all ? 'Десять задач в день, и тактику начинаешь видеть сразу.' : 'Не спешите: сначала найдите, что под ударом.';
@@ -4482,15 +4653,16 @@ function renderPuzzles() {
     <div class="talk">${lines}</div>`;
   const n = puzzleStreak(), tip = pzAdvice(), soon = waiting.length ? Math.max(1, Math.min(...waiting.map(w => w[1])) - dayNo()) : 0;
   $('pzCards').innerHTML = (PZ.state === 'failed' ? `<button class="act" data-pz="retry">${icon('alert')}<span class="tx"><b>Задачи не загрузились</b><span>Проверьте интернет и нажмите, чтобы повторить</span></span>${icon('refresh')}</button>` : '') +
-    `<button class="act" data-pz="daily">${icon('calendar')}<span class="tx"><b>Задача дня</b><span>${solvedToday() ? `Решена${n > 1 ? `, ${nWord(n, 'день', 'дня', 'дней')} подряд` : ''}` : n ? `${nWord(n, 'день', 'дня', 'дней')} подряд, не прерывайте` : 'Мат в 2 хода, каждый день новая'}</span></span>${icon(solvedToday() ? 'check' : 'chevR')}</button>
-    <button class="act" data-pz="fix" ${due ? '' : 'disabled'}>${icon('history')}<span class="tx"><b>Мои ошибки</b><span>${due ? `${nWord(due, 'задача ждёт', 'задачи ждут', 'задач ждут')} повтора` : waiting.length ? `Следующие вернутся через ${nWord(soon, 'день', 'дня', 'дней')}` : 'Сюда попадут задачи, где вы ошиблись'}</span></span>${due ? icon('chevR') : ''}</button>
-    <div class="act rush-card">${icon('zap')}<span class="tx"><b>Спринт</b><span>Задачи всё труднее, до трёх ошибок</span></span>
+    `<button class="act pz-day" data-pz="daily"><span class="mini-board">${miniBoardHTML(placement(PUZZLES[dayNo() % PUZZLES.length].split(' ')[0]))}</span><span class="tx"><b>Задача дня</b><span>${solvedToday() ? 'Решена, завтра будет новая' : 'Белые, мат в 2 хода'}</span>${n ? `<em>${icon('zap')}${n > 1 ? `${nWord(n, 'день', 'дня', 'дней')} подряд` : solvedToday() ? 'Начало серии' : 'Продолжите серию'}</em>` : ''}</span>${icon(solvedToday() ? 'check' : 'chevR')}</button>
+    <button class="act" data-pz="fix" ${due ? '' : 'disabled'}>${icon('alert')}<span class="tx"><b>Мои ошибки</b><span>${due ? `${nWord(due, 'задача ждёт', 'задачи ждут', 'задач ждут')} повтора` : waiting.length ? `Следующие вернутся через ${nWord(soon, 'день', 'дня', 'дней')}` : 'Сюда попадут задачи, где вы ошиблись'}</span></span>${due ? icon('chevR') : ''}</button>
+    <div class="act rush-card">${icon('history')}<span class="tx"><b>Спринт</b><span>Задачи всё труднее, до трёх ошибок</span></span>
       <div class="rush-go">${[3, 5, 0].map(k => `<button class="secondary" data-pz="rush" data-k="${k}">${RUSH[k][0]}<small>${P.rush[k] ? 'рекорд ' + P.rush[k] : 'рекорда нет'}</small></button>`).join('')}</div></div>
     ${tip ? `<button class="act" data-pz="theme" data-t="${tip[0]}">${themeArt(tip[0])}<span class="tx"><small>Совет тренера</small><b>${THEME[tip[0]][0]}</b><span>${tip[1]}</span></span>${icon('chevR')}</button>` : ''}`;
-  $('pzThemes').innerHTML = THEME_GROUPS.map(([name, ks]) => `<div class="aw-sub">${name}</div><div class="th-grid">${[...ks].map(k => {
+  $('pzGroups').innerHTML = THEME_GROUPS.map(([name], i) => `<button data-pz="group" data-g="${i}" class="${i === pzGroup ? 'on' : ''}" aria-pressed="${i === pzGroup}">${name}</button>`).join('');
+  $('pzThemes').innerHTML = `<div class="th-grid">${[...THEME_GROUPS[pzGroup][1]].map(k => {
     const h = P.th[k];
-    return `<button class="th" data-pz="theme" data-t="${k}">${themeArt(k)}<span class="tx"><b>${THEME[k][0].replace('Промежуточный', 'Промежу&shy;точный').replace('Превращение', 'Превра&shy;щение')}</b><span>${h ? `${h[0]} из ${h[1]}` : 'Новая тема'}</span></span></button>`;
-  }).join('')}</div>`).join('');
+    return `<button class="th" data-pz="theme" data-t="${k}"><span class="th-top">${themeArt(k)}<b>${THEME[k][0].replace('Промежуточный', 'Промежу&shy;точный').replace('Превращение', 'Превра&shy;щение')}</b></span><span class="th-bar">${h ? meter(h[0], h[1]) + `${h[0]} из ${h[1]}` : 'Новая тема'}</span></button>`;
+  }).join('')}</div>`;
   $('pzStats').innerHTML = pzStatsHTML();
 }
 document.addEventListener('click', async e => {
@@ -4498,6 +4670,7 @@ document.addEventListener('click', async e => {
   if (!b || b.disabled) return;
   const go = b.dataset.pz, P = pzP();
   if (go === 'lvl') { P.lvl = +b.dataset.v; P.cur = null; saveProfile(); renderPuzzles(); }
+  else if (go === 'group') { pzGroup = +b.dataset.g; renderPuzzles(); $('pzGroups').children[pzGroup].focus({ preventScroll: true }); }
   else if (go === 'retry') { loadPZ(); renderPuzzles(); }
   else if (go === 'start') { P.r = P.best = +b.dataset.r; P.hist = [P.r]; saveProfile(); pzOpen('level'); }
   else if (go === 'rush') pzOpen('rush', { k: b.dataset.k });
@@ -5185,15 +5358,16 @@ function renderCampaign() {
     <p>${next || live ? goalText(S) : `Собрано звёзд: ${n} из ${campMax}`}</p><div class="go"><button class="primary big" data-stage="${S.id}" data-live="${live ? 1 : ''}">${icon('play')}${live ? 'Продолжить' : n ? 'Дальше' : 'Начать путь'}</button></div></div><div class="talk">${S.say}</div>`, 'meet');
   hero.querySelector('.place').outerHTML = PLACE(S.ch + 1, 'meet');
   $('cpTotal').innerHTML = `<span class="cp-rank">${Array.from({ length: 8 }, (_, i) => `<i class="${campPassed(CAMP[i].st[4]) ? 'on' : i === S.ch ? 'cur' : ''}">${i === Math.min(7, S.ch) ? `<b class="pc p-w${campPassed(CAMP[7].st[4]) ? 'Q' : 'P'} gloss"></b>` : ''}</i>`).join('')}</span><span class="cp-sum">${icon('star')}<b>${n}</b> из ${campMax}</span>`;
-  $('cpMap').innerHTML = CAMP.map((C, ch) => {
+  const map = CAMP.map((C, ch) => {
     const open = campOpen(C.st[0]), got = campStars(C.st), boss = C.st[C.st.length - 1];
-    if (!open) return `<section class="cp-ch off"><span class="cp-n">${ch < 8 ? ch + 1 : icon('star')}</span><div class="tx"><b>${C.t}</b><span>${ch < 8 ? `Откроется после главы «${CAMP[ch - 1].t}»` : 'Для тех, кто дошёл до конца'}</span></div>${icon('lock')}</section>`;
+    if (!open) return `<section class="cp-ch off scene tone-${ch + 1}">${PLACE(ch + 1)}${ch < 8 ? `<div class="who">${MASCOT(C.st[0].who)}</div>` : ''}<span class="cp-n">${icon('lock')}</span><div class="tx"><b>${C.t}</b><span>${ch < 8 ? `После главы «${CAMP[ch - 1].t}»` : 'Для тех, кто дошёл до конца'}</span></div></section>`;
     return `<section class="cp-ch scene tone-${ch + 1}" data-ch="${ch}">${PLACE(ch + 1)}<div class="cp-head"><span class="cp-n">${ch < 8 ? ch + 1 : icon('star')}</span><div class="tx"><b>${C.t}</b><span>${campPassed(boss) && campBits(boss.id) ? C.end : C.story}</span></div><span class="cp-sum">${icon('star')}<b>${got}</b> из ${C.st.length * 3}</span></div>
       <div class="cp-path${C.st.length === 1 ? ' one' : ''}">${C.st.length > 1 ? '<svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 68C90 68 110 32 150 32S210 68 250 68 310 32 350 32 410 60 450 60" vector-effect="non-scaling-stroke"/></svg>' : ''}${C.st.map(S => {
         const o = campOpen(S), b = campBits(S.id), cur = next === S;
         return `<button class="cp-st${o ? '' : ' off'}${b & 1 ? ' done' : ''}${cur ? ' cur' : ''}${S.boss ? ' boss' : ''}" data-stage="${S.id}" ${o ? '' : 'disabled'} aria-label="${S.t}. ${goalText(S)}${o ? '' : '. Закрыто'}">${cur ? '<i class="pc p-wP gloss cp-me"></i>' : ''}<span class="cp-face">${S.pos ? icon({ mate: 'crown', promo: 'pawn', hold: 'half', draw: 'half' }[S.goal.k] || 'target') : MASCOT(S.who)}${o ? '' : `<em>${icon('lock')}</em>`}</span>${starRow(b)}<b>${S.t}</b></button>`;
       }).join('')}</div></section>`;
-  }).join('');
+  }), ahead = CAMP.findIndex(C => !campOpen(C.st[0]));
+  $('cpMap').innerHTML = ahead < 0 ? map.join('') : map.slice(0, ahead).join('') + `<div class="cp-far">${map.slice(ahead).join('')}</div>`;
   if (campSeen !== S.id) { campSeen = S.id; const el = $('cpMap').querySelector('.cp-ch.scene:last-of-type'); if (el && S.ch > 0) requestAnimationFrame(() => { const t = $('cpMap').querySelector(`[data-ch="${S.ch}"]`); if (t && screen === 'campaign' && t.getBoundingClientRect().top > innerHeight * 1.2) t.scrollIntoView({ block: 'center' }); }); }
 }
 // ----- a task before it starts -----
@@ -5272,36 +5446,38 @@ const awardBotsHTML = () => Object.keys(BOTS).map(lv => {
   const at = (profile.awards || {})['bot' + lv];
   return `<div class="aw-bot ${at ? '' : 'off'}" title="${esc(BOTS[lv].name)}: ${at ? 'побеждён ' + awardDay(at) : 'ещё не побеждён'}">${botAvatar(lv, '', at ? 'sad' : '')}<div class="nm">${BOTS[lv].name}</div></div>`;
 }).join('');
-const awardCard = i => {
+const medalCell = (i, full) => {
   const a = AWARDS[i], at = (profile.awards || {})[i], p = at ? awardDay(at) : a.need ? `${Math.min(a.need, awardHave(i))} из ${a.need}` : '';
-  return `<div class="aw ${at ? '' : 'off'}">${medalHTML(i)}<div class="in"><b>${a.t}</b><span class="d">${a.d}</span>${p ? `<span class="p">${p}</span>` : ''}</div></div>`;
+  return `<div class="md ${at ? '' : 'off'}" title="${esc(a.d || '')}">${medalHTML(i)}<div class="in"><b>${a.t}</b>${full ? `<span class="d">${a.d}</span>${p ? `<span class="p">${p}</span>` : ''}` : ''}</div></div>`;
 };
+const goalHTML = i => { const a = AWARDS[i], n = a.need ? Math.min(a.need, awardHave(i)) : 0; return `<div class="act goal" style="cursor:default">${medalHTML(i)}<span class="tx"><small>Ближайшая награда</small><b>${a.t}</b><span>${a.d || 'Победите его в честной партии'}${a.need ? `: ${n} из ${a.need}` : ''}</span>${a.need ? `<span class="meter"><i class="mid" style="width:${n / a.need * 100}%"></i></span>` : ''}</span></div>`; };
 const awardCount = () => { const all = Object.keys(AWARDS); return `${all.filter(i => (profile.awards || {})[i]).length} из ${all.length}`; };
 function renderAwards() {
   const ids = medalIds(), size = narrow.matches ? 4 : 8, grid = $('awGrid');
   $('awCount').textContent = awardCount();
-  $('awBots').innerHTML = awardBotsHTML();
   $('awPager').innerHTML = pagerHTML('aw', ids.length, size);
   // the tallest page sets the height, so the buttons under the medals never move
   grid.style.minHeight = '';
-  grid.innerHTML = ids.map(awardCard).join('');
+  grid.innerHTML = ids.map(i => medalCell(i)).join('');
   if (grid.offsetWidth) {
     const box = [...grid.children].map(e => e.getBoundingClientRect()), pad = getComputedStyle(grid);
     let h = 0;
     for (let k = 0; k < box.length; k += size) h = Math.max(h, Math.max(...box.slice(k, k + size).map(b => b.bottom)) - box[k].top);
     grid.style.minHeight = Math.ceil(h + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)) + 'px';
   }
-  grid.innerHTML = ids.slice(pages.aw * size, (pages.aw + 1) * size).map(awardCard).join('');
+  grid.innerHTML = ids.slice(pages.aw * size, (pages.aw + 1) * size).map(i => medalCell(i)).join('');
 }
 function renderAllAwards() {
-  const ids = medalIds(), have = profile.awards || {}, got = ids.filter(i => have[i]), left = ids.filter(i => !have[i]);
-  const block = (t, list) => (list.length ? `<div class="aw-sub">${t}</div><div class="aw-grid">${list.map(awardCard).join('')}</div>` : '');
+  const ids = medalIds(), have = profile.awards || {}, got = ids.filter(i => have[i]), left = ids.filter(i => !have[i]), bots = Object.keys(BOTS), goal = nextAward();
+  const head = (ic, name, n) => `<div class="card-head">${icon(ic)}${name}<span class="spacer"></span><span class="aw-count">${n}</span></div>`;
+  const block = (ic, name, list, n) => (list.length ? `<section>${head(ic, name, n)}<div class="slab"><div class="md-grid">${list.map(i => medalCell(i, true)).join('')}</div></div></section>` : '');
   $('awAllCount').textContent = awardCount();
-  $('awAllBody').innerHTML = `<div class="aw-sub">Побеждённые соперники</div><div class="aw-bots">${awardBotsHTML()}</div>${block('Полученные медали', got)}${block('Ещё впереди', left)}`;
+  $('awSide').innerHTML = (goal ? goalHTML(goal) : '') + `<section>${head('users', 'Побеждённые соперники', `${bots.filter(lv => have['bot' + lv]).length} из ${bots.length}`)}<div class="slab"><div class="aw-bots">${awardBotsHTML()}</div></div></section>`;
+  $('awAllBody').innerHTML = block('trophy', 'Полученные медали', got, `${got.length} из ${ids.length}`) + block('flag', 'Ещё впереди', left, left.length);
 }
 function awardsBack() {
   showScreen('profile');
-  $('awAll').scrollIntoView({ block: 'end' });
+  $('awAll').scrollIntoView({ block: 'center' });
 }
 $('awAll').onclick = () => showScreen('awards');
 $('awBack').onclick = awardsBack;
@@ -5311,7 +5487,7 @@ function renderGamesPage() {
   $('gamesPager').innerHTML = pagerHTML('games', profile.games.length, size);
   const list = profile.games.slice(pages.games * size, (pages.games + 1) * size);
   el.style.minHeight = '';
-  el.innerHTML = gamesTableHTML(list);
+  el.innerHTML = gameTilesHTML(list);
   bindGameRows(el);
   if (list.length === size) gamesTall = el.offsetHeight; else if (pages.games) el.style.minHeight = gamesTall + 'px'; // the last page is as tall as the others
 }
@@ -5715,7 +5891,7 @@ function renderCoach() {
   const ph = PHASES.map(([p, name]) => { const [a, n] = sum(p); return [name, n >= 5 ? a / n : null]; }), known = ph.filter(x => x[1] != null), low1 = known.length > 1 ? known.reduce((a, b) => (b[1] < a[1] ? b : a)) : null, weak = low1 && Math.max(...known.map(x => x[1])) - low1[1] >= 3 ? low1 : null;
   const good = strongSides(list), high = known.length > 1 ? known.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
   if (weak && good.length < 3) good.push(['chart', high[0], `Самая точная часть партий: ${Math.round(high[1])}`]);
-  $('chPhases').innerHTML = known.length ? `<div class="ch-ph">${ph.map(([name, v]) => `<div class="${weak && weak[0] === name ? 'low' : ''}"><span>${name}</span><i><u style="width:${v || 0}%"></u></i><b>${v == null ? '—' : Math.round(v)}</b></div>`).join('')}</div>
+  $('chPhases').innerHTML = known.length ? `<div class="ch-ph">${ph.map(([name, v]) => `<div class="${weak && weak[0] === name ? 'low' : ''}"><b>${v == null ? '—' : Math.round(v)}</b><span>${name}</span><div class="meter"><i style="width:${v || 0}%"></i></div></div>`).join('')}</div>
     ${weak ? `<p class="ch-note">Слабее всего ${{ Дебют: 'дебют', 'Середина игры': 'середина игры', Концовка: 'концовка' }[weak[0]]}.</p>` : ''}` : '<p class="form-empty">Точность в дебюте, в середине игры и в концовке. Появится после первых разборов.</p>';
   $('chGood').innerHTML = good.length ? good.map(([ic, t, s]) => `<div class="ch-good">${icon(ic)}<span class="tx"><b>${t}</b><span>${s}</span></span></div>`).join('') : `<p class="form-empty">${list.length < 3 ? 'Сильные стороны появятся после трёх разобранных партий.' : 'Пока ничего не выделяется.'}</p>`;
   $('chDiary').innerHTML = list.length ? list.slice(0, 6).map(({ rec, f }) => {
@@ -7140,12 +7316,14 @@ function setTopTitle() {
     : { home: 'Roque Chess', campaign: 'Кампания', puzzles: 'Задачи', solve: screen === 'solve' ? pzTitle() : '', coach: 'Тренер', profile: 'Профиль', awards: 'Награды', stats: 'Статистика', friends: 'Друзья', friend: 'Профиль игрока', settings: 'Настройки' }[screen];
   $('mtTitle').textContent = t;
   $('mtTitle').classList.toggle('hidden', screen === 'game' && phase !== 'setup'); // the steps or the moves stand here
-  const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'stats', 'friend'].includes(screen); // no bar here, only the logo
+  const plain = screen === 'game' ? phase === 'setup' : !['solve', 'awards', 'stats', 'friend', 'profile', 'settings'].includes(screen); // no bar here, only the logo
   document.body.classList.toggle('top-logo', plain);
   document.body.classList.toggle('solving', screen === 'solve');
   document.body.classList.toggle('in-awards', screen === 'awards');
   document.body.classList.toggle('in-friend', screen === 'friend');
   document.body.classList.toggle('in-stats', screen === 'stats');
+  document.body.classList.toggle('in-sub', ['profile', 'awards', 'stats', 'settings'].includes(screen));
+  document.body.classList.toggle('in-prof', screen === 'profile');
   document.body.classList.toggle('reviewing', screen === 'game' && phase === 'review');
 }
 
@@ -7628,7 +7806,7 @@ function renderSetup() {
   $('botGrid').querySelectorAll('button').forEach(b => b.onclick = () => { setupOpts.level = b.dataset.bot; store.set('chess.setup', setupOpts); game = previewGame(); render(); });
   if (ai) centerStep($('botGrid'));
   const at = (profile.awards || {})['bot' + lv];
-  $('setupStake').innerHTML = `<div class="stake-t">${medalHTML('bot' + lv).replace('class="medal"', `class="medal${at ? '' : ' off'}"`)}<span class="tx"><b>${at ? 'Уже побеждён' : 'Ещё не побеждён'}</b><span>${at ? new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'Выиграйте, и портрет появится в профиле'}</span></span></div>
+  $('setupStake').innerHTML = `<div class="stake-t">${medalHTML('bot' + lv).replace('class="medal"', `class="medal${at ? '' : ' off'}"`)}<span class="tx"><b>${at ? 'Уже побеждён' : 'Ещё не побеждён'}</b><span>${at ? new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'Выиграйте, и портрет появится в наградах'}</span></span></div>
     <div class="duel">${duelCells(lv, setupOpts.rated !== '0')}</div>`;
   document.querySelectorAll('#panelSetup [data-group]').forEach(group => {
     const v = setupOpts[group.dataset.group];
@@ -7774,8 +7952,21 @@ function gamesTableHTML(games, compact) {
   return `<table class="glist"><tbody>${rows}</tbody></table>`;
 }
 
+// the same games as tiles of their own
+function gameTilesHTML(games) {
+  if (!games.length) return gamesTableHTML(games);
+  return `<div class="gms">${games.map(g => {
+    const ri = resultInfo(g), her = opp(g.human), A = g.analysis && g.analysis.acc, moved = g.mode === 'net' ? g.diff : linked() ? null : g.delta;
+    const ava = g.mode === 'ai' ? botAvatar(g.level) : g.mode === 'net' ? netAva(g.names[her]) : friendsAvatar();
+    const name = g.mode === 'ai' ? `${botOf(g.level).name} <i>${botOf(g.level).rating}</i>` : g.mode === 'net' ? `${esc(g.names[her])}${g.elo[her] ? ` <i>${g.elo[her]}</i>` : ''}` : g.names ? `${esc(g.names.w)} — ${esc(g.names.b)}` : 'Игра вдвоём';
+    const side = sided(g) ? (g.human === 'w' ? 'Белыми' : 'Чёрными') + (g.mode === 'net' ? ', онлайн' : g.rated === false ? ', тренировка' : '') : esc(g.reason);
+    const acc = A ? (sided(g) ? A[g.human].toFixed(1) : `${A.w.toFixed(0)}/${A.b.toFixed(0)}`) : null;
+    return `<button class="gm" data-game="${g.id}">${ava}<span class="tx"><b>${name}</b><span>${side}, ${fmtDate(g.date, 'short')}<span class="only-desk">${g.opening ? `, ${esc(g.opening)}` : ''}</span></span></span>${acc ? `<span class="ac">${acc}<small>точность</small></span>` : ''}${moved != null ? `<span class="ac dl ${moved > 0 ? 'pos' : moved < 0 ? 'neg' : ''}">${moved > 0 ? '+' : moved < 0 ? '−' : ''}${Math.abs(moved)}<small>рейтинг</small></span>` : ''}<span class="res ${ri.cls}" role="img" aria-label="${ri.text}" title="${ri.text}: ${esc(g.reason)}">${icon(ri.ic)}</span></button>`;
+  }).join('')}</div>`;
+}
+
 function bindGameRows(root) {
-  root.querySelectorAll('tr[data-game]').forEach(tr => tr.onclick = async () => {
+  root.querySelectorAll('[data-game]').forEach(tr => tr.onclick = async () => {
     const g = profile.games.find(x => String(x.id) === tr.dataset.game);
     if (!g) return;
     if (!(await confirmAbandon())) return;
@@ -7810,14 +8001,11 @@ function renderProfile() {
   $('profSince').textContent = (on ? 'На Lichess с ' : 'В игре с ') + new Date(on && net.auth.since || profile.since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   $('profBio').textContent = on && net.auth.bio || '';
   renderProfLi();
-  const peak = Math.max(800, profile.rating, ...st.line);
   const accs = profile.games.filter(g => sided(g) && g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
   const avgAcc = accs.length ? (accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1) : '—';
-  const chip = (ic, t, v) => `<span class="chip"><span style="color:var(--muted)">${icon(ic)}</span>${t} <b>${v}</b></span>`;
-  $('profChips').innerHTML = (on ? Object.keys(PERFS).filter(k => perfOf(k) && (perfOf(k).n || k === mainPerf())).map(k => chip('trend', PERFS[k], perfText(k))).join('') : chip('trend', 'Рейтинг', profile.rating) + chip('crown', 'Лучший', peak))
-    + chip('target', 'Средняя точность', avgAcc) + (on ? '' : chip('pawn', 'Партий', playedGames().length) + (pzP().r ? chip('target', 'Задачи', pzP().r) : ''));
+  $('profNums').innerHTML = [[myRating(), on ? PERFS[mainPerf()].toLowerCase() : 'рейтинг'], [st.total, plural(st.total, 'партия', 'партии', 'партий')], [avgAcc, 'точность']].map(([v, t]) => `<div><b>${v}</b>${t}</div>`).join('');
+  setHTML($('profRates'), ratesHTML('p-'));
   $('profMark').textContent = on && Object.keys(PERFS).some(k => perfOf(k) && (perfOf(k).n || k === mainPerf()) && perfOf(k).new) ? 'Знак «?» значит, что Lichess ещё уточняет рейтинг: для этого нужны рейтинговые партии.' : '';
-  $('profSpark').innerHTML = sparkline(st.line);
   const tiles = [`<button class="ava-upload" id="avaUploadBtn" aria-label="Загрузить своё фото"><div class="ava">${icon('plus')}<span>Фото</span></div></button>`];
   if (profile.customAvatar) tiles.push(`<button class="${profile.avatar === 'custom' ? 'on' : ''}" data-ava="custom" aria-label="Ваше фото">${avatarHTML('custom')}</button>`);
   tiles.push(...AVATARS.map(a => `<button class="${a.id === profile.avatar ? 'on' : ''}" data-ava="${a.id}" aria-label="Аватар">${avatarHTML(a.id)}</button>`));
@@ -7835,23 +8023,13 @@ function renderProfile() {
     saveProfile(); renderSideUser(); renderProfile();
   };
   const { wins, draws, losses, total } = st, sum = wins + draws + losses;
-  const pc = n => sum ? (n / sum * 100) : 0;
-  $('wldTitle').textContent = on ? 'Статистика на Lichess' : 'Статистика против компьютера';
-  $('wld').innerHTML = `
-    <div class="wld-nums">
-      <div><div class="lbl">Победы</div><div class="val" style="color:var(--win)">${wins}</div></div>
-      <div><div class="lbl">Ничьи</div><div class="val" style="color:var(--draw)">${draws}</div></div>
-      <div><div class="lbl">Поражения</div><div class="val" style="color:var(--loss)">${losses}</div></div>
-    </div>
-    <div class="wld-bar">
-      ${total ? `<div style="width:${pc(wins)}%;background:var(--win)"></div><div style="width:${pc(draws)}%;background:var(--draw)"></div><div style="width:${pc(losses)}%;background:var(--loss)"></div>` : ''}
-    </div>
-    <div class="wld-foot"><span>Всего ${total}</span><span>${total ? Math.round(pc(wins)) + '% побед' : 'Пока без партий'}</span></div>`;
+  $('wld').innerHTML = `<div class="wld-words"><span class="w">${nWord(wins, 'победа', 'победы', 'побед')}</span><span>${nWord(draws, 'ничья', 'ничьи', 'ничьих')}</span><span class="l">${nWord(losses, 'поражение', 'поражения', 'поражений')}</span></div>${wldBar(wins, draws, losses)}
+    <div class="wld-foot"><span>${on ? 'На Lichess' : 'Против компьютера'}</span><span>${sum ? Math.round(wins / sum * 100) + '% побед' : 'Пока без партий'}</span></div>`;
   renderAwards();
-  $('gamesCount').textContent = profile.games.length ? `${profile.games.length} всего` : '';
   renderGamesPage();
 }
 
+$('avaOpen').onclick = () => { const off = $('avaBox').classList.toggle('hidden'); $('avaOpen').setAttribute('aria-expanded', String(!off)); };
 // own avatar: centre-crop to a square, shrink to 192px JPEG (~15 KB) and keep it in the profile
 $('avaInput').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0];
@@ -7894,25 +8072,25 @@ const TOGGLES = [
 
 function renderSettings() {
   for (const k in TEXTURES) if (!TEXTURES[k].urls) loadTexture(k).then(() => { if (screen === 'settings') renderSettings(); });
-  const pv = 'r..k' + '.pb.' + '..N.' + 'Q..K';
+  renderProfLi();
+  const show = fromFEN('r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq -');
+  $('setBoard').innerHTML = miniBoardHTML(show, prefs.highlight ? { from: 11, to: 19 } : null);
   const at = k => ((k + .5) * 1.01 - .5) / 7.08 * 100, both = prefs.theme === 'miami' && prefs.pieces === 'miami';
   const row = ['bR', 'bN', 'bB', 'bQ', 'bK', 'bP', 'wR', 'wN', 'wB', 'wQ', 'wK', 'wP'];
   const miami = `<button class="theme-opt theme-set${prefs.theme === 'miami' ? ' on' : ''}" data-set="miami" aria-pressed="${both}"><div class="sw">${row.map((p, i) => `<div class="miami-sq" style="background-position:${at(i % 6)}% ${at(i / 6 | 0)}%"><div class="piece p-${p} miami" style="cursor:pointer"></div></div>`).join('')}</div>
     <div class="tx"><b>Майами</b><span>${both ? 'Доска и фигуры включены' : 'Доска и фигуры одним набором'}</span></div>${both ? icon('check') : ''}</button>`;
-  $('themes').innerHTML = miami + Object.entries(THEMES).map(([k, name]) => {
+  $('themeSet').innerHTML = miami;
+  $('themes').innerHTML = Object.entries(THEMES).map(([k, name]) => {
     const [l, d] = THEME_COLORS[k];
     let cells = '';
-    for (let i = 0; i < 16; i++) {
-      const r = i >> 2, c = i & 3;
-      const ch = pv[i];
-      const pc = ch === '.' ? '' : `<div class="piece p-${ch === ch.toUpperCase() ? 'w' : 'b'}${ch.toUpperCase()}" style="cursor:pointer"></div>`;
-      const odd = (r + c) & 1, tex = TEXTURES[k] && TEXTURES[k].urls;
-      cells += `<div style="background:${tex ? `url(${tex[odd]}) ${i * 41 % 100}% ${i * 67 % 100}% / 400% 400% ` : ''}${odd ? d : l}">${pc}</div>`;
+    for (let i = 0; i < 4; i++) {
+      const odd = (i >> 1) + i & 1, tex = TEXTURES[k] && TEXTURES[k].urls;
+      cells += `<div style="background:${tex ? `url(${tex[odd]}) ${i * 41 % 100}% ${i * 67 % 100}% / 400% 400% ` : ''}${odd ? d : l}"></div>`;
     }
-    return `<button class="theme-opt ${prefs.theme === k ? 'on' : ''}" data-theme="${k}">
-      <div class="sw">${cells}</div><div class="lbl">${name}${prefs.theme === k ? icon('check') : ''}</div></button>`;
+    return `<button class="theme-opt ${prefs.theme === k ? 'on' : ''}" data-theme="${k}" aria-pressed="${prefs.theme === k}">
+      <div class="sw">${cells}</div><div class="lbl">${name}</div></button>`;
   }).join('');
-  $('themes').querySelectorAll('.theme-opt').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#themes .theme-opt, #themeSet .theme-opt').forEach(b => b.onclick = () => {
     if (b.dataset.set) prefs.theme = prefs.pieces = b.dataset.set; else prefs.theme = b.dataset.theme;
     savePrefs(); applyPrefs(); renderSettings();
   });
@@ -7927,6 +8105,7 @@ function renderSettings() {
     </div>`).join('');
   $('toggles').querySelectorAll('input').forEach(inp => inp.onchange = () => {
     prefs[inp.dataset.pref] = inp.checked; savePrefs(); applyPrefs();
+    if (inp.dataset.pref === 'highlight') $('setBoard').innerHTML = miniBoardHTML(show, inp.checked ? { from: 11, to: 19 } : null);
     if (inp.dataset.pref === 'sound' && inp.checked) sound('move');
   });
   $('sfStatusText').textContent = {
@@ -8368,38 +8547,66 @@ function tinyLine(v, id) {
   const lo = Math.min(...v), d = Math.max(...v) - lo || 1, p = v.map((x, i) => `${(i / (v.length - 1) * 100).toFixed(1)} ${(38 - (x - lo) / d * 32).toFixed(1)}`), one = 'vector-effect="non-scaling-stroke"';
   return `<svg class="ln" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tl-${id}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ar" fill="url(#tl-${id})" d="M${p.join('L')}V62H0z"/><path ${one} d="M${p.join('L')}"/><path class="pt" ${one} d="M${p[p.length - 1]}h.01"/></svg>`;
 }
-function renderHomeRates() {
+const ratesHTML = pre => {
   const on = linked(); // without an account only the computer and the puzzles have a number: the other three share one tile
-  setHTML($('homeRates'), (on ? ['rapid', 'blitz', 'bullet', 'puz'] : ['ai', 'puz']).map(k => {
+  return (on ? ['rapid', 'blitz', 'bullet', ...(pre && statOf('classical').n ? ['classical'] : []), 'puz'] : ['ai', 'puz']).map(k => {
     const { v, n, line } = statOf(k), sub = k === 'puz' ? (n ? `Решено ${n}` : 'Ещё не решали') : gamesWord(n);
-    return `<button class="rate" data-stat="${k}"><span class="nm">${statIcon(k)}${STAT[k]}</span><b class="${v == null ? 'no' : ''}">${v ?? '—'}</b><small>${sub}</small>${tinyLine(line, k)}</button>`;
-  }).join('') + (on ? '' : `<button class="rate in" ${net.signing ? 'disabled' : 'data-net="login"'}><span class="ics">${['rapid', 'blitz', 'bullet'].map(statIcon).join('')}</span><span class="tx"><b>${net.signing ? 'Входим…' : 'Рапид, блиц и пуля'}</b><small>${net.signing ? 'Получаю рейтинг с Lichess' : 'Войдите через Lichess'}</small></span>${net.signing ? '' : icon('chevR')}</button>`));
-}
+    return `<button class="rate" data-stat="${k}"><span class="nm">${statIcon(k)}${STAT[k]}</span><b class="${v == null ? 'no' : ''}">${v ?? '—'}</b><small>${sub}</small>${tinyLine(line, pre + k)}</button>`;
+  }).join('') + (on ? '' : `<button class="rate in" ${net.signing ? 'disabled' : 'data-net="login"'}><span class="ics">${['rapid', 'blitz', 'bullet'].map(statIcon).join('')}</span><span class="tx"><b>${net.signing ? 'Входим…' : 'Рапид, блиц и пуля'}</b><small>${net.signing ? 'Получаю рейтинг с Lichess' : 'Войдите через Lichess'}</small></span>${net.signing ? '' : icon('chevR')}</button>`);
+};
+const renderHomeRates = () => setHTML($('homeRates'), ratesHTML(''));
 const wldBar = (w, d, l) => { const all = w + d + l, part = (n, c) => (n ? `<div style="width:${n / all * 100}%;background:var(--${c})"></div>` : ''); return `<div class="wld-bar">${part(w, 'win')}${part(d, 'draw')}${part(l, 'loss')}</div>`; };
 const wldNums = (w, d, l) => `<div class="form-nums"><div class="w"><b>${w}</b>Победы</div><div class="d"><b>${d}</b>Ничьи</div><div class="l"><b>${l}</b>Поражения</div></div>${wldBar(w, d, l)}`;
 const wldOf = list => ['win', 'draw', 'loss'].map(x => list.filter(g => g.result === x).length);
+// the rating over time: days are known for the games here and on Lichess, puzzles only have an order
+const PERIODS = [['Месяц', 30, 'за месяц'], ['3 месяца', 91, 'за три месяца'], ['Год', 365, 'за год']];
+let statSpan = 1;
+function statPoints(k) { // [[time or null, rating], …]
+  if (k === 'puz') return pzP().hist.map(r => [null, r]);
+  if (k === 'ai') return profile.games.filter(g => g.ratingAfter != null).reverse().map(g => [g.date, g.ratingAfter]);
+  const P = (linked() && net.auth.pts && net.auth.pts[k]) || [], p = perfOf(k);
+  if (!P.length) return statOf(k).line.map(r => [null, r]);
+  return p && !p.new && P[P.length - 1][1] !== p.r ? [...P, [Date.now(), p.r]] : P;
+}
+function chartHTML(pts) {
+  const wide = innerWidth > 1100, W = wide ? 720 : 350, H = wide ? 290 : 176, L = 40, B = 24, v = pts.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v);
+  const step = [5, 10, 20, 50, 100, 200, 500].find(s => (hi - lo) / s <= 3) || 1000, a = Math.floor((lo - step * .2) / step) * step, b = Math.max(a + step * 2, Math.ceil((hi + step * .1) / step) * step);
+  const dated = pts[0][0] != null && pts[pts.length - 1][0] > pts[0][0], t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const X = (p, i) => L + 6 + (dated ? (p[0] - t0) / (t1 - t0) : i / (pts.length - 1)) * (W - L - 16), Y = n => 10 + (b - n) / (b - a) * (H - B - 14);
+  const line = pts.map((p, i) => `${X(p, i).toFixed(1)} ${Y(p[1]).toFixed(1)}`), grid = []; for (let n = a; n <= b; n += step) grid.push(n);
+  const day = ms => new Date(ms).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }), end = line[line.length - 1].split(' ');
+  return `<svg class="rt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Рейтинг: было ${v[0]}, стало ${v[v.length - 1]}">${grid.map(n => `<path class="gr" d="M${L} ${Y(n).toFixed(1)}H${W}"/><text x="0" y="${(Y(n) + 4).toFixed(1)}">${n}</text>`).join('')}
+    <path class="ar" d="M${line.join('L')}L${end[0]} ${H - B - 4}L${L + 6} ${H - B - 4}z"/><path class="ln" d="M${line.join('L')}"/><circle class="pt" cx="${end[0]}" cy="${end[1]}" r="6"/>
+    ${dated ? `<text x="${L}" y="${H - 4}">${day(t0)}</text><text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">${day((t0 + t1) / 2)}</text><text x="${W - 4}" y="${H - 4}" text-anchor="end">${day(t1)}</text>` : ''}</svg>`;
+}
 function renderStats() {
-  const k = statMode || (linked() ? 'rapid' : 'ai'), on = linked(), { v, n, line } = statOf(k), mine = playedGames().filter(g => sided(g) && g.result), perf = !['puz', 'ai'].includes(k);
-  const card = h => `<div class="card">${h}</div>`, head = (ic, t, more = '') => `<div class="card-head">${icon(ic)}${t}<span class="spacer"></span>${more}</div>`;
-  const nums = list => `<div class="form-nums">${list.map(([x, t]) => `<div><b>${x}</b>${t}</div>`).join('')}</div>`, graph = none => (line.length > 1 ? `<div class="fp-graph">${sparkline(line, ...(innerWidth > 860 ? [1160, 190] : [640, 200]))}</div>` : `<div class="fr-msg">${none}</div>`);
-  const last = perf ? mine.filter(g => g.mode === 'net' && netSpeed(g.tc, g.inc || 0) === k) : [], best = line.length ? Math.max(...line) : null;
-  const info = k === 'puz' ? pzStatsHTML()
-    : k === 'ai' ? nums([[v, 'Рейтинг'], [Math.max(800, v, ...line), 'Лучший'], [n, 'Партий']]) + graph('После первой рейтинговой партии с ботом здесь появится график.') + (n ? wldNums(profile.wins, profile.draws, profile.losses) : '')
-    : !on ? frAsk('Рейтинг ведёт Lichess', 'Войдите, и здесь появятся рапид, блиц и пуля.', frLogin())
-    : !n ? '<div class="fr-msg">В этом режиме вы ещё не играли.</div>'
-    : nums([[v, 'Рейтинг'], [best ?? '—', 'Недавний пик'], [n, 'Партий']]) + graph('Для графика пока мало рейтинговых партий.') + (perfOf(k).new ? '<div class="fr-msg">Знак «?» значит, что Lichess ещё уточняет рейтинг.</div>' : '')
-      + (last.length ? `<div class="st-t">Последние партии<span>${gamesWord(last.length)}</span></div>${wldNums(...wldOf(last))}` : '');
-  const all = myStats(), sum = all.wins + all.draws + all.losses, acc = mine.filter(g => g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]);
-  const side = (c, t) => { const L = mine.filter(g => g.human === c), w = wldOf(L); return `<div class="st-t">${t}<span>${L.length ? `${gamesWord(L.length)}, побед ${Math.round(w[0] / L.length * 100)}%` : 'партий нет'}</span></div>${wldBar(...w)}`; };
-  setHTML($('statPage'), `<button class="fp-back" data-stat="back">${icon('chevL')}Назад</button>`
-    + card(head('trend', 'Рейтинг') + `<div class="fp-perfs st-modes">${Object.keys(STAT).map(x => `<button data-stat="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${statIcon(x)}<b>${statOf(x).v ?? '—'}</b>${STAT[x]}</button>`).join('')}</div><div class="st-in">${info}</div>`)
-    + `<div class="two-col">${card(head('chart', on ? 'Все партии' : 'С компьютером', `<span class="aw-count">${sum ? Math.round(all.wins / sum * 100) + '% побед' : ''}</span>`) + `<div class="st-in">${sum ? wldNums(all.wins, all.draws, all.losses) : '<div class="fr-msg">Партий пока нет.</div>'}</div>`)}
-      ${card(head('pawn', 'Как вы играете') + `<div class="st-in">${side('w', 'Белыми')}${side('b', 'Чёрными')}<div class="st-t">Средняя точность<span>${acc.length ? `${(acc.reduce((a, b) => a + b, 0) / acc.length).toFixed(1)}, разобрано партий: ${acc.length}` : 'нет разобранных партий'}</span></div></div>`)}</div>`);
+  const k = statMode || (linked() ? 'rapid' : 'ai'), on = linked(), { v, n } = statOf(k), mine = playedGames().filter(g => sided(g) && g.result), perf = !['puz', 'ai'].includes(k);
+  const sec = (ic, t, h, more = '') => `<section><div class="card-head">${icon(ic)}${t}<span class="spacer"></span>${more}</div>${h}</section>`, slab = h => `<div class="slab">${h}</div>`, nums = list => `<div class="nums3">${list.map(([x, t]) => `<div><b>${x}</b>${t}</div>`).join('')}</div>`;
+  const all = statPoints(k), dated = all.length > 1 && all[0][0] != null, [, days, over] = PERIODS[statSpan], from = Date.now() - days * 864e5;
+  // the point before the period opens it: the rating the player came in with
+  const first = all.findIndex(p => p[0] >= from), base = first > 0 ? [[from, all[first - 1][1]]] : k === 'ai' && first === 0 ? [[all[0][0] - 1, 800]] : [], pts = !dated ? all : first < 0 ? [] : [...base, ...all.slice(first)];
+  const moved = pts.length > 1 ? pts[pts.length - 1][1] - pts[0][1] : 0, best = Math.max(k === 'ai' ? 800 : 0, k === 'puz' ? pzP().best || 0 : 0, +v || 0, ...all.map(p => p[1]));
+  const none = k === 'puz' ? 'Решите пару задач по уровню, и здесь появится график.' : k === 'ai' ? (dated ? 'За это время рейтинговых партий с ботами не было.' : 'После рейтинговых партий с ботами здесь появится график.') : !n ? 'В этом режиме вы ещё не играли.' : dated ? 'За это время рейтинговых партий не было.' : 'Для графика пока мало рейтинговых партий.';
+  const graph = perf && !on ? slab(frAsk('Рейтинг ведёт Lichess', 'Войдите, и здесь появятся рапид, блиц и пуля.', frLogin()))
+    : `<div class="st-top"><div class="st-now"><small>${STAT[k]}</small><b>${v ?? '—'}</b>${pts.length > 1 ? `<span class="${moved > 0 ? 'pos' : moved < 0 ? 'neg' : ''}">${moved > 0 ? '+' : moved < 0 ? '−' : ''}${Math.abs(moved)} ${dated ? over : `за последние ${nWord(pts.length, 'задачу', 'задачи', 'задач')}`}</span>` : ''}</div>${dated ? `<div class="picks" role="group" aria-label="За какое время">${PERIODS.map(([t], i) => `<button data-stat="span" data-i="${i}" class="${i === statSpan ? 'on' : ''}" aria-pressed="${i === statSpan}">${t}</button>`).join('')}</div>` : ''}</div>
+      ${slab(pts.length > 1 ? chartHTML(pts) : `<div class="fr-msg">${none}</div>`)}${perf && perfOf(k) && perfOf(k).new && n ? '<div class="row-note">Знак «?» значит, что Lichess ещё уточняет рейтинг.</div>' : ''}`;
+  const games = k === 'ai' ? mine.filter(g => g.mode === 'ai') : perf ? mine.filter(g => g.mode === 'net' && netSpeed(g.tc, g.inc || 0) === k) : mine, W = k === 'ai' ? [profile.wins, profile.draws, profile.losses] : perf ? wldOf(games) : null, sum = W ? W[0] + W[1] + W[2] : 0;
+  const acc = games.filter(g => g.analysis && g.analysis.acc).map(g => g.analysis.acc[g.human]), P = pzP();
+  const side = (c, t) => { const l = games.filter(g => g.human === c), w = wldOf(l); return `<div class="st-t">${t}<span>${l.length ? `${gamesWord(l.length)}, побед ${Math.round(w[0] / l.length * 100)}%` : 'партий нет'}</span></div>${wldBar(...w)}`; };
+  const ready = k !== 'puz' && !factsLeft().length ? coachThink().list.filter(x => games.includes(x.rec)).slice(0, COACH_GAMES) : [], phase = PHASES.map(([p, name]) => { const s = ready.reduce((a, x) => [a[0] + x.f.ph[p][0], a[1] + x.f.ph[p][1]], [0, 0]); return [name, s[1] >= 5 ? s[0] / s[1] : null]; });
+  const info = k === 'puz' ? sec('chart', 'Цифры', nums([[P.ok, 'решено'], [P.all ? Math.round(P.ok / P.all * 100) + '%' : '—', 'с первой попытки'], [P.best || '—', 'лучший']])) + sec('calendar', 'Решено за неделю', slab(pzDaysHTML()))
+    : perf && !on ? '' : sec('chart', 'Цифры', nums([[best || '—', perf ? 'недавний пик' : 'лучший'], [n, plural(n, 'партия', 'партии', 'партий')], [sum ? Math.round(W[0] / sum * 100) + '%' : '—', 'побед']]))
+      + sec('pawn', 'Как вы играете', slab(games.length ? `${sum ? `<div class="wld-words"><span class="w">${nWord(W[0], 'победа', 'победы', 'побед')}</span><span>${nWord(W[1], 'ничья', 'ничьи', 'ничьих')}</span><span class="l">${nWord(W[2], 'поражение', 'поражения', 'поражений')}</span></div>${wldBar(...W)}` : ''}${side('w', 'Белыми')}${side('b', 'Чёрными')}` : `<div class="fr-msg">${n ? 'Среди сохранённых партий таких пока нет.' : 'Партий пока нет.'}</div>`))
+      + sec('target', 'Точность', phase.some(x => x[1] != null) ? `<div class="ch-ph">${phase.map(([name, x]) => `<div><b>${x == null ? '—' : Math.round(x)}</b><span>${name}</span><div class="meter"><i style="width:${x || 0}%"></i></div></div>`).join('')}</div>` : slab(`<div class="fr-msg">${acc.length ? `В среднем ${(acc.reduce((a, b) => a + b, 0) / acc.length).toFixed(1)}.` : 'Появится после разбора партий.'}</div>`), acc.length ? `<span class="aw-count">${(acc.reduce((a, b) => a + b, 0) / acc.length).toFixed(1)}</span>` : '');
+  setHTML($('statPage'), `<button class="fp-back" data-stat="back">${icon('chevL')}Назад</button>
+    <div class="modes" role="group" aria-label="Режим">${Object.keys(STAT).map(x => `<button data-stat="${x}" class="${x === k ? 'on' : ''}" aria-pressed="${x === k}">${statIcon(x)}<b>${statOf(x).v ?? '—'}</b>${STAT[x]}</button>`).join('')}</div>
+    <div class="st-two"><div class="st-main">${graph}</div><div class="st-side">${info}</div></div>`);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-stat]');
   if (!b) return;
   if (b.dataset.stat === 'back') { showScreen(statFrom); return; }
+  if (b.dataset.stat === 'span') { statSpan = +b.dataset.i; renderStats(); return; }
   statMode = b.dataset.stat;
   if (screen === 'stats') renderStats(); else showScreen('stats');
 });
@@ -8408,11 +8615,11 @@ function renderHomeRecent() {
   bindGameRows($('homeRecent'));
 }
 function renderProfLi() {
-  $('profLi').innerHTML = net.signing ? `<div class="li-tx"><b>Входим…</b><span>Получаю профиль с Lichess</span></div>`
-    : linked() ? `<div class="li-tx"><b>Профиль с Lichess</b><span>Ник и описание меняются только на самом Lichess: другим сайтам он этого не разрешает. Когда вернётесь, здесь всё обновится.</span></div>
-      <div class="li-go"><a class="secondary" id="liEdit" href="${LICHESS}/account/profile" target="_blank" rel="noopener">${icon('edit')}Изменить на Lichess</a><button class="secondary" data-net="logout">Выйти</button></div>`
+  const html = net.signing ? `<div class="li-tx"><b>Входим…</b><span>Получаю профиль с Lichess</span></div>`
+    : linked() ? `<div class="li-tx"><b>Lichess подключён</b><span>Рейтинг и партии берутся оттуда. Ник и описание меняются только на самом Lichess: когда вернётесь, здесь всё обновится.</span></div>
+      <div class="li-go"><a class="secondary" data-li-edit href="${LICHESS}/account/profile" target="_blank" rel="noopener">${icon('edit')}Изменить на Lichess</a><button class="secondary" data-net="logout">Выйти</button></div>`
       : `<div class="li-tx"><b>Есть аккаунт Lichess?</b><span>Войдите, и ник, рейтинг, статистика и партии будут оттуда.</span></div><div class="li-go"><button class="primary" data-net="login">${icon('user')}Войти через Lichess</button></div>`;
-  if ($('liEdit')) $('liEdit').onclick = () => { net.edit = true; };
+  for (const id of ['profLi', 'setLi']) { $(id).innerHTML = html; const a = $(id).querySelector('[data-li-edit]'); if (a) a.onclick = () => { net.edit = true; }; }
 }
 // after signing in or out, and when fresh numbers have come
 function renderMe() {
@@ -8420,6 +8627,7 @@ function renderMe() {
   if (screen === 'home') { renderHomePals(); renderHomeRates(); renderHomeRecent(); }
   if (screen === 'stats') renderStats();
   if (screen === 'profile') renderProfile();
+  if (screen === 'settings') renderSettings();
   if (screen === 'friends') { renderFriends(); frLoad(); }
   if (screen === 'friend') { renderFriend(); if (fr.view) frFill(fr.view); }
   netShow();
@@ -8459,10 +8667,10 @@ async function liFresh(age = 3e5) {
     await netAccount();
     renderMe();
     if (mine()) {
-      const all = await netApi(`/api/user/${who}/rating-history`, null, { json: true }), hist = {};
+      const all = await netApi(`/api/user/${who}/rating-history`, null, { json: true }), hist = {}, pts = {};
       if (linked() && net.auth.id === who) {
-        for (const p of Array.isArray(all) ? all : []) { const k = String(p.name).toLowerCase(); if (PERFS[k]) hist[k] = p.points.slice(-30).map(x => x[3]); }
-        net.auth.hist = hist;
+        for (const p of Array.isArray(all) ? all : []) { const k = String(p.name).toLowerCase(); if (PERFS[k]) { hist[k] = p.points.slice(-30).map(x => x[3]); pts[k] = p.points.slice(-200).map(x => [new Date(x[0], x[1], x[2], 12).getTime(), x[3]]); } }
+        net.auth.hist = hist; net.auth.pts = pts;
         store.set('chess.lichess', net.auth);
       }
     }
@@ -9266,7 +9474,7 @@ function frLink() {
 // ---------- Auto-update ----------
 // Browsers may keep an old copy of this page for a while. On open, fetch the live file past every cache
 // and, if it carries a different version, reload once onto it.
-const APP_VERSION = '2026-12-30.39';
+const APP_VERSION = '2027-01-02.1';
 // iOS Safari ignores user-scalable=no for pinch gestures; block them explicitly so the app never zooms
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // and a fast second tap (e.g. hammering the "next move" arrow) must never zoom either
